@@ -5,6 +5,7 @@ import {
   CARTEIRA_CATEGORIES, CARTEIRA_SHORT, INSS_TYPES, DEFAULT_CARTEIRA_TEMPLATES, carteiraCategory, inssType, situation, parsePhones,
   formatPhone, isMobile, whatsappLink, fillTemplate, titleName, initials, normalizeText, type CarteiraTemplate, type Situation,
 } from "../lib/carteira";
+import { formatMoney } from "../lib/money";
 import "./carteira.css";
 
 type ClientLike = { id: number; dbId?: number; name: string; cpf: string; birth: string; phone: string; benefit?: string };
@@ -19,7 +20,7 @@ const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 const RESULT_LABEL: Record<string, string> = { interessado: "Interessado", fechou: "Fechou", naoquer: "Não quer" };
 const fmtCpf = (c: string) => (c && c.replace(/\D/g, "").length === 11 ? c.replace(/\D/g, "").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : c || "");
 const fmtDate = (d: string) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "");
-const brl = (v: number) => (v ? v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "");
+const brl = (v: number) => (v ? formatMoney(v) : "");
 const age = (d: string) => { if (!d) return ""; const b = new Date(`${d}T12:00:00`), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a > 0 && a < 120 ? `${a} anos` : ""; };
 const emptyFilters = (): Filters => ({ cat: "", tipos: new Set(), banco: "", cor: "", a1: "", a2: "", sit: "", ct: "", cel: false, niver: false });
 
