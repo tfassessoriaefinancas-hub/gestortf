@@ -12,6 +12,13 @@ test('categoria da carteira', () => {
   assert.equal(carteiraCategory('Proteção Auto'), 'Proteção Veicular');
   assert.equal(carteiraCategory('Portabilidade Siape'), 'Consignado Público');
   assert.equal(carteiraCategory('Enel'), 'Crédito Pessoal / Outros');
+  // Categoria das planilhas prevalece; refin lançado como financiamento é garantia.
+  assert.equal(carteiraCategory('REFINANCIAMENTO', 'Financiamento'), 'Crédito com Garantia');
+  assert.equal(carteiraCategory('REFINANCIAMENTO DE VEIVULO', 'Financiamento'), 'Crédito com Garantia');
+  assert.equal(carteiraCategory('REFINANCIAMENTO', 'Refinanciamento'), 'INSS');
+  assert.equal(carteiraCategory('REFIN FEDERAL', 'Consignado Público'), 'Consignado Público');
+  assert.equal(carteiraCategory('BOLSA FAMILIA / REFINANCIAMENTO', 'Bolsa Família / Auxílio'), 'Bolsa Família / Auxílio');
+  assert.equal(carteiraCategory('MARGEM 5%', 'INSS'), 'INSS');
 });
 
 test('tipo de operação do INSS', () => {
