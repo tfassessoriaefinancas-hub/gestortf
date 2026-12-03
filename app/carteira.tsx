@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, Columns3, Download, Headphones, MessageCircle, Mic, Phone, Search, SlidersHorizontal, Square, Trash2, Upload, X } from "lucide-react";
+import { CheckCircle2, Columns3, Database, Download, Headphones, MessageCircle, Mic, Phone, Search, SlidersHorizontal, Square, Trash2, Upload, X } from "lucide-react";
 import {
   CARTEIRA_CATEGORIES, CARTEIRA_SHORT, INSS_TYPES, DEFAULT_CARTEIRA_TEMPLATES, carteiraCategory, inssType, situation, parsePhones,
   formatPhone, isMobile, whatsappLink, fillTemplate, titleName, initials, normalizeText, type CarteiraTemplate, type Situation,
@@ -39,11 +39,34 @@ function useCarteiraData() {
   return { contacts, setContacts, templates, setTemplates, audios, setAudios, inKanban, setInKanban, canAttend, error, reload: load };
 }
 
+type HistStatus = { importedAt: number; by: string; clients: number; operations: number } | null;
+function useHistory() {
+  const [ops, setOps] = useState<OperationLike[]>([]);
+  const [phones, setPhones] = useState<Record<string, string[]>>({});
+  const [status, setStatus] = useState<HistStatus>(null);
+  const [loaded, setLoaded] = useState(false);
+  const load = useCallback(async () => {
+    const all: OperationLike[] = []; let offset: number | null = 0, extra: Record<string, string[]> = {}, st: HistStatus = null;
+    try {
+      while (offset !== null) {
+        const response: Response = await fetch(`/api/carteira/historico?offset=${offset}`, { cache: "no-store" });
+        if (!response.ok) break;
+        const data: { operations?: OperationLike[]; phones?: Record<string, string[]>; status?: HistStatus; nextOffset?: number | null } = await response.json();
+        all.push(...(data.operations || [])); if (offset === 0) { extra = data.phones || {}; st = data.status || null; }
+        offset = data.nextOffset ?? null;
+      }
+    } finally { setOps(all); setPhones(extra); setStatus(st); setLoaded(true); }
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  return { ops, phones, status, loaded, reload: load };
+}
+
 export default function Carteira({ clients, operations, isAdmin, openKanban, openClient, onDataChanged }: {
   clients: ClientLike[]; operations: OperationLike[]; isAdmin: boolean;
   openKanban: () => void; openClient: (client: ClientLike) => void; onDataChanged: () => void;
 }) {
   const data = useCarteiraData();
+  const hist = useHistory();
   const { contacts } = data;
   const [query, setQuery] = useState("");
   const [f, setF] = useState<Filters>(emptyFilters);
@@ -58,7 +81,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
 
   const rows = useMemo<Row[]>(() => {
     const byClient = new Map<number, Op[]>();
-    for (const o of operations) {
+    for (const o of [...operations, ...hist.ops]) {
       const cat = carteiraCategory(o.product, o.operationType, o.bank);
       const date = o.date && !o.date.startsWith("1900") ? o.date.slice(0, 10) : "";
       const op: Op = { cat, tipo: cat === "INSS" ? inssType(o.product) : o.product, product: o.product, bank: o.bank === "Não informado" ? "" : o.bank, value: o.value, installment: o.installment, term: o.term, date, status: o.status, sit: situation(o.status), producer: o.producer === "TF" ? "" : o.producer, promoter: o.promoter, origin: o.origin };
@@ -66,7 +89,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
     }
     return clients.map(client => {
       const ops = (byClient.get(client.id) || []).sort((a, b) => b.date.localeCompare(a.date));
-      const tels = parsePhones(client.phone);
+      const tels = [...new Set([...parsePhones(client.phone), ...(hist.phones[String(client.dbId || client.id)] || [])])];
       const datas = ops.map(o => o.date).filter(Boolean).sort();
       const dbId = client.dbId || client.id;
       return {
@@ -77,7 +100,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
         busca: `${normalizeText(client.name)} ${client.cpf.replace(/\D/g, "")} ${tels.join(" ")} ${String(client.benefit || "").replace(/\D/g, "")}`,
       };
     });
-  }, [clients, operations]);
+  }, [clients, operations, hist.ops, hist.phones]);
 
   const counts = useMemo(() => {
     const m = (fn: (r: Row) => Iterable<string>) => { const map = new Map<string, number>(); rows.forEach(r => { for (const v of fn(r)) map.set(v, (map.get(v) || 0) + 1); }); return map; };
@@ -199,6 +222,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
     </div>
     {pills.length > 0 && <div className="cw-pills">{pills.map(([label, remove]) => <span key={label}>{label}<button type="button" aria-label={`Remover filtro ${label}`} onClick={remove}><X aria-hidden="true" /></button></span>)}</div>}
     {data.error && <p className="cw-error" role="alert">{data.error}</p>}
+    {isAdmin && hist.loaded && !hist.status && <HistoryImport onDone={() => { void hist.reload(); onDataChanged(); }} flash={flash} />}
 
     <div className={`cw-layout${selected ? " has-selection" : ""}`}>
       <div className="tf-panel cw-list">
@@ -418,5 +442,43 @@ function AudioManager({ audios, setAudios, flash }: { audios: AudioItem[]; setAu
     </div>
     {audios.length ? audios.map(a => <div className="cw-tpl" key={a.id}><div className="cw-row"><input defaultValue={a.nome} aria-label="Nome do áudio" onBlur={e => { if (e.target.value.trim() && e.target.value !== a.nome) void rename(a, { nome: e.target.value.trim() }); }} /><select aria-label="Categoria" value={a.cat} onChange={e => void rename(a, { cat: e.target.value })}><option value="">Para qualquer cliente</option>{CARTEIRA_CATEGORIES.map(k => <option key={k} value={k}>{k}</option>)}</select><button type="button" aria-label={`Excluir ${a.nome}`} onClick={() => remove(a)}><Trash2 aria-hidden="true" /></button></div><audio controls preload="none" src={`/api/carteira/audio?id=${encodeURIComponent(a.id)}`} /></div>)
       : <p className="cw-hint">Nenhum áudio salvo ainda. Dica: use os textos das mensagens como roteiro e grave com a sua voz, de forma natural.</p>}
+  </div>;
+}
+
+function HistoryImport({ onDone, flash }: { onDone: () => void; flash: (text: string) => void }) {
+  const [progress, setProgress] = useState<{ done: number; total: number; newClients: number; newOps: number; skipped: number } | null>(null);
+  const [error, setError] = useState("");
+  const run = async (file: File) => {
+    setError("");
+    let list: unknown;
+    try { list = JSON.parse(await file.text()); } catch { setError("Arquivo inválido. Envie o arquivo “Base historica TF.json”."); return; }
+    if (!Array.isArray(list) || !list.length || !list.every(item => item && typeof item === "object" && "nome" in item)) { setError("Este arquivo não é a base histórica da TF."); return; }
+    const total = list.length, acc = { done: 0, total, newClients: 0, newOps: 0, skipped: 0 };
+    setProgress({ ...acc });
+    for (let i = 0; i < total; i += 150) {
+      const batch = list.slice(i, i + 150);
+      let body: Record<string, number> = {};
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const response = await fetch("/api/carteira/historico", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clients: batch }) });
+        body = await response.json().catch(() => ({}));
+        if (response.ok) break;
+        if (attempt === 2) { setError(`A importação parou no cliente ${i + 1} de ${total}. Envie o arquivo de novo: o que já entrou não é duplicado.`); return; }
+      }
+      acc.done = Math.min(total, i + batch.length); acc.newClients += body.newClients || 0; acc.newOps += body.newOps || 0; acc.skipped += body.skippedOps || 0;
+      setProgress({ ...acc });
+    }
+    await fetch("/api/carteira/historico", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ finished: true }) });
+    flash(`Base histórica importada: ${acc.newClients} clientes novos e ${acc.newOps} operações.`);
+    onDone();
+  };
+  const running = progress && progress.done < progress.total && !error;
+  return <div className="tf-panel cw-import">
+    <Database aria-hidden="true" />
+    <div><h3>Base histórica ainda não está no sistema</h3>
+      <p>Envie o arquivo “Base historica TF.json” para trazer os clientes e as operações das planilhas antigas. As operações entram como histórico: não mudam Produção, Comissões nem Relatórios, e clientes com o mesmo CPF não são duplicados.</p>
+      {progress && <p className="cw-import-progress">{running ? "Importando" : "Concluído"}: {progress.done.toLocaleString("pt-BR")} de {progress.total.toLocaleString("pt-BR")} clientes · {progress.newClients.toLocaleString("pt-BR")} novos · {progress.newOps.toLocaleString("pt-BR")} operações{progress.skipped ? ` · ${progress.skipped.toLocaleString("pt-BR")} já existiam` : ""}</p>}
+      {error && <p className="cw-error" role="alert">{error}</p>}
+    </div>
+    <label className={`cw-upload cw-import-btn${running ? " is-busy" : ""}`}><Upload aria-hidden="true" /> {running ? "Importando…" : "Enviar arquivo"}<input type="file" accept="application/json,.json" hidden disabled={Boolean(running)} onChange={e => { const f = e.target.files?.[0]; if (f) void run(f); e.target.value = ""; }} /></label>
   </div>;
 }

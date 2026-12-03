@@ -188,3 +188,11 @@
 }
 .tf-app .tf-content .tf-carteira .tf-title>.cw-title-actions { flex:none!important; width:auto!important; justify-content:flex-end; }
 .tf-app.theme-classic.has-workspace-scenery.glass-workspace #tf-module-workspace .tf-carteira .tf-filters.cw-bar.cw-bar { position:relative!important; top:auto!important; }
+.tf-carteira .cw-import { display:flex; align-items:center; gap:16px; padding:16px 20px!important; border-radius:16px; }
+.tf-carteira .cw-import>svg { width:28px; height:28px; flex:none; opacity:.8; }
+.tf-carteira .cw-import>div { flex:1; }
+.tf-carteira .cw-import h3 { margin:0 0 4px; font-size:15px; }
+.tf-carteira .cw-import p { margin:0; font-size:13px; }
+.tf-carteira .cw-import .cw-import-progress { margin-top:6px; font-weight:650; }
+.tf-carteira .cw-import-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:10px; border:1px solid; font-weight:700; cursor:pointer; white-space:nowrap; }
+.tf-carteira .cw-import-btn.is-busy { opacity:.6; pointer-events:none; }

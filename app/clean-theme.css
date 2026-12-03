@@ -1,0 +1,16 @@
+/* Visual limpo: topo claro com a marca, fundo neutro, sem cenário escuro. */
+.tf-app.tf-clean { background:#f4f5f7; }
+.tf-app.tf-clean .tf-main { background:#f4f5f7!important; background-image:none!important; }
+.tf-app.tf-clean .tf-top { background:#fff!important; border-bottom:1px solid #e6e9ed!important; box-shadow:none!important; position:sticky; top:0; z-index:30; }
+.tf-app.tf-clean .tf-top::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:linear-gradient(90deg,#8a5f33,#c99657 40%,#e6bd7f 55%,#a8743f); }
+.tf-app.tf-clean .tf-top .tf-launcher-home { gap:10px!important; }
+.tf-app.tf-clean .tf-launcher-home .tf-header-logo { display:block; width:40px; height:40px; flex:none; background:none!important; box-shadow:none!important; border:0!important; padding:0!important; }
+.tf-app.tf-clean .tf-launcher-home .tf-header-logo img { width:40px!important; height:40px!important; object-fit:contain; filter:drop-shadow(0 1px 2px #0003); }
+.tf-app.tf-clean .tf-launcher-home .tf-brand-name { display:flex!important; flex-direction:column; align-items:flex-start; line-height:1.1; }
+.tf-app.tf-clean .tf-launcher-home .tf-brand-name b { font-family:"Cormorant Garamond","Iowan Old Style",Georgia,serif; font-size:21px; font-weight:700; color:#5b3427; }
+.tf-app.tf-clean .tf-launcher-home .tf-brand-name small { font-size:11px; color:#8a7a6b; font-weight:600; letter-spacing:.2px; }
+.tf-app.tf-clean.is-clean-home .tf-top label { display:flex!important; }
+.tf-app.tf-clean .tf-content { padding-top:28px; }
+@media (max-width:720px) { .tf-app.tf-clean .tf-launcher-home .tf-brand-name small { display:none; } .tf-app.tf-clean .tf-launcher-home .tf-brand-name b { font-size:18px; } }
+.tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name b, .tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name small { background:none!important; padding:0!important; border:0!important; box-shadow:none!important; border-radius:0!important; -webkit-text-fill-color:currentColor!important; }
+.tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name small { margin-top:2px; }

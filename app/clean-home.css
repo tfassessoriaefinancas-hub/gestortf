@@ -1,0 +1,25 @@
+/* Início limpo: saudação, indicadores e módulos em cartões brancos. */
+.tf-clean-home { max-width:1240px; margin:0 auto; padding:8px 0 40px; display:flex; flex-direction:column; gap:26px; color:#24303b; }
+.tf-clean-hello h1 { margin:2px 0 6px; font-size:32px; font-weight:800; letter-spacing:-.6px; color:#1f2a35; }
+.tf-clean-hello p { margin:0; color:#5f6b76; font-size:15px; }
+.tf-clean-hello .tf-clean-date { font-size:13px; font-weight:700; color:#9b7a45; letter-spacing:.2px; }
+.tf-clean-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+.tf-clean-kpis button { text-align:left; display:flex; flex-direction:column; gap:4px; padding:18px 20px; background:#fff; border:1px solid #e3e7ec; border-radius:16px; cursor:pointer; box-shadow:0 1px 2px #1f2a350a; transition:border-color .15s, box-shadow .15s; }
+.tf-clean-kpis button:hover { border-color:#d6b67f; box-shadow:0 6px 18px -10px #8a6232; }
+.tf-clean-kpis strong { font-size:28px; font-weight:800; color:#1f2a35; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
+.tf-clean-kpis span { font-size:13px; color:#66727d; }
+.tf-clean-group h2 { margin:0 0 12px; font-size:15px; font-weight:750; color:#3b4651; }
+.tf-clean-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
+.tf-clean-card { position:relative; display:flex; align-items:flex-start; gap:14px; padding:18px; text-align:left; background:#fff; border:1px solid #e3e7ec; border-radius:16px; cursor:pointer; color:inherit; box-shadow:0 1px 2px #1f2a350a; transition:border-color .15s, box-shadow .15s, transform .15s; }
+.tf-clean-card:hover { border-color:#d6b67f; box-shadow:0 10px 24px -14px #8a6232; transform:translateY(-1px); }
+.tf-clean-card:focus-visible { outline:2px solid #b08447; outline-offset:2px; }
+.tf-clean-card i { flex:none; width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg,#f6ead6,#ecd7b4); color:#7a5428; }
+.tf-clean-card i svg { width:22px; height:22px; }
+.tf-clean-card span { display:flex; flex-direction:column; gap:4px; padding-right:16px; }
+.tf-clean-card b { font-size:15px; font-weight:750; color:#1f2a35; }
+.tf-clean-card small { font-size:12.5px; line-height:1.4; color:#6b7681; }
+.tf-clean-arrow { position:absolute; right:14px; top:14px; width:16px; height:16px; color:#b59a6e; opacity:0; transition:opacity .15s; }
+.tf-clean-card:hover .tf-clean-arrow { opacity:1; }
+.tf-clean-footer { text-align:center; color:#98a2ab; font-size:12px; margin-top:6px; }
+@media (prefers-reduced-motion:reduce) { .tf-clean-card, .tf-clean-kpis button { transition:none; } .tf-clean-card:hover { transform:none; } }
+@media (max-width:640px) { .tf-clean-hello h1 { font-size:26px; } .tf-clean-grid { grid-template-columns:1fr; } }

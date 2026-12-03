@@ -12,11 +12,10 @@ import { createResourceSync } from "../lib/resource-sync";
 import { readApiPayload } from "../lib/api-response";
 import type { CanonicalOperation } from "../lib/operations";
 import FinancialCalculator from "./financial-calculator";
-import ClassicHome from "./classic-home";
+import CleanHome from "./clean-home";
 import DealProgress from "./deal-progress";
 import { kanbanImagery, kanbanPhotoAssignments } from "../lib/kanban-imagery";
 import { moduleBackgrounds } from "./module-appearance";
-import ModuleExperience from "./module-experience";
 import Carteira from "./carteira";
 import {
   House,
@@ -38,7 +37,6 @@ import {
   ExternalLink,
   Plus,
   ArrowUpRight,
-  ArrowLeft,
   Menu,
   X,
   FileUp,
@@ -660,13 +658,13 @@ export default function Dashboard({
     );
   return (
     <main
-      className={`tf-app light theme-classic has-workspace-scenery glass-workspace tf-ui-refined${view==="inicio"?" is-classic-hub":""}`}
+      className={`tf-app light theme-classic tf-clean tf-ui-refined${view==="inicio"?" is-clean-home":""}`}
       data-workspace-view={view}
       style={{"--workspace-background":`url('/module-backgrounds/${view==="inicio"?"technology":moduleBackgrounds[view]||"office"}.webp')`} as React.CSSProperties}
     >
       <section className="tf-main">
         <header className="tf-top">
-          <button type="button" className="tf-launcher-home" aria-label="Voltar à central de módulos" onClick={()=>{setView("inicio");setMobileMenu(false)}}>{view!=="inicio"&&<ArrowLeft size={18}/>}<i className="tf-header-logo"><img src="/tf-logo-no-bg.png" alt="TF Assessoria & Finanças" width={1238} height={594}/></i>{view!=="inicio"&&<span>Central de módulos</span>}</button>
+          <button type="button" className="tf-launcher-home" aria-label="Voltar à central de módulos" onClick={()=>{setView("inicio");setMobileMenu(false)}}><i className="tf-header-logo"><img src="/tf-emblem.png" alt="" width={418} height={429}/></i><span className="tf-brand-name"><b>Gestão TF</b><small>Assessoria &amp; Finanças</small></span></button>
           <label>
             <Search />
             <input
@@ -698,13 +696,12 @@ export default function Dashboard({
           </button>
         </div>
         <div className="tf-content">
-          {view === "inicio" && <ClassicHome name={user.name} modules={[
+          {view === "inicio" && <CleanHome name={user.name} stats={{clients:allClients.length,active:deals.filter(deal=>deal.stage!=="finalizado").length,agenda:dueActivities.length,monthValue:total,monthCount:currentMonthOps.length}} modules={[
             ...(can("inicio")?[{id:"numeros",icon:ChartNoAxesCombined,label:"Painel de Gestão"}]:[]),
             ...menu.filter(([id])=>id!=="inicio"&&can(id)).map(([id,icon,label])=>({id,icon,label})),
             ...(user.role==="admin"?[{id:"usuarios",icon:UserRoundCog,label:"Usuários e acessos"}]:[])
           ]} go={(id)=>{setView(id as View);setMobileMenu(false);window.scrollTo(0,0)}} />}
           {view === "numeros" && dueActivities.length > 0 && <button type="button" className="tf-home-activity-alert tf-priority-agenda" onClick={() => setView("compromissos")} aria-label={`Abrir agenda: ${dueActivities.length} compromissos para hoje ou atrasados`}><i><CalendarClock/><span/></i><span><small>SUA AGENDA PRECISA DE ATENÇÃO</small><strong>{dueActivities.length} {dueActivities.length === 1 ? "compromisso para acompanhar" : "compromissos para acompanhar"}</strong><em>{todayActivities.length} hoje · {dueActivities.length - todayActivities.length} {dueActivities.length - todayActivities.length === 1 ? "atrasado" : "atrasados"}</em></span><ChevronRight/></button>}
-          {view!=="inicio"&&<ModuleExperience key={view} view={view} name={user.name} can={id=>id==="usuarios"?user.role==="admin":can(id as View)} go={id=>{setView(id as View);window.scrollTo(0,0)}} clientCount={allClients.length} operationCount={allOps.length} activeCount={deals.filter(deal=>deal.stage!=="finalizado").length}/>}
           <div id="tf-module-workspace" className="tf-module-workspace" tabIndex={-1}>
           {(view === "numeros") && (
             <Home
