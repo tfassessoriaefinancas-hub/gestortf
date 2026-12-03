@@ -1,3 +1,4 @@
+import type React from "react";
 type Props = { step: number; total: number; stage: string; createdAt?: number };
 
 export default function DealProgress({ step, total, stage, createdAt }: Props) {
@@ -5,7 +6,7 @@ export default function DealProgress({ step, total, stage, createdAt }: Props) {
   const date = createdAt ? new Date(createdAt) : null;
   const validDate = date && Number.isFinite(date.getTime()) ? date : null;
   return <div className="tf-deal-progress">
-    <div className="tf-deal-progress-ring" role="progressbar" aria-label={`Progresso do atendimento: ${stage}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+    <div className="tf-deal-progress-ring" style={{ "--p": percent } as React.CSSProperties} role="progressbar" aria-label={`Progresso do atendimento: ${stage}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <circle className="tf-progress-track" cx="32" cy="32" r="27"/>
         <circle className="tf-progress-value" cx="32" cy="32" r="27" pathLength="100" strokeDasharray={`${percent} 100`} transform="rotate(-90 32 32)"/>

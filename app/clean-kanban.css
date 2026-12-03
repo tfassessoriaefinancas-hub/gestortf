@@ -1,0 +1,77 @@
+/* Kanban no tema branco (tf-clean): cards limpos, cor por etapa, progresso compacto.
+   As regras antigas do Kanban foram feitas para o tema escuro e não se aplicavam aqui,
+   o que deixava o "0%" gigante por cima do card e o selo do produto ilegível. */
+.tf-app.tf-clean .tf-kanban > article { --stage:#2f6fb2; --stage-soft:#e8f0fa; }
+.tf-app.tf-clean .tf-kanban > article.stage-1 { --stage:#6d5bd0; --stage-soft:#efecfb; }
+.tf-app.tf-clean .tf-kanban > article.stage-2 { --stage:#c27c0e; --stage-soft:#fbf1e1; }
+.tf-app.tf-clean .tf-kanban > article.stage-3 { --stage:#1b8a7c; --stage-soft:#e3f4f1; }
+.tf-app.tf-clean .tf-kanban > article.stage-4 { --stage:#2e8b4e; --stage-soft:#e6f4eb; }
+.tf-app.tf-clean .tf-kanban > article.stage-5 { --stage:#5a6b7d; --stage-soft:#eef1f4; }
+
+/* Coluna */
+.tf-app.tf-clean .tf-kanban > article { background:#f6f8fb!important; border:1px solid #e3e8ef!important; border-radius:16px!important; box-shadow:inset 0 4px 0 var(--stage)!important; overflow:hidden; background-image:none!important; }
+.tf-app.tf-clean .tf-kanban > article::before, .tf-app.tf-clean .tf-kanban > article::after { display:none!important; content:none!important; }
+.tf-app.tf-clean .tf-kanban > article > header { padding:14px 14px 6px!important; background:transparent!important; border:0!important; }
+.tf-app.tf-clean .tf-kanban > article > header b { color:#1c2434!important; font-size:15px!important; font-weight:750!important; }
+.tf-app.tf-clean .tf-kanban > article > header small { color:#6b7a8c!important; font-size:12px!important; }
+.tf-app.tf-clean .tf-kanban > article > header .dot { background:var(--stage)!important; box-shadow:none!important; }
+.tf-app.tf-clean .tf-kanban > article > header em { background:var(--stage-soft)!important; color:var(--stage)!important; font-style:normal; font-weight:800; border-radius:999px!important; min-width:28px; padding:3px 9px!important; text-align:center; }
+.tf-app.tf-clean .tf-kanban .tf-stage-total { padding:0 14px 10px!important; background:transparent!important; color:#6b7a8c!important; font-size:12px!important; border:0!important; }
+.tf-app.tf-clean .tf-kanban .tf-stage-total b { color:var(--stage)!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-stack { padding:0 10px 12px!important; gap:10px!important; }
+
+/* Card */
+.tf-app.tf-clean .tf-kanban .tf-deal-card { position:relative; background:#fff!important; background-image:none!important; border:1px solid #e3e8ef!important; border-left:4px solid var(--stage)!important; border-radius:14px!important; padding:14px!important; min-height:0!important; box-shadow:0 2px 6px #1c24340d!important; color:#1c2434!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-card::before, .tf-app.tf-clean .tf-kanban .tf-deal-card::after { display:none!important; content:none!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-card:hover { box-shadow:0 8px 20px #1c24341a!important; border-color:#cfd8e3!important; border-left-color:var(--stage)!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-card.return-due { box-shadow:0 0 0 2px #e0a526, 0 2px 6px #1c24340d!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-card .tf-card-body { display:flex; flex-direction:column; gap:10px; }
+.tf-app.tf-clean .tf-kanban .tf-deal-card :is(strong,small,span,b,time) { text-shadow:none!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-ribbon { display:none!important; }
+
+.tf-app.tf-clean .tf-kanban .tf-card-heading { display:grid!important; grid-template-columns:40px minmax(0,1fr); gap:10px!important; align-items:center!important; margin:0!important; padding:0 30px 0 0!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-avatar { width:40px!important; height:40px!important; display:grid!important; place-items:center; border-radius:50%!important; background:var(--stage-soft)!important; color:var(--stage)!important; border:0!important; font:800 13px/1 inherit!important; font-style:normal!important; box-shadow:none!important; margin:0!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-identity { display:flex!important; flex-direction:column; gap:2px; min-width:0; }
+.tf-app.tf-clean .tf-kanban .tf-card-identity strong { color:#1c2434!important; font-size:14.5px!important; font-weight:750!important; line-height:1.3!important; overflow-wrap:anywhere; }
+.tf-app.tf-clean .tf-kanban .tf-card-identity small { color:#6b7a8c!important; font-size:11.5px!important; line-height:1.35!important; }
+
+/* Selo do produto: legível */
+.tf-app.tf-clean .tf-kanban .tf-card-product { display:inline-flex!important; align-self:flex-start; align-items:center; gap:6px; width:auto!important; max-width:100%; margin:0!important; padding:5px 10px!important; border-radius:999px!important; background:var(--stage-soft)!important; border:1px solid color-mix(in srgb,var(--stage) 25%,transparent)!important; color:var(--stage)!important; font-size:12px!important; font-weight:700!important; line-height:1.3!important; box-shadow:none!important; opacity:1!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-product svg { width:14px!important; height:14px!important; color:currentColor!important; flex:none; }
+
+/* Telefone, nascimento e detalhes */
+.tf-app.tf-clean .tf-kanban .tf-card-facts { display:grid!important; gap:6px!important; margin:0!important; padding:10px 0 0!important; border-top:1px dashed #e3e8ef; }
+.tf-app.tf-clean .tf-kanban .tf-card-detail { display:flex!important; justify-content:space-between; align-items:baseline; gap:10px; margin:0!important; color:#1c2434!important; font-size:12.5px!important; line-height:1.4!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-detail > b { color:#6b7a8c!important; font-size:12px!important; font-weight:500!important; flex:none; }
+.tf-app.tf-clean .tf-kanban .tf-card-detail > span { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; overflow-wrap:anywhere; }
+.tf-app.tf-clean .tf-kanban .tf-card-body > .tf-card-detail { display:block!important; color:#3b4a5c!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-body > .tf-card-detail > b { margin-right:4px; }
+
+/* Progresso: barra fina com etapa e data, sem o anel gigante */
+.tf-app.tf-clean .tf-kanban .tf-deal-progress { display:grid!important; grid-template-columns:1fr auto; gap:6px 10px; align-items:center; margin:0!important; padding:10px 0 0!important; border:0!important; border-top:1px dashed #e3e8ef!important; background:none!important; border-radius:0!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-progress-ring { grid-column:1/-1; grid-row:2; position:relative!important; width:100%!important; height:6px!important; flex:none!important; display:block!important; border-radius:999px; background:#edf1f5; overflow:hidden; }
+.tf-app.tf-clean .tf-kanban .tf-deal-progress-ring svg { display:none!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-progress-ring::after { content:''; position:absolute; inset:0 auto 0 0; width:calc(var(--p, 0) * 1%); min-width:6px; border-radius:999px; background:var(--stage); }
+.tf-app.tf-clean .tf-kanban .tf-deal-progress-copy { display:contents!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-stage-label { grid-row:1; grid-column:1; color:var(--stage)!important; font-size:11.5px!important; font-weight:750!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-included { grid-row:1; grid-column:2; display:flex!important; gap:4px; align-items:baseline; color:#6b7a8c!important; font-size:11px!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-included time { color:#3b4a5c!important; font-weight:600; font-size:11px!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-return { display:flex!important; gap:6px; align-items:center; padding:6px 9px; border-radius:9px; background:#fff6e0; color:#8a5a00!important; font-size:12px!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-return svg { width:14px; height:14px; }
+
+/* Ações */
+.tf-app.tf-clean .tf-kanban .tf-card-footer { margin-top:12px; }
+.tf-app.tf-clean .tf-kanban .tf-card-actions { display:grid!important; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:6px!important; margin:0!important; padding:0!important; border:0!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-actions button { height:36px!important; width:100%!important; min-width:0; display:grid!important; place-items:center; border:1px solid #e3e8ef!important; border-radius:10px!important; background:#f6f8fb!important; color:#4a5a6c!important; box-shadow:none!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-actions button span { display:none!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-actions button svg { width:17px!important; height:17px!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-actions button:hover:not(:disabled) { background:var(--stage-soft)!important; color:var(--stage)!important; border-color:color-mix(in srgb,var(--stage) 30%,transparent)!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-actions .tf-card-whatsapp { background:#e9f8ef!important; color:#128c4a!important; border-color:#c9ecd7!important; }
+.tf-app.tf-clean .tf-kanban .tf-card-actions .tf-card-delete:hover { background:#fdecec!important; color:#c0392b!important; border-color:#f3c9c4!important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-options { position:absolute!important; top:12px!important; right:12px!important; width:28px!important; height:28px!important; border-radius:8px!important; background:#f6f8fb!important; border:1px solid #e3e8ef!important; color:#6b7a8c!important; }
+
+/* Celular: colunas quase na largura da tela, com encaixe ao rolar */
+@media (max-width:800px) {
+  .tf-app.tf-clean .tf-kanban { grid-template-columns:repeat(5,86vw)!important; scroll-snap-type:x mandatory; gap:12px!important; padding-bottom:90px!important; }
+  .tf-app.tf-clean .tf-kanban > article { scroll-snap-align:start; }
+}
