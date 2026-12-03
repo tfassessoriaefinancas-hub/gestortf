@@ -455,16 +455,20 @@ function HistoryImport({ onDone, flash }: { onDone: () => void; flash: (text: st
     if (!Array.isArray(list) || !list.length || !list.every(item => item && typeof item === "object" && "nome" in item)) { setError("Este arquivo não é a base histórica da TF."); return; }
     const total = list.length, acc = { done: 0, total, newClients: 0, newOps: 0, skipped: 0 };
     setProgress({ ...acc });
-    for (let i = 0; i < total; i += 150) {
-      const batch = list.slice(i, i + 150);
+    // Lotes pequenos: cada cliente é gravado numa transação curta no servidor.
+    for (let i = 0; i < total;) {
+      const batch = list.slice(i, i + 25);
       let body: Record<string, number> = {};
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const response = await fetch("/api/carteira/historico", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clients: batch }) });
-        body = await response.json().catch(() => ({}));
-        if (response.ok) break;
-        if (attempt === 2) { setError(`A importação parou no cliente ${i + 1} de ${total}. Envie o arquivo de novo: o que já entrou não é duplicado.`); return; }
+      for (let attempt = 0; ; attempt++) {
+        const response = await fetch("/api/carteira/historico", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clients: batch }) }).catch(() => null);
+        body = response ? await response.json().catch(() => ({})) : {};
+        if (response?.ok) break;
+        if (attempt === 4) { setError(`A importação parou no cliente ${i + 1} de ${total}. Envie o arquivo de novo: o que já entrou não é duplicado.`); return; }
+        await new Promise(resolve => setTimeout(resolve, 2000 * (attempt + 1)));
       }
-      acc.done = Math.min(total, i + batch.length); acc.newClients += body.newClients || 0; acc.newOps += body.newOps || 0; acc.skipped += body.skippedOps || 0;
+      const processed = Math.max(1, Math.min(batch.length, Number(body.processed) || batch.length));
+      i += processed;
+      acc.done = Math.min(total, i); acc.newClients += body.newClients || 0; acc.newOps += body.newOps || 0; acc.skipped += body.skippedOps || 0;
       setProgress({ ...acc });
     }
     await fetch("/api/carteira/historico", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ finished: true }) });

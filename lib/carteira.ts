@@ -22,6 +22,12 @@ export const normalizeText = (value: unknown) => String(value ?? '').normalize('
 export function carteiraCategory(product: string, operationType = '', bank = ''): CarteiraCategory {
   const o = normalizeText(`${product} ${operationType}`);
   const b = normalizeText(bank);
+  const p = normalizeText(product), t = normalizeText(operationType);
+  // Refinanciamento lançado como financiamento ou de veículo é crédito com garantia.
+  if (/REFIN|REFINAC/.test(p) && /(?<!RE)FINANCIAMENTO|VEIC|VEIV|GARANTIA/.test(`${p} ${t}`)) return 'Crédito com Garantia';
+  // A categoria já definida nas planilhas (base histórica) prevalece.
+  const exact = CARTEIRA_CATEGORIES.find(cat => normalizeText(cat) === t);
+  if (exact) return exact;
   if (/PROTECAO|EVOGARD|\bAGV\b/.test(o) || /EVOGARD/.test(b)) return 'Proteção Veicular';
   if (/CONSORC/.test(o)) return 'Consórcio';
   if (/REFIN\w* (DE )?VEIC|GARANTIA|\bCGI\b|REFIN.*AUTO|HOME EQUITY/.test(o)) return 'Crédito com Garantia';

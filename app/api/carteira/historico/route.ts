@@ -4,6 +4,8 @@ import { getTfAccess, hasTfPermission } from '../../../chatgpt-auth';
 
 // Base histórica (planilhas antigas de pós-venda e produção).
 // As operações entram como histórico e ficam fora de Produção, Comissões e Relatórios (report_excluded=1).
+export const maxDuration = 60;
+
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store, no-cache, must-revalidate' } });
 const STATUS_KEY = 'carteira_historico';
 const BATCH = 'carteira-historico-2026-12';
@@ -56,13 +58,19 @@ export async function POST(request: Request) {
     return json({ status: value });
   }
   const clients = Array.isArray(body.clients) ? body.clients : [];
-  if (!clients.length || clients.length > 250) return json({ error: 'Envie entre 1 e 250 clientes por lote.' }, 400);
+  if (!clients.length || clients.length > 50) return json({ error: 'Envie entre 1 e 50 clientes por lote.' }, 400);
   const now = Date.now();
-  const result = await env.DB.transaction(async (db) => {
-    let newClients = 0, updatedClients = 0, newOps = 0, skippedOps = 0;
-    for (const c of clients) {
-      const name = String(c.nome || '').trim().toLocaleUpperCase('pt-BR').slice(0, 200);
-      if (name.length < 3) continue;
+  // Cada cliente grava na própria transação curta: um lote grande numa transação só
+  // passava do tempo limite do banco e da Vercel, e nada era gravado.
+  let newClients = 0, updatedClients = 0, newOps = 0, skippedOps = 0, processed = 0;
+  const deadline = now + 40_000;
+  for (const c of clients) {
+    // Perto do limite de tempo, devolve o que já foi feito; a tela continua do próximo cliente.
+    if (processed > 0 && Date.now() > deadline) break;
+    processed++;
+    const name = String(c.nome || '').trim().toLocaleUpperCase('pt-BR').slice(0, 200);
+    if (name.length < 3) continue;
+    await env.DB.transaction(async (db) => {
       const cpf = /^\d{11}$/.test(String(c.cpf || '')) ? String(c.cpf) : '';
       const phones = (c.tels || []).flatMap(t => parsePhones(t));
       const birth = isoDate(c.nasc);
@@ -97,8 +105,7 @@ export async function POST(request: Request) {
             String(o.sit || '').slice(0, 200) || 'Registro histórico', JSON.stringify({ importBatch: BATCH, source: String(o.origem || '').slice(0, 200) }), String(o.origem || ORIGIN).slice(0, 200), fingerprint, now]);
         newOps++;
       }
-    }
-    return { newClients, updatedClients, newOps, skippedOps };
-  });
-  return json(result);
+    });
+  }
+  return json({ newClients, updatedClients, newOps, skippedOps, processed });
 }
