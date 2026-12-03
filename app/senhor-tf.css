@@ -1,0 +1,43 @@
+/* Senhor TF: botão fixo e painel de conversa, no tema branco da TF. */
+.stf-fab{position:fixed;right:22px;bottom:22px;z-index:900;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border:1px solid #e3d3b0;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(28,36,52,.18);cursor:pointer;font:600 14px/1 inherit;color:#1c2434;transition:transform .2s,box-shadow .2s}
+.stf-fab:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(28,36,52,.24)}
+.stf-fab img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:linear-gradient(145deg,#f6ead2,#d9b878);border:2px solid #c9a35a}
+.stf-fab.is-open{opacity:.9}
+.stf-panel{position:fixed;right:22px;bottom:92px;z-index:901;width:min(420px,calc(100vw - 24px));height:min(640px,calc(100vh - 120px));display:flex;flex-direction:column;background:#fff;border:1px solid #e6e1d6;border-radius:20px;box-shadow:0 24px 60px rgba(28,36,52,.25);overflow:hidden;color:#1c2434}
+.stf-panel header{display:flex;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(135deg,#1c2434,#2c3a52);color:#fff}
+.stf-panel header img{width:54px;height:76px;object-fit:contain;object-position:top;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.stf-panel header div{flex:1;display:flex;flex-direction:column;gap:3px}
+.stf-panel header b{font-size:17px;color:#e7c77f}
+.stf-panel header small{font-size:12px;opacity:.8}
+.stf-panel header button{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;line-height:1}
+.stf-voice{display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer}
+.stf-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f7f5f0}
+.stf-msg{max-width:92%}
+.stf-msg p{margin:0;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.stf-tf{align-self:flex-start}.stf-tf p{background:#fff;border:1px solid #ebe5d8}
+.stf-eu{align-self:flex-end}.stf-eu p{background:#1c2434;color:#fff}
+.stf-typing{color:#8a7a5a;font-style:italic}
+.stf-examples{display:flex;flex-direction:column;gap:6px}
+.stf-examples button{text-align:left;padding:9px 12px;border:1px dashed #c9a35a;border-radius:12px;background:#fffaf0;cursor:pointer;font-size:13px;color:#5a4a2a}
+.stf-client{margin-top:8px;padding:10px 12px;background:#fff;border:1px solid #ebe5d8;border-left:4px solid #c9a35a;border-radius:12px;display:flex;flex-direction:column;gap:5px}
+.stf-client.is-done{border-left-color:#2e9d5b;background:#f1faf4}
+.stf-client-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.stf-client-head b{font-size:14px}
+.stf-client-head span{font-size:11px;padding:2px 8px;border-radius:999px;background:#f3ead6;color:#7a5a1c;white-space:nowrap}
+.stf-client small{color:#6b6b6b;font-size:12px}
+.stf-client details summary{cursor:pointer;font-size:12px;color:#7a5a1c}
+.stf-client pre{white-space:pre-wrap;font:13px/1.4 inherit;margin:6px 0 0;padding:8px;background:#faf8f3;border-radius:8px}
+.stf-actions{display:flex;gap:8px;flex-wrap:wrap}
+.stf-actions a,.stf-actions button{flex:1;text-align:center;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.stf-actions a{background:#25d366;color:#fff;border:0}
+.stf-actions button{background:#fff;border:1px solid #c9a35a;color:#5a4a2a}
+.stf-actions button:disabled{border-color:#2e9d5b;color:#2e9d5b;cursor:default}
+.stf-input{display:flex;gap:8px;padding:10px;border-top:1px solid #ebe5d8;background:#fff}
+.stf-input input{flex:1;min-width:0;padding:10px 12px;border:1px solid #ddd4c2;border-radius:12px;font-size:14px}
+.stf-input button{padding:0 14px;border-radius:12px;border:0;background:#1c2434;color:#fff;font-weight:600;cursor:pointer}
+.stf-input button:disabled{opacity:.45;cursor:default}
+.stf-mic{background:#f3ead6!important;color:#1c2434!important;font-size:18px}
+.stf-mic.is-on{background:#d9534f!important;color:#fff!important;animation:stf-pulse 1s infinite}
+@keyframes stf-pulse{50%{box-shadow:0 0 0 6px rgba(217,83,79,.25)}}
+@media (max-width:600px){.stf-fab span{display:none}.stf-fab{padding:5px}.stf-panel{right:12px;bottom:84px}}
+@media print{.stf-fab,.stf-panel{display:none}}
