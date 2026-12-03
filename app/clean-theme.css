@@ -18,3 +18,9 @@
    que o deixava solto por cima da logo no celular. */
 .tf-app .tf-top .tf-launcher-home .tf-brand-name b { position:static!important; top:auto!important; right:auto!important; min-width:0!important; height:auto!important; padding:0!important; border-radius:0!important; background:none!important; line-height:1.1!important; white-space:nowrap; }
 @media (max-width:800px) { .tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name { display:flex!important; } .tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name b { font-size:19px!important; } }
+/* Logo do cabeçalho: sem o brilho mascarado pela logo completa (deixava "Assessoria & Finanças"
+   fantasma e um reflexo por cima do TF), nítida e no tamanho certo. */
+.tf-app.tf-clean .tf-top .tf-header-logo::after, .tf-app.tf-clean .tf-top .tf-header-logo::before { display:none!important; content:none!important; }
+.tf-app.tf-clean .tf-top .tf-header-logo img { filter:none!important; image-rendering:auto; border-radius:10px; }
+/* No celular, campos com letra menor que 16px fazem o iPhone dar zoom e a tela fica "estourada". */
+@media (max-width:800px) { .tf-app input, .tf-app select, .tf-app textarea, .stf-input input { font-size:16px!important; } }

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import './theme.css';
@@ -43,6 +43,9 @@ const cormorant = localFont({
     { path: './fonts/cormorant-700.ttf', weight: '700' },
   ],
 });
+
+// Sem zoom automático do iPhone ao tocar num campo; a tela fica sempre na largura do aparelho.
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, maximumScale: 1 };
 
 export const metadata: Metadata = {
   title: 'Gestão TF | Clientes e negócios',
