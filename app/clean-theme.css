@@ -14,3 +14,7 @@
 @media (max-width:720px) { .tf-app.tf-clean .tf-launcher-home .tf-brand-name small { display:none; } .tf-app.tf-clean .tf-launcher-home .tf-brand-name b { font-size:18px; } }
 .tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name b, .tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name small { background:none!important; padding:0!important; border:0!important; box-shadow:none!important; border-radius:0!important; -webkit-text-fill-color:currentColor!important; }
 .tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name small { margin-top:2px; }
+/* Nome "Gestão TF" no cabeçalho: não herda o estilo do selo de notificação (.tf-top button b),
+   que o deixava solto por cima da logo no celular. */
+.tf-app .tf-top .tf-launcher-home .tf-brand-name b { position:static!important; top:auto!important; right:auto!important; min-width:0!important; height:auto!important; padding:0!important; border-radius:0!important; background:none!important; line-height:1.1!important; white-space:nowrap; }
+@media (max-width:800px) { .tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name { display:flex!important; } .tf-app.tf-clean .tf-top .tf-launcher-home .tf-brand-name b { font-size:19px!important; } }
