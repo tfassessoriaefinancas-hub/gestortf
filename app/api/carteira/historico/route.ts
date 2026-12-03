@@ -77,7 +77,8 @@ export async function POST(request: Request) {
       const found = cpf
         ? (await db.query('SELECT id,phone,birth_date,notes FROM clients WHERE owner_id IN ($1,$2) AND cpf=$3 AND deleted_at IS NULL ORDER BY id LIMIT 1', [user.ownerKeys[0], user.ownerKeys[1], cpf])).rows[0]
         : (await db.query("SELECT id,phone,birth_date,notes FROM clients WHERE owner_id IN ($1,$2) AND normalized_name=$3 AND (cpf IS NULL OR cpf='') AND deleted_at IS NULL ORDER BY id LIMIT 1", [user.ownerKeys[0], user.ownerKeys[1], norm(name)])).rows[0];
-      let clientId: number;
+      let clientId: number, isNew = false;
+      const seen = new Set<string>();
       if (found) {
         clientId = Number(found.id);
         const current = parsePhones(found.phone);
@@ -90,13 +91,16 @@ export async function POST(request: Request) {
       } else {
         const row = (await db.query('INSERT INTO clients (owner_id,name,normalized_name,cpf,birth_date,phone,notes,source_row,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9) RETURNING id',
           [user.ownerKey, name, norm(name), cpf || null, birth, phones[0] ? formatPhone(phones[0]) : null, phones.length > 1 ? `Outros telefones: ${phones.slice(1).join(' / ')}` : null, ORIGIN, now])).rows[0];
-        clientId = Number(row.id); newClients++;
+        clientId = Number(row.id); newClients++; isNew = true;
       }
       for (const o of (c.ops || []).slice(0, 200)) {
         const date = isoDate(o.data), value = cents(o.valor), product = String(o.op || o.tipo || 'Operação').slice(0, 200);
         const fingerprint = `${BATCH}:${cpf || norm(name)}:${date || '-'}:${norm(product)}:${norm(String(o.banco || ''))}:${value}:${norm(String(o.sit || ''))}`.slice(0, 400);
-        const exists = (await db.query('SELECT id FROM operations WHERE owner_id IN ($1,$2) AND deleted_at IS NULL AND dedupe_fingerprint=$3 LIMIT 1', [user.ownerKeys[0], user.ownerKeys[1], fingerprint])).rows[0]
-          || (date ? (await db.query('SELECT id FROM operations WHERE client_id=$1 AND deleted_at IS NULL AND report_excluded=0 AND operation_date=$2 AND value_cents>=$3 AND value_cents<=$4 LIMIT 1', [clientId, date, value - 100, value + 100])).rows[0] : null);
+        // Cliente recém-criado não tem operações no banco: basta não repetir dentro do próprio arquivo.
+        if (seen.has(fingerprint)) { skippedOps++; continue; }
+        seen.add(fingerprint);
+        const exists = !isNew && ((await db.query('SELECT id FROM operations WHERE owner_id IN ($1,$2) AND deleted_at IS NULL AND dedupe_fingerprint=$3 LIMIT 1', [user.ownerKeys[0], user.ownerKeys[1], fingerprint])).rows[0]
+          || (date ? (await db.query('SELECT id FROM operations WHERE client_id=$1 AND deleted_at IS NULL AND report_excluded=0 AND operation_date=$2 AND value_cents>=$3 AND value_cents<=$4 LIMIT 1', [clientId, date, value - 100, value + 100])).rows[0] : null));
         if (exists) { skippedOps++; continue; }
         await db.query(`INSERT INTO operations (owner_id,client_id,bank,promoter,original_product,category,producer,origin,value_cents,installment_cents,term,operation_date,status,notes,source_row,dedupe_fingerprint,is_historical,report_excluded,created_at,updated_at)
           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,1,1,$17,$17)`,
