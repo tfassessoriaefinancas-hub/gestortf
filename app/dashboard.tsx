@@ -17,6 +17,7 @@ import DealProgress from "./deal-progress";
 import { kanbanImagery, kanbanPhotoAssignments } from "../lib/kanban-imagery";
 import { moduleBackgrounds } from "./module-appearance";
 import ModuleExperience from "./module-experience";
+import Carteira from "./carteira";
 import {
   House,
   UsersRound,
@@ -63,6 +64,7 @@ import {
   ScanText,
   Star,
   Calculator,
+  ContactRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -81,6 +83,7 @@ type View =
   | "bancos"
   | "relatorios"
   | "posvenda"
+  | "carteira"
   | "calculadora"
   | "usuarios";
 type Client = {
@@ -455,6 +458,7 @@ const menu: [View, LucideIcon, string][] = [
   ["bancos", Landmark, "Bancos e financiamentos"],
   ["calculadora", Calculator, "Calculadora financeira"],
   ["clientes", UsersRound, "Clientes"],
+  ["carteira", ContactRound, "Carteira"],
   ["financeiro", ChartNoAxesCombined, "Financeiro / Comissões"],
   ["notas", ReceiptText, "Notas fiscais"],
   ["parceiros", Handshake, "Parceiros"],
@@ -642,7 +646,7 @@ export default function Dashboard({
     setTimeout(() => setNotice(""), 2200);
   };
   const markCommissionReceived=async(id:number)=>{const response=await fetch('/api/records',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({entity:'commission',id,details:{status:'recebida'}})});if(response.ok){setReceivables(current=>current.filter(item=>item.id!==id));refreshData();flash('Crédito marcado como recebido')}else{const data=await response.json().catch(()=>({}));alert(data.error||'Não foi possível atualizar o crédito.')}};
-  const can=(section:View)=>(section==="compromissos"||section==="numeros")?user.role==="admin"||user.permissions.includes("inicio"):user.role==="admin"||user.permissions.includes(section);
+  const can=(section:View)=>section==="carteira"?user.role==="admin"||user.permissions.includes("clientes"):(section==="compromissos"||section==="numeros")?user.role==="admin"||user.permissions.includes("inicio"):user.role==="admin"||user.permissions.includes(section);
   useEffect(()=>{if(!can(view))setView('inicio')},[view,user.permissions]);
   if (!gateReady) return <main className="tf-gate-loading" />;
   if (locked)
@@ -718,6 +722,7 @@ export default function Dashboard({
           {view === "clientes" && (
             <ClientsFiltered data={found} operations={allOps} open={setSelected} onCreate={()=>{setView("atendimento");setNewDealRequest(value=>value+1)}} />
           )}{" "}
+          {view === "carteira" && <Carteira clients={allClients} operations={allOps} isAdmin={user.role==="admin"} openKanban={()=>{setView("atendimento");window.scrollTo(0,0)}} openClient={(client)=>setSelected(allClients.find(item=>item.id===client.id)||null)} onDataChanged={refreshData} />}{" "}
           {view === "compromissos" && <Commitments activities={activities} setActivities={setActivities} clients={allClients} />}{" "}
           {view === "calculadora" && <FinancialCalculator />}{" "}
           {view === "atendimento" && (

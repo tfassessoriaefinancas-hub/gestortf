@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import { moduleAccentColors, moduleBackgrounds } from './module-appearance';
-import { ArrowDown, ArrowUpRight, UsersRound, Columns3, FileChartColumn, ChartNoAxesCombined, CalendarDays, Landmark, Calculator, WalletCards, ReceiptText, Handshake, ChartSpline, BriefcaseBusiness, MessageCircle, UserRoundCog, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, UsersRound, Columns3, FileChartColumn, ChartNoAxesCombined, CalendarDays, Landmark, Calculator, WalletCards, ReceiptText, Handshake, ChartSpline, BriefcaseBusiness, MessageCircle, UserRoundCog, ContactRound, type LucideIcon } from 'lucide-react';
 import './module-orbits.css';
 import './module-motion.css';
 
@@ -22,6 +22,7 @@ const destinations: Record<string, Destination> = {
   relatorios:{label:'Relatórios',icon:ChartSpline,color:moduleAccentColors.relatorios},
   servicos:{label:'Serviços',icon:BriefcaseBusiness,color:moduleAccentColors.servicos},
   posvenda:{label:'Pós-venda',icon:MessageCircle,color:moduleAccentColors.posvenda},
+  carteira:{label:'Carteira',icon:ContactRound,color:moduleAccentColors.carteira},
   usuarios:{label:'Usuários e acessos',icon:UserRoundCog,color:moduleAccentColors.usuarios},
 };
 const copy: Record<string,[string,string,string]> = {
@@ -39,6 +40,7 @@ const copy: Record<string,[string,string,string]> = {
   relatorios:['Dados que explicam.','Resultados que orientam.','Escolha o período, organize as informações e prepare sua análise.'],
   servicos:['Soluções para cada momento.','Oportunidades para conectar.','Explore seu portfólio e acompanhe a produção de cada serviço.'],
   posvenda:['O cuidado continua.','Depois de cada conquista.','Mantenha o relacionamento ativo e acompanhe os próximos contatos.'],
+  carteira:['Cada cliente, uma nova chance.','Retome com um clique.','Encontre clientes por categoria, fale pelo WhatsApp e leve para o Kanban de Atendimento.'],
   usuarios:['Sua equipe conectada.','Cada acesso organizado.','Gerencie usuários, parceiros e as áreas autorizadas para cada pessoa.'],
 };
 type ModuleVisual = { layout:'original'|'portrait-left'|'portrait-right'|'portrait-center'; scene:string; caption:string; links:string[] };
@@ -57,11 +59,12 @@ const visuals:Record<string,ModuleVisual> = {
   relatorios:{layout:'portrait-left',scene:'insights',caption:'Encontre a história por trás dos números.',links:['producao','financeiro']},
   servicos:{layout:'portrait-right',scene:'possibilities',caption:'Uma solução para cada momento.',links:['bancos','parceiros']},
   posvenda:{layout:'portrait-center',scene:'care',caption:'O relacionamento continua.',links:['clientes','compromissos']},
+  carteira:{layout:'portrait-right',scene:'conversation',caption:'Quem já confiou volta a confiar.',links:['atendimento','posvenda']},
   usuarios:{layout:'portrait-left',scene:'network',caption:'Pessoas conectadas. Acessos organizados.',links:['parceiros','compromissos']},
 };
 const groups = [
   { id:'resultados',label:'Resultados',description:'Produção e visão financeira',links:['numeros','producao','financeiro','relatorios'] },
-  { id:'relacionamento',label:'Relacionamento',description:'Clientes e oportunidades',links:['atendimento','clientes','parceiros','posvenda'] },
+  { id:'relacionamento',label:'Relacionamento',description:'Clientes e oportunidades',links:['atendimento','clientes','carteira','parceiros','posvenda'] },
   { id:'rotina',label:'Rotina e documentos',description:'Ferramentas do escritório',links:['compromissos','notas','bancos','calculadora','servicos','usuarios'] },
 ];
 
@@ -75,7 +78,7 @@ export default function ModuleExperience({view,name,can,go,clientCount,operation
   if(!info)return null;
   const [headline,highlight,description]=copy[view];
   const visual=visuals[view];
-  const portrait=view==='numeros'?'/tf-client-consultant.webp':`/module-portraits/${view==='comissoes'?'financeiro':view==='atendimento'?'atendimento-mulher':view}.webp`;
+  const portrait=view==='numeros'?'/tf-client-consultant.webp':`/module-portraits/${view==='comissoes'?'financeiro':view==='atendimento'?'atendimento-mulher':view==='carteira'?'atendimento':view}.webp`;
   const available=groups.map(group=>({...group,links:group.links.filter(id=>can(id))})).filter(group=>group.links.length);
   const active=available.find(group=>group.id===selected)||available[0];
   const details=()=>{

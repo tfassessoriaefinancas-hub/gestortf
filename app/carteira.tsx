@@ -1,0 +1,421 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CheckCircle2, Columns3, Download, Headphones, MessageCircle, Mic, Phone, Search, SlidersHorizontal, Square, Trash2, Upload, X } from "lucide-react";
+import {
+  CARTEIRA_CATEGORIES, CARTEIRA_SHORT, INSS_TYPES, DEFAULT_CARTEIRA_TEMPLATES, carteiraCategory, inssType, situation, parsePhones,
+  formatPhone, isMobile, whatsappLink, fillTemplate, titleName, initials, normalizeText, type CarteiraTemplate, type Situation,
+} from "../lib/carteira";
+import "./carteira.css";
+
+type ClientLike = { id: number; dbId?: number; name: string; cpf: string; birth: string; phone: string; benefit?: string };
+type OperationLike = { clientId: number; product: string; operationType: string; bank: string; value: number; installment: number; term: number; date: string; status: string; producer: string; promoter: string; origin: string };
+type Contact = { ok: boolean; at: number | null; res: string; note: string; by?: string; updatedAt?: number };
+type AudioItem = { id: string; nome: string; cat: string; type: string; size: number; createdAt: number };
+type Op = { cat: string; tipo: string; product: string; bank: string; value: number; installment: number; term: number; date: string; status: string; sit: Situation; producer: string; promoter: string; origin: string };
+type Row = { client: ClientLike; key: string; dbId: number; nome: string; cpf: string; nasc: string; tels: string[]; ops: Op[]; cats: Set<string>; tipos: Set<string>; bancos: Set<string>; cors: Set<string>; ult: string; busca: string };
+type Filters = { cat: string; tipos: Set<string>; banco: string; cor: string; a1: string; a2: string; sit: string; ct: string; cel: boolean; niver: boolean };
+
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const RESULT_LABEL: Record<string, string> = { interessado: "Interessado", fechou: "Fechou", naoquer: "Não quer" };
+const fmtCpf = (c: string) => (c && c.replace(/\D/g, "").length === 11 ? c.replace(/\D/g, "").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : c || "");
+const fmtDate = (d: string) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "");
+const brl = (v: number) => (v ? v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "");
+const age = (d: string) => { if (!d) return ""; const b = new Date(`${d}T12:00:00`), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a > 0 && a < 120 ? `${a} anos` : ""; };
+const emptyFilters = (): Filters => ({ cat: "", tipos: new Set(), banco: "", cor: "", a1: "", a2: "", sit: "", ct: "", cel: false, niver: false });
+
+function useCarteiraData() {
+  const [contacts, setContacts] = useState<Record<string, Contact>>({});
+  const [templates, setTemplates] = useState<CarteiraTemplate[]>(DEFAULT_CARTEIRA_TEMPLATES);
+  const [audios, setAudios] = useState<AudioItem[]>([]);
+  const [inKanban, setInKanban] = useState<Record<string, string>>({});
+  const [canAttend, setCanAttend] = useState(false);
+  const [error, setError] = useState("");
+  const load = useCallback(() => fetch("/api/carteira", { cache: "no-store" })
+    .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Não foi possível carregar a Carteira."); return data; })
+    .then(data => { setContacts(data.contacts || {}); setTemplates(data.templates || DEFAULT_CARTEIRA_TEMPLATES); setAudios(data.audios || []); setInKanban(data.inKanban || {}); setCanAttend(Boolean(data.canAttend)); setError(""); })
+    .catch(e => setError(e instanceof Error ? e.message : "Não foi possível carregar a Carteira.")), []);
+  useEffect(() => { void load(); }, [load]);
+  return { contacts, setContacts, templates, setTemplates, audios, setAudios, inKanban, setInKanban, canAttend, error, reload: load };
+}
+
+export default function Carteira({ clients, operations, isAdmin, openKanban, openClient, onDataChanged }: {
+  clients: ClientLike[]; operations: OperationLike[]; isAdmin: boolean;
+  openKanban: () => void; openClient: (client: ClientLike) => void; onDataChanged: () => void;
+}) {
+  const data = useCarteiraData();
+  const { contacts } = data;
+  const [query, setQuery] = useState("");
+  const [f, setF] = useState<Filters>(emptyFilters);
+  const [popover, setPopover] = useState(false);
+  const [order, setOrder] = useState("nome");
+  const [paging, setPaging] = useState({ sig: "", n: 120 });
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [manager, setManager] = useState(false);
+  const [toast, setToast] = useState("");
+  const toastTimer = useRef<number | undefined>(undefined);
+  const flash = (text: string) => { setToast(text); window.clearTimeout(toastTimer.current); toastTimer.current = window.setTimeout(() => setToast(""), 2600); };
+
+  const rows = useMemo<Row[]>(() => {
+    const byClient = new Map<number, Op[]>();
+    for (const o of operations) {
+      const cat = carteiraCategory(o.product, o.operationType, o.bank);
+      const date = o.date && !o.date.startsWith("1900") ? o.date.slice(0, 10) : "";
+      const op: Op = { cat, tipo: cat === "INSS" ? inssType(o.product) : o.product, product: o.product, bank: o.bank === "Não informado" ? "" : o.bank, value: o.value, installment: o.installment, term: o.term, date, status: o.status, sit: situation(o.status), producer: o.producer === "TF" ? "" : o.producer, promoter: o.promoter, origin: o.origin };
+      const list = byClient.get(o.clientId); if (list) list.push(op); else byClient.set(o.clientId, [op]);
+    }
+    return clients.map(client => {
+      const ops = (byClient.get(client.id) || []).sort((a, b) => b.date.localeCompare(a.date));
+      const tels = parsePhones(client.phone);
+      const datas = ops.map(o => o.date).filter(Boolean).sort();
+      const dbId = client.dbId || client.id;
+      return {
+        client, key: String(dbId), dbId, nome: client.name, cpf: client.cpf, nasc: client.birth || "", tels, ops,
+        cats: new Set(ops.map(o => o.cat)), tipos: new Set(ops.filter(o => o.cat === "INSS").map(o => o.tipo)),
+        bancos: new Set(ops.map(o => o.bank).filter(Boolean)), cors: new Set(ops.map(o => o.producer).filter(Boolean)),
+        ult: datas[datas.length - 1] || "",
+        busca: `${normalizeText(client.name)} ${client.cpf.replace(/\D/g, "")} ${tels.join(" ")} ${String(client.benefit || "").replace(/\D/g, "")}`,
+      };
+    });
+  }, [clients, operations]);
+
+  const counts = useMemo(() => {
+    const m = (fn: (r: Row) => Iterable<string>) => { const map = new Map<string, number>(); rows.forEach(r => { for (const v of fn(r)) map.set(v, (map.get(v) || 0) + 1); }); return map; };
+    return { bancos: m(r => r.bancos), cors: m(r => r.cors), anos: [...new Set(rows.flatMap(r => r.ops.map(o => o.date.slice(0, 4)).filter(Boolean)))].sort() };
+  }, [rows]);
+
+  const opMatches = useCallback((o: Op) => {
+    if (f.cat && o.cat !== f.cat) return false;
+    if (f.tipos.size && !f.tipos.has(o.tipo)) return false;
+    if (f.banco && o.bank !== f.banco) return false;
+    if (f.cor && o.producer !== f.cor) return false;
+    const y = o.date ? o.date.slice(0, 4) : "";
+    if ((f.a1 || f.a2) && !y) return false;
+    if (f.a1 && y < f.a1) return false;
+    if (f.a2 && y > f.a2) return false;
+    if (f.sit && o.sit !== f.sit) return false;
+    return true;
+  }, [f]);
+  const opFilterActive = Boolean(f.cat || f.tipos.size || f.banco || f.cor || f.a1 || f.a2 || f.sit);
+  const month = String(new Date().getMonth() + 1).padStart(2, "0");
+
+  const list = useMemo(() => {
+    const q = normalizeText(query), qd = q.replace(/\D/g, ""), onlyDigits = qd.length >= 3 && qd.length === q.replace(/[\s.\-()/]/g, "").length, parts = q.split(" ").filter(Boolean);
+    const out = rows.filter(r => {
+      if (q && (onlyDigits ? !r.busca.includes(qd) : !parts.every(p => r.busca.includes(p)))) return false;
+      if (f.cel && !r.tels.some(isMobile)) return false;
+      if (f.niver && r.nasc.slice(5, 7) !== month) return false;
+      const c = contacts[r.key];
+      if (f.ct === "sem" && c?.ok) return false;
+      if (f.ct === "ok" && !c?.ok) return false;
+      if (RESULT_LABEL[f.ct] && c?.res !== f.ct) return false;
+      if (opFilterActive && !r.ops.some(opMatches)) return false;
+      return true;
+    });
+    if (order === "nome") out.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    if (order === "rec") out.sort((a, b) => b.ult.localeCompare(a.ult));
+    if (order === "ops") out.sort((a, b) => b.ops.length - a.ops.length);
+    if (order === "ct") out.sort((a, b) => Number(Boolean(contacts[a.key]?.ok)) - Number(Boolean(contacts[b.key]?.ok)) || b.ult.localeCompare(a.ult));
+    return out;
+  }, [rows, query, f, order, contacts, opMatches, opFilterActive, month]);
+  const pageSig = `${query}|${order}|${f.cat}|${[...f.tipos].join(",")}|${f.banco}|${f.cor}|${f.a1}|${f.a2}|${f.sit}|${f.ct}|${f.cel}|${f.niver}`;
+  const shown = paging.sig === pageSig ? paging.n : 120;
+  const showMore = () => setPaging({ sig: pageSig, n: shown + 120 });
+  const selected = rows.find(r => r.key === selectedKey) || null;
+
+  const patchContact = async (row: Row, change: Partial<Contact>) => {
+    const previous = contacts[row.key];
+    const base: Contact = previous || { ok: false, at: null, res: "", note: "" };
+    const optimistic: Contact = { ...base, ...change };
+    if (change.ok === true && !previous?.ok) optimistic.at = Date.now();
+    if (change.ok === false) { optimistic.at = null; optimistic.res = ""; }
+    if (change.res && !optimistic.ok) { optimistic.ok = true; optimistic.at = Date.now(); }
+    data.setContacts(cur => ({ ...cur, [row.key]: optimistic }));
+    const response = await fetch("/api/carteira", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientId: row.dbId, ...change }) });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) { data.setContacts(cur => ({ ...cur, [row.key]: previous as Contact })); flash(body.error || "Não foi possível salvar."); return false; }
+    data.setContacts(cur => ({ ...cur, [row.key]: body.contact }));
+    return true;
+  };
+
+  const sendToKanban = async (row: Row) => {
+    const response = await fetch("/api/carteira", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientId: row.dbId, category: f.cat || row.ops[0]?.cat || "", note: contacts[row.key]?.note || "" }) });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) { flash(body.error || "Não foi possível levar o cliente para o Atendimento."); return; }
+    data.setInKanban(cur => ({ ...cur, [row.key]: body.deal?.stage || "atendimento" }));
+    onDataChanged();
+    flash(body.existing ? "Este cliente já está no Kanban de Atendimento." : "Cliente levado para o Kanban de Atendimento.");
+  };
+
+  const exportCsv = () => {
+    const header = ["Nome", "CPF", "Telefone 1", "Telefone 2", "Telefone 3", "Outros telefones", "Categorias", "Qtd operacoes", "Ultima operacao", "Bancos", "Corretores", "Contato efetuado", "Resultado", "Anotacoes"];
+    const lines = [header, ...list.map(r => { const c = contacts[r.key]; return [r.nome, r.cpf.replace(/\D/g, ""), r.tels[0] || "", r.tels[1] || "", r.tels[2] || "", r.tels.slice(3).join(" "), [...r.cats].join(", "), String(r.ops.length), fmtDate(r.ult), [...r.bancos].join(", "), [...r.cors].join(", "), c?.ok ? `Sim ${c.at ? new Date(c.at).toLocaleDateString("pt-BR") : ""}` : "Não", RESULT_LABEL[c?.res || ""] || "", c?.note || ""]; })];
+    const csv = "﻿" + lines.map(l => l.map(v => /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(";")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "Carteira TF - clientes filtrados.csv"; a.click();
+    flash(`${list.length.toLocaleString("pt-BR")} clientes exportados.`);
+  };
+
+  const pills: [string, () => void][] = [];
+  f.tipos.forEach(t => pills.push([t, () => setF(p => { const s = new Set(p.tipos); s.delete(t); return { ...p, tipos: s }; })]));
+  if (f.banco) pills.push([`Banco: ${f.banco}`, () => setF(p => ({ ...p, banco: "" }))]);
+  if (f.cor) pills.push([`Corretor: ${f.cor}`, () => setF(p => ({ ...p, cor: "" }))]);
+  if (f.a1 || f.a2) pills.push([`Ano: ${f.a1 || "…"} a ${f.a2 || "…"}`, () => setF(p => ({ ...p, a1: "", a2: "" }))]);
+  if (f.sit) pills.push([{ pago: "Contratos pagos", nao: "Não fechou", andamento: "Em andamento" }[f.sit] || f.sit, () => setF(p => ({ ...p, sit: "" }))]);
+  if (f.ct) pills.push([{ sem: "Contato não efetuado", ok: "Contato efetuado", ...RESULT_LABEL }[f.ct] || f.ct, () => setF(p => ({ ...p, ct: "" }))]);
+  if (f.cel) pills.push(["Só com celular", () => setF(p => ({ ...p, cel: false }))]);
+  if (f.niver) pills.push(["Aniversariantes do mês", () => setF(p => ({ ...p, niver: false }))]);
+  const contactedCount = Object.values(contacts).filter(c => c?.ok).length;
+
+  return <section className="tf-carteira" aria-label="Carteira de clientes">
+    <div className="tf-title">
+      <div><small>CARTEIRA DE CLIENTES</small><h1>Carteira</h1><p>Retome cada cliente pelo WhatsApp e leve para o Kanban com um clique. {contactedCount ? `${contactedCount.toLocaleString("pt-BR")} com contato efetuado.` : ""}</p></div>
+      <div className="cw-title-actions">
+        {isAdmin && <button type="button" onClick={() => setManager(true)}><MessageCircle aria-hidden="true" /> Mensagens e áudios</button>}
+        <button type="button" onClick={exportCsv}><Download aria-hidden="true" /> Exportar lista</button>
+      </div>
+    </div>
+
+    <div className="tf-filters cw-bar">
+      <div className="cw-cats" role="tablist" aria-label="Categorias">
+        <button type="button" role="tab" aria-selected={!f.cat} className={!f.cat ? "active" : ""} onClick={() => setF(p => ({ ...p, cat: "" }))}>Todos</button>
+        {CARTEIRA_CATEGORIES.map(cat => <button key={cat} type="button" role="tab" aria-selected={f.cat === cat} className={f.cat === cat ? "active" : ""} onClick={() => setF(p => ({ ...p, cat, tipos: cat === "INSS" || !cat ? p.tipos : new Set() }))}>{CARTEIRA_SHORT[cat]}</button>)}
+      </div>
+      <div className="cw-pop-wrap">
+        <button type="button" className="cw-filter-btn" aria-expanded={popover} onClick={() => setPopover(v => !v)}><SlidersHorizontal aria-hidden="true" /> Filtros{pills.length ? <b>{pills.length}</b> : null}</button>
+        {popover && <div className="cw-pop" role="dialog" aria-label="Filtros">
+          <label className="cw-field-title">Tipo de operação no INSS</label>
+          <div className="cw-chips">{INSS_TYPES.map(t => <button key={t} type="button" className={f.tipos.has(t) ? "active" : ""} onClick={() => setF(p => { const s = new Set(p.tipos); if (s.has(t)) s.delete(t); else s.add(t); return { ...p, tipos: s }; })}>{t}</button>)}</div>
+          <div className="cw-grid">
+            <label>Banco<select value={f.banco} onChange={e => setF(p => ({ ...p, banco: e.target.value }))}><option value="">Todos os bancos</option>{[...counts.bancos].sort((a, b) => b[1] - a[1]).map(([k, n]) => <option key={k} value={k}>{k} ({n})</option>)}</select></label>
+            <label>Corretor<select value={f.cor} onChange={e => setF(p => ({ ...p, cor: e.target.value }))}><option value="">Todos os corretores</option>{[...counts.cors].sort((a, b) => b[1] - a[1]).map(([k, n]) => <option key={k} value={k}>{k} ({n})</option>)}</select></label>
+            <label>Ano da operação<span className="cw-two"><select aria-label="Ano inicial" value={f.a1} onChange={e => setF(p => ({ ...p, a1: e.target.value }))}><option value="">De</option>{counts.anos.map(a => <option key={a}>{a}</option>)}</select><select aria-label="Ano final" value={f.a2} onChange={e => setF(p => ({ ...p, a2: e.target.value }))}><option value="">Até</option>{counts.anos.map(a => <option key={a}>{a}</option>)}</select></span></label>
+            <label>Situação do contrato<select value={f.sit} onChange={e => setF(p => ({ ...p, sit: e.target.value }))}><option value="">Todas</option><option value="pago">Pago / finalizado</option><option value="nao">Não fechou</option><option value="andamento">Em andamento</option></select></label>
+            <label>Contato<select value={f.ct} onChange={e => setF(p => ({ ...p, ct: e.target.value }))}><option value="">Todos</option><option value="sem">Contato ainda não efetuado</option><option value="ok">Contato efetuado</option><option value="interessado">Interessado</option><option value="fechou">Fechou</option><option value="naoquer">Não quer</option></select></label>
+            <div className="cw-checks"><label><input type="checkbox" checked={f.cel} onChange={e => setF(p => ({ ...p, cel: e.target.checked }))} /> Só quem tem celular</label><label><input type="checkbox" checked={f.niver} onChange={e => setF(p => ({ ...p, niver: e.target.checked }))} /> Aniversariantes do mês</label></div>
+          </div>
+          <footer><button type="button" onClick={() => setF(p => ({ ...emptyFilters(), cat: p.cat }))}>Limpar filtros</button><button type="button" className="tf-primary" onClick={() => setPopover(false)}>Ver clientes</button></footer>
+        </div>}
+      </div>
+    </div>
+    {pills.length > 0 && <div className="cw-pills">{pills.map(([label, remove]) => <span key={label}>{label}<button type="button" aria-label={`Remover filtro ${label}`} onClick={remove}><X aria-hidden="true" /></button></span>)}</div>}
+    {data.error && <p className="cw-error" role="alert">{data.error}</p>}
+
+    <div className={`cw-layout${selected ? " has-selection" : ""}`}>
+      <div className="tf-panel cw-list">
+        <div className="cw-search"><Search aria-hidden="true" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por nome, CPF ou telefone" aria-label="Buscar cliente" /></div>
+        <div className="cw-list-head"><span><b>{list.length.toLocaleString("pt-BR")}</b> {list.length === 1 ? "cliente" : "clientes"}{f.cat ? ` em ${CARTEIRA_SHORT[f.cat as keyof typeof CARTEIRA_SHORT]}` : ""}</span>
+          <select aria-label="Ordenar" value={order} onChange={e => setOrder(e.target.value)}><option value="nome">Ordem alfabética</option><option value="rec">Operação mais recente</option><option value="ops">Mais operações</option><option value="ct">Sem contato primeiro</option></select></div>
+        <div className="cw-items" onScroll={e => { const el = e.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 300 && shown < list.length) showMore(); }}>
+          {list.slice(0, shown).map(r => { const c = contacts[r.key]; return <button type="button" key={r.key} className={`cw-item${c?.ok ? " is-contacted" : ""}${selectedKey === r.key ? " is-selected" : ""}`} onClick={() => setSelectedKey(r.key)}>
+            <i className="cw-avatar" aria-hidden="true">{c?.ok ? <CheckCircle2 /> : initials(r.nome)}</i>
+            <span className="cw-item-main"><strong>{titleName(r.nome)}</strong><small>{r.tels[0] ? formatPhone(r.tels[0]) : "Sem telefone"}{r.cpf ? ` · ${fmtCpf(r.cpf)}` : ""}</small>
+              <span className="cw-tags">{[...r.cats].map(cat => <em key={cat}>{CARTEIRA_SHORT[cat as keyof typeof CARTEIRA_SHORT] || cat}</em>)}{data.inKanban[r.key] && <em className="cw-tag-kanban">No Kanban</em>}</span></span>
+            <span className="cw-item-side">{r.ult ? `${MESES[Number(r.ult.slice(5, 7)) - 1]}/${r.ult.slice(2, 4)}` : ""}{c?.ok ? <b className="cw-ok-label">Contato efetuado</b> : <small>{r.ops.length} {r.ops.length === 1 ? "operação" : "operações"}</small>}</span>
+          </button>; })}
+          {!list.length && <p className="cw-empty-list">Nenhum cliente com esses filtros. Limpe um filtro ou mude a busca.</p>}
+          {shown < list.length && <div className="cw-more"><button type="button" onClick={() => showMore()}>Mostrar mais {(list.length - shown).toLocaleString("pt-BR")}</button></div>}
+        </div>
+      </div>
+      <div className="cw-detail">
+        {selected ? <ClientDetail key={selected.key} row={selected} contact={contacts[selected.key]} templates={data.templates} audios={data.audios} inKanban={data.inKanban[selected.key]} canAttend={data.canAttend}
+          opMatches={opFilterActive ? opMatches : null} onPatch={change => patchContact(selected, change)} onKanban={() => sendToKanban(selected)} openKanban={openKanban} openClient={() => openClient(selected.client)}
+          onBack={() => setSelectedKey(null)} flash={flash} />
+          : <div className="tf-panel cw-empty"><Columns3 aria-hidden="true" /><h2>Escolha um cliente</h2><p>A ficha mostra o histórico de operações, os telefones e as mensagens prontas para o WhatsApp.</p></div>}
+      </div>
+    </div>
+    {manager && <MessagesManager templates={data.templates} setTemplates={data.setTemplates} audios={data.audios} setAudios={data.setAudios} close={() => setManager(false)} flash={flash} />}
+    {toast && <div className="tf-toast" role="status">✓ {toast}</div>}
+  </section>;
+}
+
+function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, opMatches, onPatch, onKanban, openKanban, openClient, onBack, flash }: {
+  row: Row; contact?: Contact; templates: CarteiraTemplate[]; audios: AudioItem[]; inKanban?: string; canAttend: boolean; opMatches: ((o: Op) => boolean) | null;
+  onPatch: (change: Partial<Contact>) => Promise<boolean>; onKanban: () => Promise<void>; openKanban: () => void; openClient: () => void; onBack: () => void; flash: (text: string) => void;
+}) {
+  const ok = Boolean(contact?.ok);
+  const mobiles = row.tels.filter(isMobile);
+  const mainCat = row.ops[0]?.cat || "";
+  const [tab, setTab] = useState<"msg" | "audio">("msg");
+  const [hcat, setHcat] = useState("");
+  const [sending, setSending] = useState(false);
+  const grouped = useMemo(() => {
+    const order = [mainCat, ...CARTEIRA_CATEGORIES.filter(k => k !== mainCat && row.cats.has(k))];
+    const groups: { label: string; items: CarteiraTemplate[] }[] = [];
+    order.forEach(k => { const items = templates.filter(t => t.cat === k); if (items.length) groups.push({ label: k, items }); });
+    const general = templates.filter(t => !t.cat); if (general.length) groups.push({ label: "Gerais", items: general });
+    const rest = templates.filter(t => t.cat && !order.includes(t.cat)); if (rest.length) groups.push({ label: "Outras categorias", items: rest });
+    return groups;
+  }, [templates, mainCat, row.cats]);
+  const [templateId, setTemplateId] = useState(() => grouped[0]?.items[0]?.id || "");
+  const bank = row.ops.find(o => o.bank)?.bank || "", corretor = row.ops.find(o => o.producer)?.producer || "";
+  const [message, setMessage] = useState(() => { const t = templates.find(x => x.id === templateId); return t ? fillTemplate(t.txt, { nome: row.nome, banco: bank, corretor }) : ""; });
+  const chooseTemplate = (id: string) => { setTemplateId(id); const t = templates.find(x => x.id === id); setMessage(t ? fillTemplate(t.txt, { nome: row.nome, banco: bank, corretor }) : ""); };
+  const [note, setNote] = useState(contact?.note || "");
+  const cats = CARTEIRA_CATEGORIES.filter(k => row.cats.has(k));
+  const ops = row.ops.filter(o => !hcat || o.cat === hcat);
+  const paid = row.ops.filter(o => o.sit === "pago").length;
+  const copy = async (text: string, label: string) => { try { await navigator.clipboard.writeText(text); flash(label); } catch { flash("Não foi possível copiar. Selecione e copie manualmente."); } };
+
+  return <article className={`tf-panel cw-sheet${ok ? " is-contacted" : ""}`}>
+    <button type="button" className="cw-back" onClick={onBack}>Voltar para a lista</button>
+    <header className="cw-hero">
+      <i className="cw-hero-avatar" aria-hidden="true">{ok ? <CheckCircle2 /> : initials(row.nome)}</i>
+      <div className="cw-hero-id">
+        <h2>{titleName(row.nome)}</h2>
+        <p>{row.cpf ? <>CPF <b>{fmtCpf(row.cpf)}</b> <button type="button" className="cw-link" onClick={() => copy(row.cpf.replace(/\D/g, ""), "CPF copiado.")}>copiar</button></> : "CPF não informado"}
+          {row.nasc && <> · Nascimento <b>{fmtDate(row.nasc)}</b> ({age(row.nasc)})</>}
+          {corretor && <> · Corretor <b>{corretor}</b></>}</p>
+        <div className="cw-hero-actions">
+          {canAttend && (inKanban
+            ? <button type="button" onClick={openKanban}><Columns3 aria-hidden="true" /> Já está no Kanban, abrir</button>
+            : <button type="button" className="tf-primary" disabled={sending} onClick={async () => { setSending(true); await onKanban(); setSending(false); }}><Columns3 aria-hidden="true" /> {sending ? "Levando…" : "Atender no Kanban"}</button>)}
+          <button type="button" onClick={openClient}>Abrir cadastro completo</button>
+        </div>
+      </div>
+      <div className="cw-contact-box">
+        <button type="button" className={`cw-contact-toggle${ok ? " is-on" : ""}`} aria-pressed={ok} onClick={() => onPatch({ ok: !ok })}><span aria-hidden="true" />Contato efetuado</button>
+        {ok ? <>
+          <small className="cw-contact-date">Marcado em {contact?.at ? new Date(contact.at).toLocaleDateString("pt-BR") : ""}{contact?.by ? ` por ${contact.by.split(" ")[0]}` : ""}</small>
+          <div className="cw-results">{Object.entries(RESULT_LABEL).map(([k, label]) => <button key={k} type="button" className={`res-${k}${contact?.res === k ? " active" : ""}`} onClick={() => onPatch({ res: contact?.res === k ? "" : k })}>{label}</button>)}</div>
+        </> : <small>Marque depois de falar com o cliente.</small>}
+      </div>
+    </header>
+
+    <div className="cw-cols">
+      <section className="cw-box">
+        <header><h3>Falar com o cliente</h3><div className="cw-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === "msg"} className={tab === "msg" ? "active" : ""} onClick={() => setTab("msg")}><MessageCircle aria-hidden="true" /> Mensagem</button><button type="button" role="tab" aria-selected={tab === "audio"} className={tab === "audio" ? "active" : ""} onClick={() => setTab("audio")}><Headphones aria-hidden="true" /> Áudio</button></div></header>
+        {tab === "msg" ? <>
+          <div className="cw-row"><select aria-label="Mensagem pronta" value={templateId} onChange={e => chooseTemplate(e.target.value)}>{grouped.map(g => <optgroup key={g.label} label={g.label}>{g.items.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}</optgroup>)}</select><button type="button" onClick={() => copy(message, "Texto copiado.")}>Copiar texto</button></div>
+          <textarea className="cw-message" value={message} onChange={e => setMessage(e.target.value)} aria-label="Texto da mensagem" />
+          {mobiles.length ? <a className="cw-wa" href={whatsappLink(mobiles[0], message)} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true" /> Enviar no WhatsApp para {formatPhone(mobiles[0])}</a> : <p className="cw-hint">Sem celular para WhatsApp.</p>}
+          <p className="cw-hint">O WhatsApp abre com o texto já escrito. Confira e envie.</p>
+        </> : <AudioSender audios={audios} mainCat={mainCat} phone={mobiles[0]} flash={flash} />}
+        <div className="cw-phones">{row.tels.length ? row.tels.map(t => <div key={t} className="cw-phone"><span><b>{formatPhone(t)}</b><small>{isMobile(t) ? "Celular" : "Fixo"} · {t}</small></span>
+          {isMobile(t) ? <a className="cw-wa cw-wa-sm" href={whatsappLink(t, tab === "msg" ? message : "")} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true" /> Abrir conversa</a> : <a className="cw-call" href={`tel:+55${t}`}><Phone aria-hidden="true" /> Ligar</a>}
+          <button type="button" onClick={() => copy(t, "Número copiado.")}>Copiar</button></div>) : <p className="cw-hint">Cliente sem telefone no cadastro. Inclua pelo cadastro completo.</p>}</div>
+      </section>
+      <div className="cw-side">
+        <section className="cw-box"><header><h3>Resumo</h3></header>
+          <div className="cw-kpis"><div><b>{row.ops.length}</b><small>{row.ops.length === 1 ? "operação registrada" : "operações registradas"}</small></div><div><b>{paid}</b><small>{paid === 1 ? "contrato pago" : "contratos pagos"}</small></div></div>
+          <dl className="cw-facts"><dt>Última operação</dt><dd>{row.ult ? fmtDate(row.ult) : "sem data"}</dd><dt>Categorias</dt><dd>{cats.map(k => CARTEIRA_SHORT[k]).join(", ") || "sem operações"}</dd><dt>Bancos</dt><dd>{[...row.bancos].join(", ") || "não informado"}</dd></dl>
+        </section>
+        <section className="cw-box"><header><h3>Anotações</h3></header>
+          <textarea className="cw-note" value={note} placeholder="Ex.: ligar dia 10, quer simular portabilidade" onChange={e => setNote(e.target.value)} onBlur={() => { if (note !== (contact?.note || "")) void onPatch({ note }).then(saved => saved && flash("Anotação salva.")); }} />
+          <p className="cw-hint">Salva ao sair do campo. Fica no sistema para toda a equipe.</p>
+        </section>
+      </div>
+    </div>
+
+    <section className="cw-box cw-history">
+      <header><h3>Histórico de operações</h3><small>{row.ops.length} no total</small></header>
+      {cats.length > 1 && <div className="cw-chips"><button type="button" className={!hcat ? "active" : ""} onClick={() => setHcat("")}>Todas</button>{cats.map(k => <button key={k} type="button" className={hcat === k ? "active" : ""} onClick={() => setHcat(k)}>{CARTEIRA_SHORT[k]} ({row.ops.filter(o => o.cat === k).length})</button>)}</div>}
+      {!ops.length && <p className="cw-hint">Nenhuma operação registrada para este cliente.</p>}
+      <ol className="cw-timeline">{ops.map((o, i) => {
+        const yearOf = (op?: Op) => op ? (op.date ? op.date.slice(0, 4) : "Sem data") : null;
+        const y = yearOf(o) as string; const head = y !== yearOf(ops[i - 1]);
+        const original = o.product && normalizeText(o.product) !== normalizeText(o.tipo) ? o.product : "";
+        const terms = o.installment && o.term ? `${brl(o.installment)} × ${o.term}` : o.installment ? `Parcela ${brl(o.installment)}` : o.term ? `${o.term} meses` : "";
+        return <li key={i} className={`sit-${o.sit}${opMatches && !opMatches(o) ? " is-dim" : ""}${head ? " has-year" : ""}`} data-year={head ? y : undefined}>
+          <time>{o.date ? <><b>{o.date.slice(8, 10)}</b>{MESES[Number(o.date.slice(5, 7)) - 1]}</> : "—"}</time>
+          <i aria-hidden="true" />
+          <div className="cw-op-main"><p className="cw-op-title"><strong>{o.tipo || "Operação"}</strong>{o.bank && <span className="cw-bank">{o.bank}</span>}<span className="cw-op-cat">{CARTEIRA_SHORT[o.cat as keyof typeof CARTEIRA_SHORT] || o.cat}</span></p>
+            {original && <p className="cw-op-original">{original}</p>}
+            <p className="cw-op-meta"><span className={`cw-sit sit-${o.sit}`}>{o.status && o.sit !== "sem" ? o.status : "Sem situação"}</span>{o.producer && <span>Corretor {o.producer}</span>}{o.promoter && <span>Promotora {o.promoter}</span>}</p></div>
+          <div className="cw-op-value">{o.value ? <b>{brl(o.value)}</b> : null}<small>{terms}</small></div>
+        </li>;
+      })}</ol>
+    </section>
+  </article>;
+}
+
+function AudioSender({ audios, mainCat, phone, flash }: { audios: AudioItem[]; mainCat: string; phone?: string; flash: (text: string) => void }) {
+  const list = useMemo(() => [...audios].sort((a, b) => Number(b.cat === mainCat) - Number(a.cat === mainCat)), [audios, mainCat]);
+  const [id, setId] = useState(list[0]?.id || "");
+  const current = list.find(a => a.id === id);
+  if (!list.length) return <p className="cw-hint cw-audio-empty">Ainda não há áudios prontos. O administrador grava ou envia em <b>Mensagens e áudios</b>, no topo da Carteira.</p>;
+  const file = async () => { const response = await fetch(`/api/carteira/audio?id=${encodeURIComponent(current!.id)}`); if (!response.ok) throw new Error(); const blob = await response.blob(); const ext = (current!.type.split("/")[1] || "ogg").split(";")[0].replace("mpeg", "mp3"); return new File([blob], `TF - ${current!.nome}.${ext}`, { type: current!.type }); };
+  const share = async () => { try { const f = await file(); if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], title: "TF Assessoria & Finanças" }); else flash("Este navegador não compartilha arquivos. Use Baixar áudio."); } catch { /* cancelado */ } };
+  const download = async () => { try { const f = await file(); const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); if (phone) window.setTimeout(() => window.open(whatsappLink(phone), "_blank"), 400); flash("Áudio baixado. Arraste o arquivo para a conversa."); } catch { flash("Não foi possível baixar o áudio."); } };
+  return <div className="cw-audio">
+    <div className="cw-row"><select aria-label="Áudio pronto" value={id} onChange={e => setId(e.target.value)}>{list.map(a => <option key={a.id} value={a.id}>{a.nome}{a.cat ? ` (${CARTEIRA_SHORT[a.cat as keyof typeof CARTEIRA_SHORT] || a.cat})` : ""}</option>)}</select></div>
+    {current && <audio controls preload="none" src={`/api/carteira/audio?id=${encodeURIComponent(current.id)}`} />}
+    <div className="cw-row">{typeof navigator !== "undefined" && "canShare" in navigator && <button type="button" className="cw-wa-btn" onClick={share}><MessageCircle aria-hidden="true" /> Compartilhar no WhatsApp</button>}<button type="button" onClick={download}><Download aria-hidden="true" /> Baixar áudio{phone ? " e abrir conversa" : ""}</button></div>
+    <p className="cw-hint">O WhatsApp não anexa áudio por link. Use Compartilhar e escolha o WhatsApp, ou baixe o áudio e arraste o arquivo para a conversa.</p>
+  </div>;
+}
+
+function MessagesManager({ templates, setTemplates, audios, setAudios, close, flash }: {
+  templates: CarteiraTemplate[]; setTemplates: (t: CarteiraTemplate[]) => void; audios: AudioItem[]; setAudios: (a: AudioItem[]) => void; close: () => void; flash: (text: string) => void;
+}) {
+  const [tab, setTab] = useState<"txt" | "aud">("txt");
+  const [draft, setDraft] = useState<CarteiraTemplate[]>(templates);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const order = ["", ...CARTEIRA_CATEGORIES] as string[];
+  const sorted = draft.map((t, i) => ({ t, i })).sort((a, b) => order.indexOf(a.t.cat) - order.indexOf(b.t.cat) || a.i - b.i);
+  const save = async (reset = false) => {
+    setSaving(true); setError("");
+    const response = await fetch("/api/carteira", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(reset ? { reset: true } : { templates: draft }) });
+    const body = await response.json().catch(() => ({}));
+    setSaving(false);
+    if (!response.ok) { setError(body.error || "Não foi possível salvar as mensagens."); return; }
+    setTemplates(body.templates); setDraft(body.templates); flash(reset ? "Mensagens padrão restauradas." : "Mensagens salvas.");
+  };
+  const update = (i: number, change: Partial<CarteiraTemplate>) => setDraft(d => d.map((t, j) => j === i ? { ...t, ...change } : t));
+  return <div className="tf-modal-back" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) close(); }}>
+    <section className="tf-modal cw-manager" role="dialog" aria-modal="true" aria-label="Mensagens e áudios">
+      <button type="button" className="tf-modal-close" aria-label="Fechar" onClick={close}>×</button>
+      <small>CARTEIRA</small><h2>Mensagens e áudios</h2>
+      <p>Use {"{nome}"} para o primeiro nome do cliente, {"{banco}"} para o último banco e {"{corretor}"} para o corretor. A assinatura “Thiago Oliveira, TF Assessoria & Finanças, melhor que banco!” entra no final de toda mensagem.</p>
+      <div className="cw-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === "txt"} className={tab === "txt" ? "active" : ""} onClick={() => setTab("txt")}>Mensagens de texto</button><button type="button" role="tab" aria-selected={tab === "aud"} className={tab === "aud" ? "active" : ""} onClick={() => setTab("aud")}>Áudios</button></div>
+      {tab === "txt" ? <>
+        <div className="cw-manager-list">{sorted.map(({ t, i }, n) => { const head = n === 0 || t.cat !== sorted[n - 1].t.cat; return <div key={t.id}>
+          {head && <h4>{t.cat || "Gerais, para qualquer cliente"}</h4>}
+          <div className="cw-tpl"><div className="cw-row"><input value={t.nome} aria-label="Nome da mensagem" onChange={e => update(i, { nome: e.target.value })} /><select aria-label="Categoria" value={t.cat} onChange={e => update(i, { cat: e.target.value })}><option value="">Para qualquer cliente</option>{CARTEIRA_CATEGORIES.map(k => <option key={k} value={k}>{k}</option>)}</select><button type="button" aria-label={`Excluir ${t.nome}`} onClick={() => setDraft(d => d.filter((_, j) => j !== i))}><Trash2 aria-hidden="true" /></button></div>
+            <textarea value={t.txt} aria-label="Texto" onChange={e => update(i, { txt: e.target.value })} /></div></div>; })}</div>
+        {error && <p className="cw-error" role="alert">{error}</p>}
+        <footer className="cw-manager-foot"><button type="button" onClick={() => setDraft(d => [{ id: `t${Date.now()}`, cat: "", nome: "Nova mensagem", txt: "Olá, {nome}! Aqui é o Thiago, da TF Assessoria & Finanças.\n\n" }, ...d])}>Nova mensagem</button><button type="button" onClick={() => { if (window.confirm("Restaurar as mensagens padrão? As alterações nos textos serão apagadas.")) void save(true); }}>Restaurar padrão</button><button type="button" className="tf-primary" disabled={saving} onClick={() => save()}>{saving ? "Salvando…" : "Salvar mensagens"}</button></footer>
+      </> : <AudioManager audios={audios} setAudios={setAudios} flash={flash} />}
+    </section>
+  </div>;
+}
+
+function AudioManager({ audios, setAudios, flash }: { audios: AudioItem[]; setAudios: (a: AudioItem[]) => void; flash: (text: string) => void }) {
+  const [nome, setNome] = useState(""), [cat, setCat] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const [recording, setRecording] = useState(false), [seconds, setSeconds] = useState(0);
+  const recorder = useRef<MediaRecorder | null>(null), timer = useRef<number | undefined>(undefined);
+  const upload = async (file: Blob, name: string) => {
+    setBusy(true); setError("");
+    const form = new FormData(); form.append("file", file, name); form.append("nome", nome.trim() || name.replace(/\.[^.]+$/, "")); form.append("cat", cat);
+    const response = await fetch("/api/carteira/audio", { method: "POST", body: form });
+    const body = await response.json().catch(() => ({}));
+    setBusy(false);
+    if (!response.ok) { setError(body.error || "Não foi possível salvar o áudio."); return; }
+    setAudios([body.audio, ...audios]); setNome(""); flash("Áudio salvo.");
+  };
+  const record = async () => {
+    if (recording) { recorder.current?.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const type = ["audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm"].find(t => window.MediaRecorder?.isTypeSupported(t));
+      const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined); const chunks: Blob[] = [];
+      rec.ondataavailable = e => chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); window.clearInterval(timer.current); setRecording(false); const mime = rec.mimeType || "audio/webm"; void upload(new Blob(chunks, { type: mime }), `gravacao.${mime.includes("ogg") ? "ogg" : "webm"}`); };
+      recorder.current = rec; rec.start(); setRecording(true); setSeconds(0); const start = Date.now(); timer.current = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 300);
+    } catch { setError("O navegador não liberou o microfone. Permita o acesso e tente de novo."); }
+  };
+  const remove = async (a: AudioItem) => { if (!window.confirm(`Excluir o áudio "${a.nome}"?`)) return; const response = await fetch(`/api/carteira/audio?id=${encodeURIComponent(a.id)}`, { method: "DELETE" }); if (response.ok) { setAudios(audios.filter(x => x.id !== a.id)); flash("Áudio excluído."); } };
+  const rename = async (a: AudioItem, change: Partial<AudioItem>) => { setAudios(audios.map(x => x.id === a.id ? { ...x, ...change } : x)); await fetch("/api/carteira/audio", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: a.id, ...change }) }); };
+  return <div className="cw-audio-manager">
+    <div className="cw-tpl"><div className="cw-row"><input value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome do áudio (ex.: Oferta INSS margem nova)" aria-label="Nome do áudio" /><select aria-label="Categoria do áudio" value={cat} onChange={e => setCat(e.target.value)}><option value="">Para qualquer cliente</option>{CARTEIRA_CATEGORIES.map(k => <option key={k} value={k}>{k}</option>)}</select></div>
+      <div className="cw-row">
+        <button type="button" className="tf-primary" disabled={busy} onClick={record}>{recording ? <><Square aria-hidden="true" /> Parar e salvar ({Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")})</> : <><Mic aria-hidden="true" /> Gravar áudio</>}</button>
+        <label className="cw-upload"><Upload aria-hidden="true" /> Enviar arquivo de áudio<input type="file" accept="audio/*" hidden onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file, file.name); e.target.value = ""; }} /></label>
+        {busy && <span className="cw-hint">Salvando…</span>}
+      </div>
+      <p className="cw-hint">Grave pelo microfone do computador ou envie um áudio pronto (mp3, ogg, m4a, opus), até 4 MB. O áudio fica salvo no sistema e aparece para toda a equipe.</p>
+      {error && <p className="cw-error" role="alert">{error}</p>}
+    </div>
+    {audios.length ? audios.map(a => <div className="cw-tpl" key={a.id}><div className="cw-row"><input defaultValue={a.nome} aria-label="Nome do áudio" onBlur={e => { if (e.target.value.trim() && e.target.value !== a.nome) void rename(a, { nome: e.target.value.trim() }); }} /><select aria-label="Categoria" value={a.cat} onChange={e => void rename(a, { cat: e.target.value })}><option value="">Para qualquer cliente</option>{CARTEIRA_CATEGORIES.map(k => <option key={k} value={k}>{k}</option>)}</select><button type="button" aria-label={`Excluir ${a.nome}`} onClick={() => remove(a)}><Trash2 aria-hidden="true" /></button></div><audio controls preload="none" src={`/api/carteira/audio?id=${encodeURIComponent(a.id)}`} /></div>)
+      : <p className="cw-hint">Nenhum áudio salvo ainda. Dica: use os textos das mensagens como roteiro e grave com a sua voz, de forma natural.</p>}
+  </div>;
+}
