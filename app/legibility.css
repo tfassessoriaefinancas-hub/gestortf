@@ -487,3 +487,10 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-product { text-transform: uppercase !important; letter-spacing: .04em; font-weight: 800 !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-included { display: block; font-size: 11.5px !important; color: #55616c !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-body > .tf-card-detail { color: #26313c !important; }
+
+/* 45. Card enxuto: valores sem cortar e mais espaço para o nome */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts.tf-card-facts-3 { grid-template-columns: auto auto auto !important; justify-content: space-between; column-gap: 6px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-3 .tf-card-detail > span { font-size: 11.5px !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; letter-spacing: -.01em; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image]::after { width: 58px !important; height: 44px !important; top: 10px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 60px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-identity strong { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.25 !important; }
