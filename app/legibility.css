@@ -400,7 +400,7 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 /* 34. Sr. TF: só o boneco, arrastável para qualquer lugar da tela */
 .stf-fab { cursor: grab; touch-action: none; user-select: none; }
 .stf-fab:active { cursor: grabbing; }
-.stf-fab.is-placed { position: fixed !important; }
+.stf-fab.is-placed { position: fixed !important; right: auto !important; bottom: auto !important; }
 
 /* 35. Acerto do parceiro: repasse Thiago em verde mais claro, repasse GG em vinho; nomes nas cores das marcas */
 .tf-app.tf-clean .tf-partner-settlement-values > span:last-child { background: linear-gradient(135deg, #3cc27a, #23a05e) !important; }
