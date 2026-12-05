@@ -75,3 +75,46 @@
   .tf-app.tf-clean .tf-kanban { grid-template-columns:repeat(5,86vw)!important; scroll-snap-type:x mandatory; gap:12px!important; padding-bottom:90px!important; }
   .tf-app.tf-clean .tf-kanban > article { scroll-snap-align:start; }
 }
+
+/* Card compacto (dez/2026): o card ocupa a largura da coluna e as informações
+   ficam agrupadas em menos linhas, para caber mais atendimentos na tela. */
+.tf-app.tf-clean .tf-content .tf-kanban { gap:20px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-stack { padding:0 8px 10px!important; gap:8px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card { width:auto!important; max-width:none!important; margin:0!important; padding:10px 12px!important; border-radius:12px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card .tf-card-body { display:flex!important; flex-flow:row wrap!important; align-items:center; gap:7px 8px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card .tf-card-body > * { flex:1 1 100%; min-width:0; }
+
+/* Nome, responsável e CPF */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-heading { grid-template-columns:30px minmax(0,1fr)!important; gap:8px!important; padding:0!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-avatar { width:30px!important; height:30px!important; font-size:11px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-heading { margin:0!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-identity { gap:1px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card :is(.tf-card-identity,.tf-card-facts,.tf-deal-progress) :is(strong,small,span,b,time) { margin:0!important; padding:0!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-identity strong { font-size:13.5px!important; line-height:1.25!important; white-space:nowrap; overflow:hidden!important; text-overflow:ellipsis; overflow-wrap:normal!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-identity small { font-size:11px!important; line-height:1.3!important; white-space:nowrap; }
+
+/* Produto e detalhe na mesma linha */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-body > .tf-card-product { flex:0 1 auto; padding:3px 9px!important; font-size:11.5px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-product svg { width:12px!important; height:12px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-body > .tf-card-detail { flex:1 1 auto; font-size:11.5px!important; line-height:1.3!important; }
+
+/* Telefone e nascimento lado a lado */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts { grid-template-columns:minmax(0,1fr) auto!important; gap:10px!important; padding:7px 0 0!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts .tf-card-detail { display:flex!important; flex-direction:column; justify-content:flex-start; align-items:flex-start; gap:2px!important; font-size:12px!important; line-height:1.3!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts .tf-card-detail:last-child { align-items:flex-end; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts .tf-card-detail > b { font-size:10.5px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts .tf-card-detail > span { display:block!important; text-align:inherit; white-space:nowrap; font-size:12.5px!important; line-height:1.3!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts .tf-card-detail > b { display:block!important; line-height:1.3!important; }
+
+/* Etapa, barra e data numa linha só */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress { grid-template-columns:auto minmax(24px,1fr) auto!important; gap:8px!important; padding:7px 0 0!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-ring { grid-row:1!important; grid-column:2!important; height:5px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-stage-label { grid-column:1!important; font-size:11px!important; white-space:nowrap; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-included { grid-column:3!important; font-size:10px!important; white-space:nowrap; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-return { padding:4px 8px!important; font-size:11.5px!important; }
+
+/* Botões menores */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-footer { margin-top:8px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-actions { gap:5px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-actions button { height:28px!important; border-radius:8px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-actions button svg { width:15px!important; height:15px!important; }
