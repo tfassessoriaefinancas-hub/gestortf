@@ -2,7 +2,7 @@ import type React from "react";
 type Props = { step: number; total: number; stage: string; createdAt?: number };
 
 export default function DealProgress({ step, total, stage, createdAt }: Props) {
-  const percent = total > 1 ? Math.round(Math.max(0, Math.min(step, total - 1)) / (total - 1) * 100) : 0;
+  const percent = total > 0 ? Math.round((Math.max(0, Math.min(step, total - 1)) + 1) / total * 100) : 0;
   const date = createdAt ? new Date(createdAt) : null;
   const validDate = date && Number.isFinite(date.getTime()) ? date : null;
   return <div className="tf-deal-progress">
