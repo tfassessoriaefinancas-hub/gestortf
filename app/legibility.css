@@ -462,3 +462,7 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean .tf-clean-kpis > button { position: relative; overflow: hidden; }
 .tf-app.tf-clean .tf-clean-kpis > button::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: linear-gradient(90deg, #a77a43, #f1d7a6, #a77a43); opacity: .85; }
 .tf-app.tf-clean .tf-clean-kpis > button:hover { transform: translateY(-2px); }
+
+/* 43. "Melhor que banco" colado na logo, como parte dela */
+.tf-app.tf-clean .tf-clean-home .tf-clean-footer img { display: block; margin-bottom: 0 !important; }
+.tf-app.tf-clean .tf-clean-home .tf-clean-footer span { line-height: 1 !important; margin-top: 3px !important; }
