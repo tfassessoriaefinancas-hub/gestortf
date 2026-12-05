@@ -494,3 +494,12 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image]::after { width: 58px !important; height: 44px !important; top: 10px !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 60px !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-identity strong { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.25 !important; }
+
+/* 46. Barras de rolagem: some a barra lateral da lista da Carteira e as demais ficam finas e discretas */
+.tf-app.tf-clean .tf-carteira :is(.cw-items, .cw-list, .tf-panel) { scrollbar-width: none !important; }
+.tf-app.tf-clean .tf-carteira :is(.cw-items, .cw-list, .tf-panel)::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+.tf-app.tf-clean *, .tf-app.tf-clean { scrollbar-width: thin; scrollbar-color: #d6c3a4 transparent; }
+.tf-app.tf-clean *::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
+.tf-app.tf-clean *::-webkit-scrollbar-track { background: transparent !important; }
+.tf-app.tf-clean *::-webkit-scrollbar-thumb { background: #d6c3a4 !important; border-radius: 999px !important; border: 0 !important; }
+.tf-app.tf-clean *::-webkit-scrollbar-thumb:hover { background: #b8864b !important; }
