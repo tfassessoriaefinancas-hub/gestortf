@@ -466,3 +466,24 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 /* 43. "Melhor que banco" colado na logo, como parte dela */
 .tf-app.tf-clean .tf-clean-home .tf-clean-footer img { display: block; margin-bottom: 0 !important; }
 .tf-app.tf-clean .tf-clean-home .tf-clean-footer span { line-height: 1 !important; margin-top: 3px !important; }
+
+/* 44. Card do Kanban enxuto: círculo verde de progresso no lugar das iniciais,
+   nome forte, CPF · nascimento · telefone lado a lado, serviço em caixa alta */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-heading { grid-template-columns: 46px minmax(0, 1fr) !important; gap: 10px !important; align-items: center !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-heading .tf-deal-progress-compact { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-compact .tf-deal-progress-ring { width: 46px !important; height: 46px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-compact .tf-deal-progress-ring svg { width: 46px !important; height: 46px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-compact .tf-progress-track { fill: #fff; stroke: #dcefe3; stroke-width: 6; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-compact .tf-progress-value { stroke: #1e8a4f !important; stroke-width: 6; stroke-linecap: round; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-compact .tf-progress-number { fill: #146b3b !important; font: 800 17px/1 inherit; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-identity strong { font-size: 14.5px !important; font-weight: 800 !important; color: #111a24 !important; }
+
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts.tf-card-facts-3 { display: grid !important; grid-template-columns: 1.15fr 1fr 1.15fr !important; gap: 8px !important; padding: 8px 0 0 !important; border-top: 1px dashed #e3e8ef; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-3 .tf-card-detail { display: flex !important; flex-direction: column; align-items: flex-start !important; gap: 1px !important; min-width: 0; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-3 .tf-card-detail:last-child { align-items: flex-start !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-3 .tf-card-detail > b { font-size: 10.5px !important; font-weight: 700 !important; color: #55616c !important; text-transform: uppercase; letter-spacing: .05em; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-3 .tf-card-detail > span { font-size: 12.5px !important; font-weight: 700 !important; color: #111a24 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-product { text-transform: uppercase !important; letter-spacing: .04em; font-weight: 800 !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-included { display: block; font-size: 11.5px !important; color: #55616c !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-body > .tf-card-detail { color: #26313c !important; }
