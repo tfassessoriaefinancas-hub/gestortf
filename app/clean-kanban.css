@@ -118,3 +118,8 @@
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-actions { gap:5px!important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-actions button { height:28px!important; border-radius:8px!important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-actions button svg { width:15px!important; height:15px!important; }
+/* Card ocupando quase toda a largura da coluna */
+.tf-app.tf-clean .tf-content .tf-kanban > article { padding-left:6px!important; padding-right:6px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban > article > header { padding-left:12px!important; padding-right:10px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban > article > .tf-stage-total { padding-left:12px!important; padding-right:12px!important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-stack { display:flex!important; flex-direction:column; gap:8px!important; padding:0 0 8px!important; }
