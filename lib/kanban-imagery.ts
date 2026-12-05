@@ -34,16 +34,16 @@ export function kanbanImagery(deal: CardContext): CardImage | undefined {
 }
 
 const photoPools: Record<CardImage, readonly string[]> = {
-  juridico: ['assessoria', 'assessoria-3'],
+  juridico: ['juridico', 'assessoria', 'assessoria-3'],
   veiculo: ['veiculo', 'veiculo-2', 'veiculo-3'],
   protecao: ['protecao-1', 'protecao-2', 'protecao-3'],
-  imovel: ['imovel', 'imovel-2', 'imovel-3'],
+  imovel: ['imovel', 'imovel-3', 'assessoria'],
   aposentados: ['aposentados', 'aposentados-2', 'aposentados-3'],
-  assessoria: ['assessoria', 'assessoria-2', 'assessoria-3'],
-  fgts: ['fgts', 'assessoria-2', 'assessoria-3'],
-  clt: ['clt', 'assessoria-3', 'assessoria-2'],
-  consignado: ['consignado', 'assessoria-2', 'assessoria-3'],
-  consorcio: ['consorcio', 'imovel-2', 'veiculo-2'],
+  assessoria: ['assessoria', 'assessoria-3', 'consignado'],
+  fgts: ['fgts', 'assessoria-3', 'consignado'],
+  clt: ['clt', 'assessoria-3', 'consignado'],
+  consignado: ['consignado', 'aposentados-2', 'aposentados-3'],
+  consorcio: ['consorcio', 'imovel', 'veiculo-2'],
   seguros: ['seguros', 'protecao-2', 'protecao-3'],
 };
 
@@ -59,7 +59,7 @@ export function kanbanPhotoAssignments(deals: readonly (CardContext & { id: numb
     const pool = photoPools[category];
     const index = counters.get(category) ?? 0;
     counters.set(category, index + 1);
-    if (deal.stage !== 'finalizado') photos.set(deal.id, `/kanban-images/${pool[index % pool.length]}.webp`);
+    if (deal.stage !== 'finalizado') photos.set(deal.id, `/kanban-cutouts/${pool[index % pool.length]}.webp`);
   }
   return photos;
 }

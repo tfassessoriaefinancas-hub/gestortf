@@ -68,21 +68,10 @@
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image]::after {
   content: "" !important; display: block !important; position: absolute; top: 8px; right: 8px;
   width: 78px; height: 56px; border: 0; border-radius: 0; box-shadow: none; pointer-events: none;
-  background: var(--card-figure) bottom center / contain no-repeat;
+  background: var(--card-photo) center / contain no-repeat;
   filter: drop-shadow(0 4px 5px #1c243426);
 }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 82px !important; }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="juridico"] { --card-figure: url("/kanban-cutouts/juridico.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="imovel"] { --card-figure: url("/kanban-cutouts/imovel.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="veiculo"] { --card-figure: url("/kanban-cutouts/veiculo.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="protecao"] { --card-figure: url("/kanban-cutouts/protecao.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="aposentados"] { --card-figure: url("/kanban-cutouts/aposentados.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="assessoria"] { --card-figure: url("/kanban-cutouts/assessoria.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="fgts"] { --card-figure: url("/kanban-cutouts/fgts.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="clt"] { --card-figure: url("/kanban-cutouts/clt.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="consignado"] { --card-figure: url("/kanban-cutouts/consignado.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="consorcio"] { --card-figure: url("/kanban-cutouts/consorcio.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="seguros"] { --card-figure: url("/kanban-cutouts/seguros.webp"); }
 
 /* 7. Início: textos maiores e mais escuros, rodapé maior */
 .tf-app.tf-clean .tf-clean-home .tf-clean-hello .tf-clean-date { font-size: 13.5px !important; color: #8a6a35 !important; }
@@ -233,7 +222,7 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean #tf-module-workspace .tf-kanban .tf-deal-menu > button.danger { color: #b3261e !important; }
 
 /* 18. Iniciais em dourado, no estilo da logomarca (letra serifada) */
-.tf-app.tf-clean :is(.tf-kanban .tf-card-avatar, .tf-carteira .cw-avatar, .tf-main .tf-client-name > i),
+.tf-app.tf-clean :is(.tf-kanban .tf-card-avatar, .tf-carteira .cw-avatar, .tf-main .tf-client-name > i, .tf-access-list i, .tf-client-sheet header i),
 .tf-app.tf-clean .tf-content .tf-kanban > article .tf-card-avatar {
   background: radial-gradient(circle at 30% 25%, #fffaf1, #f3e4cc) !important; border: 1.5px solid #d4ad72 !important;
   color: #9a6a33 !important; font-family: "Cormorant Garamond", "Trajan Pro", Georgia, "Times New Roman", serif !important;
@@ -269,7 +258,7 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .stf-fab { flex-direction: column !important; gap: 2px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; right: 18px !important; bottom: 12px !important; }
 .stf-fab:hover { transform: translateY(-3px); box-shadow: none !important; }
 .stf-fab img { width: 68px !important; height: 106px !important; object-fit: contain !important; border: 0 !important; border-radius: 0 !important; background: none !important; filter: drop-shadow(0 8px 10px #1c243438); }
-.stf-fab span { display: block !important; padding: 2px 10px; border-radius: 999px; background: #fff; border: 1px solid #e3d3b0; color: #8a5f2e; font: 800 12px/1.3 inherit; letter-spacing: .03em; box-shadow: 0 4px 10px #1c24341f; }
+.stf-fab span { display: none !important; padding: 2px 10px; border-radius: 999px; background: #fff; border: 1px solid #e3d3b0; color: #8a5f2e; font: 800 12px/1.3 inherit; letter-spacing: .03em; box-shadow: 0 4px 10px #1c24341f; }
 .stf-panel { bottom: 150px !important; }
 
 /* 22. Kanban: some o quadro "Próximos contatos" quando está vazio */
@@ -384,3 +373,31 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean :is(.tf-primary, .cw-cats button.active, .tf-partner-additional button:not(.tf-remove-additional)):hover {
   background: linear-gradient(135deg, #966a36 0%, #ccA266 38%, #e9c993 50%, #c2945a 62%, #8a5f2e 100%) !important;
 }
+
+/* 32. Parceiros: tudo branco padrão (sem cores nos cartões); repasse final em verde-dinheiro com letra branca */
+.tf-app.tf-clean .tf-partner-metrics > div:nth-child(n) { background: #fff !important; border: 1px solid #e3e8ef !important; }
+.tf-app.tf-clean .tf-partner-additional, .tf-app.tf-clean .tf-partner-additional.tf-partner-deduction { background: #fff !important; border: 1px solid #e3e8ef !important; }
+.tf-app.tf-clean .tf-partner-source-group.gg, .tf-app.tf-clean .tf-partner-source-group:not(.gg) { background: #fff !important; border-color: #e3e8ef !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span:last-child { background: linear-gradient(135deg, #1f9a58, #12663a) !important; border: 0 !important; box-shadow: 0 8px 18px -8px #12663a99 !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span:last-child :is(small, b) { color: #fff !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span:last-child b { font-size: 18px !important; }
+
+/* 33. Carteira: mensagem no verde do WhatsApp, áudio em azul; botão Enviar no WhatsApp no padrão do WhatsApp */
+.tf-app.tf-clean .tf-carteira .cw-tabs button:first-child.active, .tf-app.tf-clean .cw-tabs button:first-child.active { background: #25d366 !important; border-color: #1ebe5b !important; color: #fff !important; text-shadow: none !important; }
+.tf-app.tf-clean .tf-carteira .cw-tabs button:nth-child(2).active, .tf-app.tf-clean .cw-tabs button:nth-child(2).active { background: #2563eb !important; border-color: #1d4fd1 !important; color: #fff !important; text-shadow: none !important; }
+.tf-app.tf-clean :is(.cw-wa, .cw-wa-btn) {
+  display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px !important;
+  background: #25d366 !important; color: #fff !important; border: 0 !important; border-radius: 999px !important;
+  font-weight: 800 !important; font-size: 14.5px !important; text-decoration: none !important; text-shadow: none !important; box-shadow: 0 8px 18px -8px #1ebe5bb3 !important;
+}
+.tf-app.tf-clean :is(.cw-wa, .cw-wa-btn):hover { background: #1ebe5b !important; }
+.tf-app.tf-clean :is(.cw-wa, .cw-wa-btn) > svg { display: none !important; }
+.tf-app.tf-clean :is(.cw-wa, .cw-wa-btn)::before {
+  content: ""; width: 20px; height: 20px; flex: none;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M16 3C9 3 3.3 8.6 3.3 15.6c0 2.3.6 4.5 1.8 6.4L3 29l7.2-1.9c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.2c-1.9 0-3.7-.5-5.3-1.4l-.4-.2-4.3 1.1 1.2-4.1-.3-.4c-1-1.7-1.6-3.6-1.6-5.6C5.3 9.8 10.1 5.1 16 5.1s10.7 4.7 10.7 10.5S21.9 26.2 16 26.2zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z'/%3E%3C/svg%3E");
+}
+
+/* 34. Sr. TF: só o boneco, arrastável para qualquer lugar da tela */
+.stf-fab { cursor: grab; touch-action: none; user-select: none; }
+.stf-fab:active { cursor: grabbing; }
+.stf-fab.is-placed { position: fixed !important; }

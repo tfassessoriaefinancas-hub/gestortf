@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import type React from "react";
 import "./senhor-tf.css";
 
 // Senhor TF: assistente interno. Fala ou escreve um comando e ele executa no próprio sistema.
@@ -60,14 +61,45 @@ export default function SenhorTF() {
     recRef.current = rec; setListening(true); window.speechSynthesis?.cancel(); rec.start();
   };
 
+  // Boneco arrastável: a posição fica guardada neste navegador.
+  const fabRef = useRef<HTMLButtonElement | null>(null);
+  const dragged = useRef(false);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    let saved: { x?: unknown; y?: unknown } | null = null;
+    try { saved = JSON.parse(localStorage.getItem("stf_pos") || "null"); } catch {}
+    if (!saved || typeof saved.x !== "number" || typeof saved.y !== "number") return;
+    const restored = { x: Math.min(saved.x, window.innerWidth - 80), y: Math.min(saved.y, window.innerHeight - 110) };
+    const id = window.requestAnimationFrame(() => setPos(restored));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+  const startDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const el = fabRef.current; if (!el) return;
+    const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, sx = e.clientX, sy = e.clientY;
+    let moved = false, last = { x: r.left, y: r.top };
+    const move = (ev: PointerEvent) => {
+      if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+      moved = true; dragged.current = true;
+      last = { x: Math.max(0, Math.min(window.innerWidth - r.width, ev.clientX - dx)), y: Math.max(0, Math.min(window.innerHeight - r.height, ev.clientY - dy)) };
+      setPos(last);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+      if (moved) { try { localStorage.setItem("stf_pos", JSON.stringify(last)); } catch {} }
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  };
+
   const markContact = async (c: FoundClient) => {
     const r = await fetch("/api/carteira", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientId: c.id, ok: true }) }).catch(() => null);
     if (r?.ok) setDone(d => ({ ...d, [c.id]: true }));
   };
 
   return <>
-    <button type="button" className={`stf-fab${open ? " is-open" : ""}`} onClick={() => setOpen(o => !o)} aria-label={open ? "Fechar o Senhor TF" : "Falar com o Senhor TF"}>
-      <img src="/senhor-tf.png" alt="" /><span>Sr. TF</span>
+    <button type="button" ref={fabRef} className={`stf-fab${open ? " is-open" : ""}${pos ? " is-placed" : ""}`} style={pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined}
+      onPointerDown={startDrag} onClick={() => { if (dragged.current) { dragged.current = false; return; } setOpen(o => !o); }}
+      aria-label={open ? "Fechar o Senhor TF" : "Falar com o Senhor TF (arraste para mudar de lugar)"} title="Arraste para mudar de lugar">
+      <img src="/senhor-tf.png" alt="" draggable={false} />
     </button>
     {open && <section className="stf-panel" role="dialog" aria-label="Senhor TF">
       <header>
