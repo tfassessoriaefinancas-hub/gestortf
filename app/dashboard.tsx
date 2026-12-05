@@ -2169,18 +2169,19 @@ function Kanban({
                     <div className="tf-card-body">
                     <div className="tf-deal-ribbon"><span>{name}</span></div>
                     <div className="tf-card-heading">
-                      <i className="tf-card-avatar" aria-hidden="true">{d.name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase()||'TF'}</i>
-                      <div className="tf-card-identity"><strong>{d.name}</strong><small>Responsável: {d.assignedUserId?(d.assignedName||members.find(member=>member.id===d.assignedUserId)?.name|| (user.role==="employee"?user.name:"Funcionário")):"Gestor TF"}</small>{digits(d.cpf) && <small>CPF: {formatCpf(d.cpf)}</small>}</div>
+                      <DealProgress step={i} total={columns.length} stage={name} ringOnly/>
+                      <div className="tf-card-identity"><strong>{d.name}</strong></div>
+                    </div>
+                    <div className="tf-card-facts tf-card-facts-3">
+                      <small className="tf-card-detail"><b>CPF</b><span>{digits(d.cpf)?formatCpf(d.cpf):'—'}</span></small>
+                      <small className="tf-card-detail"><b>Nascimento</b><span>{formatDateBr(d.birthDate)||'—'}</span></small>
+                      <span className="tf-card-phone tf-card-detail"><b>Telefone</b><span>{formatPhone(d.phone)||'—'}</span></span>
                     </div>
                     <span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>
                     {isLegalDemand(d.product)&&d.operationType&&d.operationType!==d.product&&<small className="tf-card-detail"><b>Processo:</b> {d.operationType}</small>}
                     {d.product==="Crédito com garantia"&&d.guaranteeType&&<small className="tf-card-detail"><b>Garantia:</b> {d.guaranteeType}</small>}
                     {movingIds.has(d.id)&&<span role="status">Salvando etapa…</span>}
-                    <div className="tf-card-facts">
-                      <span className="tf-card-phone tf-card-detail"><b>Telefone</b><span>{formatPhone(d.phone)||'Não informado'}</span></span>
-                      <small className="tf-card-detail"><b>Nascimento</b><span>{formatDateBr(d.birthDate)||'Não informado'}</span></small>
-                    </div>
-                    <DealProgress step={i} total={columns.length} stage={name} createdAt={d.createdAt}/>
+                    {d.createdAt&&Number.isFinite(new Date(d.createdAt).getTime())&&<small className="tf-card-included">Incluído em {new Date(d.createdAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'America/Fortaleza'})}</small>}
                     {d.returnAt&&d.returnStatus!=="concluido"&&<span className="tf-card-return"><Clock3/> {new Date(d.returnAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · {d.returnReason}</span>}
                     </div>
                     <div className="tf-card-footer">
