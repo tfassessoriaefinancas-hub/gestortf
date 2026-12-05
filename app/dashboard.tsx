@@ -231,9 +231,10 @@ const formatDateBr = (value?: string) => {
   const parsed = new Date(v);
   return Number.isNaN(parsed.getTime()) ? v : parsed.toLocaleDateString("pt-BR");
 };
+const BANK_LOGO_CODES = new Set(["001","003","004","033","041","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
 function BankIdentity({ value, compact = false }: { value?: string | null; compact?: boolean }) {
   const info = bankInfo(value);
-  return <span className={`tf-bank-identity${compact ? " compact" : ""}`}>{info && <i style={{ background: info.color }}>{info.code}</i>}<span>{value || "Não informado"}</span></span>;
+  return <span className={`tf-bank-identity${compact ? " compact" : ""}`}>{info && BANK_LOGO_CODES.has(info.code) && <img className="tf-bank-mini-logo" src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={22} height={22} />}{info && <i style={{ background: info.color }}>{info.code}</i>}<span>{value || "Não informado"}</span></span>;
 }
 function CurrencyInput({ value, defaultValue, onChange, ...props }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange"> & { value?: string | number; defaultValue?: string | number; onChange?: (value: string) => void }) {
   const [draft, setDraft] = useState(() => formatMoneyInput(defaultValue));
