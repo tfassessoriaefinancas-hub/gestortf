@@ -264,3 +264,34 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean .tf-clean-home .tf-clean-footer { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 22px; padding-top: 22px; border-top: 1px solid #ece6dc; }
 .tf-app.tf-clean .tf-clean-home .tf-clean-footer img { width: 190px; height: auto; image-rendering: auto; }
 .tf-app.tf-clean .tf-clean-home .tf-clean-footer span { display: block; margin: 0; font-family: "Times New Roman", Times, Georgia, serif !important; font-size: 22px !important; font-weight: 400 !important; color: #5c3427 !important; letter-spacing: .01em; }
+
+/* 21. Sr. TF: só o boneco inteiro, sem a caixinha, com o nome embaixo */
+.stf-fab { flex-direction: column !important; gap: 2px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; right: 18px !important; bottom: 12px !important; }
+.stf-fab:hover { transform: translateY(-3px); box-shadow: none !important; }
+.stf-fab img { width: 68px !important; height: 106px !important; object-fit: contain !important; border: 0 !important; border-radius: 0 !important; background: none !important; filter: drop-shadow(0 8px 10px #1c243438); }
+.stf-fab span { display: block !important; padding: 2px 10px; border-radius: 999px; background: #fff; border: 1px solid #e3d3b0; color: #8a5f2e; font: 800 12px/1.3 inherit; letter-spacing: .03em; box-shadow: 0 4px 10px #1c24341f; }
+.stf-panel { bottom: 150px !important; }
+
+/* 22. Kanban: some o quadro "Próximos contatos" quando está vazio */
+.tf-app.tf-clean .tf-main .tf-scheduled-board:has(.tf-scheduled-empty) { display: none !important; }
+
+/* 23. Kanban: botão "Novo atendimento / Adicionar negócio" do tamanho do card */
+.tf-app.tf-clean .tf-content .tf-kanban > article > footer { padding: 0 0 10px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban > article > footer button {
+  width: 100% !important; height: 46px !important; display: flex !important; align-items: center; justify-content: center; gap: 8px;
+  border: 1.5px dashed #d4ad72 !important; border-radius: 12px !important; background: #fffaf2 !important; color: #8a5f2e !important;
+  font-size: 14.5px !important; font-weight: 700 !important; box-shadow: none !important;
+}
+.tf-app.tf-clean .tf-content .tf-kanban > article > footer button svg { width: 18px !important; height: 18px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban > article > footer button:hover { background: #f6ead6 !important; border-style: solid !important; }
+
+/* 24. Kanban: progresso em círculo com porcentagem (0%, 25%, 50%, 75%, 100%) */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress { grid-template-columns: 44px minmax(0, 1fr) !important; grid-template-rows: auto auto; column-gap: 10px !important; row-gap: 1px !important; align-items: center; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-ring { grid-row: 1 / 3 !important; grid-column: 1 !important; width: 44px !important; height: 44px !important; background: none !important; overflow: visible !important; border-radius: 50%; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-ring::after { display: none !important; content: none !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-ring svg { display: block !important; position: static !important; width: 44px !important; height: 44px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-ring .tf-progress-track { fill: #fff; stroke: #e6ebf1; stroke-width: 6; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-ring .tf-progress-value { fill: none; stroke: var(--stage); stroke-width: 6; stroke-linecap: round; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-progress-ring .tf-progress-number { font: 800 17px/1 inherit; fill: var(--stage-ink); }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-stage-label { grid-row: 1 !important; grid-column: 2 !important; font-size: 12.5px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-included { grid-row: 2 !important; grid-column: 2 !important; justify-self: start; }

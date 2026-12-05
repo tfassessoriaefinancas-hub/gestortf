@@ -67,7 +67,7 @@ export default function SenhorTF() {
 
   return <>
     <button type="button" className={`stf-fab${open ? " is-open" : ""}`} onClick={() => setOpen(o => !o)} aria-label={open ? "Fechar o Senhor TF" : "Falar com o Senhor TF"}>
-      <img src="/senhor-tf-rosto.png" alt="" /><span>Senhor TF</span>
+      <img src="/senhor-tf.png" alt="" /><span>Sr. TF</span>
     </button>
     {open && <section className="stf-panel" role="dialog" aria-label="Senhor TF">
       <header>
