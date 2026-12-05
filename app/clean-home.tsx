@@ -30,11 +30,7 @@ const groups: { title: string; ids: string[] }[] = [
   { title: 'Resultados', ids: ['numeros', 'producao', 'financeiro', 'relatorios', 'parceiros'] },
   { title: 'Ferramentas do escritório', ids: ['bancos', 'calculadora', 'notas', 'servicos', 'usuarios'] },
 ];
-const portraits: Record<string, string> = {
-  atendimento: 'atendimento-mulher', carteira: 'atendimento', clientes: 'clientes', posvenda: 'posvenda', compromissos: 'compromissos',
-  numeros: 'relatorios', producao: 'producao', financeiro: 'financeiro', relatorios: 'relatorios', parceiros: 'parceiros',
-  bancos: 'bancos', calculadora: 'calculadora', notas: 'notas', servicos: 'servicos', usuarios: 'usuarios',
-};
+const portraits: Record<string, string> = Object.fromEntries(['atendimento','carteira','clientes','posvenda','compromissos','numeros','producao','financeiro','relatorios','parceiros','bancos','calculadora','notas','servicos','usuarios'].map(id => [id, id]));
 const labels: Record<string, string> = { numeros: 'Painel de Gestão', compromissos: 'Agenda', financeiro: 'Financeiro', bancos: 'Bancos', calculadora: 'Calculadora' };
 
 export default function CleanHome({ name, modules, go, stats }: Props) {
@@ -63,7 +59,7 @@ export default function CleanHome({ name, modules, go, stats }: Props) {
         <i aria-hidden="true"><Icon strokeWidth={1.7} /></i>
         <span><b>{labels[id] || label}</b><small>{descriptions[id] || ''}</small></span>
         <ArrowUpRight className="tf-clean-arrow" aria-hidden="true" />
-        {portraits[id] && <img className="tf-clean-portrait" src={`/module-portraits/${portraits[id]}.webp`} alt="" aria-hidden="true" loading="lazy" />}
+        {portraits[id] && <img className="tf-clean-portrait" src={`/module-figures/${portraits[id]}.webp`} alt="" aria-hidden="true" loading="lazy" />}
       </button>)}</div>
     </section>)}
     <footer className="tf-clean-footer">TF Assessoria &amp; Finanças<span>melhor que banco</span></footer>

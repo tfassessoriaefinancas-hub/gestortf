@@ -66,13 +66,23 @@
 .tf-app.tf-clean .tf-content .tf-kanban > article.stage-0 .tf-deal-card { background: #e9f1fb !important; border-color: #c7daf0 !important; border-left-color: var(--stage) !important; }
 .tf-app.tf-clean .tf-content .tf-kanban > article.stage-0 .tf-card-avatar { background: #fff !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image]::after {
-  content: "" !important; display: block !important; position: absolute; top: 10px; right: 10px;
-  width: 58px; height: 46px; border-radius: 0; background: var(--card-photo) center / cover no-repeat;
-  box-shadow: none; border: 0; pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 70% 70% at center, #000 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse 70% 70% at center, #000 55%, transparent 100%);
+  content: "" !important; display: block !important; position: absolute; top: 6px; right: 8px;
+  width: 56px; height: 62px; border: 0; border-radius: 0; box-shadow: none; pointer-events: none;
+  background: var(--card-figure) bottom center / contain no-repeat;
+  filter: drop-shadow(0 4px 5px #1c243426);
 }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 62px !important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="juridico"] { --card-figure: url("/kanban-figures/juridico.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="imovel"] { --card-figure: url("/kanban-figures/imovel.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="veiculo"] { --card-figure: url("/kanban-figures/veiculo.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="protecao"] { --card-figure: url("/kanban-figures/protecao.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="aposentados"] { --card-figure: url("/kanban-figures/aposentados.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="assessoria"] { --card-figure: url("/kanban-figures/assessoria.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="fgts"] { --card-figure: url("/kanban-figures/fgts.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="clt"] { --card-figure: url("/kanban-figures/clt.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="consignado"] { --card-figure: url("/kanban-figures/consignado.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="consorcio"] { --card-figure: url("/kanban-figures/consorcio.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="seguros"] { --card-figure: url("/kanban-figures/seguros.webp"); }
 
 /* 7. Início: textos maiores e mais escuros, rodapé maior */
 .tf-app.tf-clean .tf-clean-home .tf-clean-hello .tf-clean-date { font-size: 13.5px !important; color: #8a6a35 !important; }
@@ -103,7 +113,7 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 /* 10. Início: módulos com foto (pessoa) no lugar do ícone */
 .tf-app.tf-clean .tf-clean-card.has-portrait { min-height: 128px; padding-right: 112px; overflow: hidden; background: linear-gradient(120deg, #fff 55%, #f7f0e5) !important; }
 .tf-app.tf-clean .tf-clean-card.has-portrait > i { display: none; }
-.tf-app.tf-clean .tf-clean-card .tf-clean-portrait { position: absolute; right: 4px; bottom: 0; width: 104px; height: 124px; object-fit: cover; object-position: top center; pointer-events: none; }
+.tf-app.tf-clean .tf-clean-card .tf-clean-portrait { position: absolute; right: 8px; bottom: 6px; width: 100px; height: 116px; object-fit: contain; object-position: bottom center; pointer-events: none; }
 .tf-app.tf-clean .tf-clean-card.has-portrait .tf-clean-arrow { right: 116px; }
 
 /* 11. Demais módulos: cinza de apoio mais escuro e tamanhos mínimos */
@@ -198,3 +208,54 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 }
 .tf-app.tf-clean .tf-clean-card .tf-clean-portrait { z-index: 1; filter: drop-shadow(0 6px 10px #1c243426); }
 .tf-app.tf-clean .tf-clean-card.has-portrait > span { position: relative; z-index: 2; }
+
+/* 16. Padrão TF: sem cinza-chumbo/azul-escuro nos botões e seleções — bronze da logomarca */
+.tf-app.tf-clean :is(.tf-primary, .tf-welcome button:not(.tf-ghost), .tf-kanban-tools button.active, .tf-filters button.active, .cw-cats button.active, .cw-tabs button.active, .tf-activity-filters button.active, .tf-top .tf-new-client, .tf-top button.tf-primary),
+.tf-app.tf-clean #tf-module-workspace :is(.tf-primary, .tf-filters button.active, .tf-kanban-tools button.active) {
+  background: linear-gradient(135deg, #c99657, #8a5f2e) !important; border-color: #8a5f2e !important; color: #fff !important;
+  text-shadow: none !important; box-shadow: 0 6px 14px -6px #8a5f2e80 !important;
+}
+.tf-app.tf-clean :is(.tf-primary, .cw-cats button.active):hover { background: linear-gradient(135deg, #b8864b, #75501f) !important; }
+.tf-app.tf-clean .tf-primary :is(svg, span, b) { color: #fff !important; }
+.tf-app.tf-clean .cw-cats button:not(.active) { background: #fff !important; color: #3b4a5c !important; border-color: #e1e5eb !important; }
+.tf-app.tf-clean .cw-manager .cw-tabs { background: #f1f3f6 !important; }
+.tf-app.tf-clean .cw-manager .cw-tabs button:not(.active) { background: transparent !important; color: #3b4a5c !important; }
+.tf-app.tf-clean .cw-manager :is(h3, h4) { color: #1f2a35 !important; }
+.tf-app.tf-clean .cw-manager .cw-tpl { background: #f8f9fb !important; border-color: #e3e8ef !important; color: #1f2a35 !important; }
+.tf-app.tf-clean .cw-manager :is(input, select, textarea) { background: #fff !important; color: #1f2a35 !important; border: 1px solid #d5dce5 !important; }
+.tf-app.tf-clean .cw-manager :is(small, p, label, span) { color: #4f5b66; }
+.tf-app.tf-clean .cw-manager .cw-row button:not(.tf-primary), .tf-app.tf-clean .cw-manager .cw-upload { background: #fff !important; color: #26313c !important; border-color: #d9dee5 !important; }
+
+/* 17. Menu ⋯ do card do Kanban: texto escuro sobre branco (antes branco sobre branco) */
+.tf-app.tf-clean #tf-module-workspace .tf-kanban .tf-deal-card > .tf-deal-menu { background: #fff !important; border: 1px solid #d9dee5 !important; box-shadow: 0 14px 30px #20344b26 !important; padding: 6px !important; }
+.tf-app.tf-clean #tf-module-workspace .tf-kanban .tf-deal-menu > button { color: #1f2a35 !important; font-weight: 600 !important; background: transparent !important; text-align: left; border-radius: 8px !important; }
+.tf-app.tf-clean #tf-module-workspace .tf-kanban .tf-deal-menu > button:hover { background: #f6efe4 !important; color: #6e4a22 !important; }
+.tf-app.tf-clean #tf-module-workspace .tf-kanban .tf-deal-menu > button.danger { color: #b3261e !important; }
+
+/* 18. Iniciais em dourado, no estilo da logomarca (letra serifada) */
+.tf-app.tf-clean :is(.tf-kanban .tf-card-avatar, .tf-carteira .cw-avatar, .tf-main .tf-client-name > i),
+.tf-app.tf-clean .tf-content .tf-kanban > article .tf-card-avatar {
+  background: radial-gradient(circle at 30% 25%, #fffaf1, #f3e4cc) !important; border: 1.5px solid #d4ad72 !important;
+  color: #9a6a33 !important; font-family: "Cormorant Garamond", "Trajan Pro", Georgia, "Times New Roman", serif !important;
+  font-weight: 700 !important; letter-spacing: .04em; font-style: normal;
+}
+
+/* 19. Cores intercaladas (bege, azul, lilás, verde) como na ficha do cliente — um padrão só */
+.tf-app.tf-clean { --tint-1: linear-gradient(135deg, #f7efe2, #fffdf9); --line-1: #e8d6b8;
+  --tint-2: linear-gradient(135deg, #e8eef8, #fbfcfe); --line-2: #c9d7ea;
+  --tint-3: linear-gradient(135deg, #efe9f7, #fdfcfe); --line-3: #d8cdea;
+  --tint-4: linear-gradient(135deg, #e5f3eb, #fbfdfc); --line-4: #c3e2cf; }
+.tf-app.tf-clean :is(.tf-identity > div, .tf-summary > article, .tf-clean-kpis > button, .tf-activity-summary > article, .tf-post-sale-summary > article) { box-shadow: 0 1px 2px #1c24340d !important; }
+.tf-app.tf-clean :is(.tf-identity > div, .tf-summary > article, .tf-clean-kpis > button, .tf-activity-summary > article, .tf-post-sale-summary > article):nth-child(4n+1) { background: var(--tint-1) !important; border: 1px solid var(--line-1) !important; }
+.tf-app.tf-clean :is(.tf-identity > div, .tf-summary > article, .tf-clean-kpis > button, .tf-activity-summary > article, .tf-post-sale-summary > article):nth-child(4n+2) { background: var(--tint-2) !important; border: 1px solid var(--line-2) !important; }
+.tf-app.tf-clean :is(.tf-identity > div, .tf-summary > article, .tf-clean-kpis > button, .tf-activity-summary > article, .tf-post-sale-summary > article):nth-child(4n+3) { background: var(--tint-3) !important; border: 1px solid var(--line-3) !important; }
+.tf-app.tf-clean :is(.tf-identity > div, .tf-summary > article, .tf-clean-kpis > button, .tf-activity-summary > article, .tf-post-sale-summary > article):nth-child(4n+4) { background: var(--tint-4) !important; border: 1px solid var(--line-4) !important; }
+.tf-app.tf-clean :is(.tf-summary > article, .tf-activity-summary > article, .tf-post-sale-summary > article)::before,
+.tf-app.tf-clean :is(.tf-summary > article, .tf-activity-summary > article, .tf-post-sale-summary > article)::after { display: none !important; content: none !important; }
+.tf-app.tf-clean :is(.tf-summary > article) strong { color: #1f2a35 !important; }
+/* Produção do mês: verde da tabela intercalada, valor em verde escuro (sem o azul-escuro) */
+.tf-app.tf-clean .tf-clean-kpis button.is-money { background: var(--tint-4) !important; border-color: var(--line-4) !important; }
+.tf-app.tf-clean .tf-clean-kpis button.is-money::after { display: none; }
+.tf-app.tf-clean .tf-clean-kpis button.is-money strong { color: #1d6b43 !important; }
+.tf-app.tf-clean .tf-clean-kpis button.is-money > span { color: #4f5b66 !important; }
+.tf-app.tf-clean .tf-clean-kpi-badge { color: #1d6b43 !important; background: #fff !important; border-color: #b9dcc7 !important; }
