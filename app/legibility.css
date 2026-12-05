@@ -547,3 +547,11 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
   .tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts.tf-card-facts-3 { grid-template-columns: 1fr 1fr !important; row-gap: 6px !important; }
   .tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-3 .tf-card-phone { grid-column: 1 / -1 !important; }
 }
+
+/* 51. Título das colunas numa linha só e botões de adicionar na cor de cada etapa */
+.tf-app.tf-clean .tf-content .tf-kanban > article > header b { white-space: nowrap !important; font-size: 14px !important; letter-spacing: -0.1px; }
+.tf-app.tf-clean .tf-content .tf-kanban > article > footer button {
+  border: 1.5px dashed color-mix(in srgb, var(--stage) 55%, #fff) !important;
+  background: var(--stage-soft) !important; color: var(--stage-ink) !important;
+}
+.tf-app.tf-clean .tf-content .tf-kanban > article > footer button:hover { background: color-mix(in srgb, var(--stage) 16%, #fff) !important; border-style: solid !important; }
