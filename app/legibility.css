@@ -364,3 +364,23 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean .tf-partner-settlement footer em { background: #fff4df !important; color: #8a5a12 !important; border: 1px solid #f0d9ae !important; font-style: normal; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
 .tf-app.tf-clean .tf-partner-settlement footer em.done { background: #e6f4eb !important; color: #1d6b43 !important; border-color: #c3e2cf !important; }
 .tf-app.tf-clean .tf-partner-export { background: #fff !important; color: #26313c !important; border: 1px solid #d9dee5 !important; }
+
+/* 30. GG Veículos em vinho (cor da logo do parceiro); TF no bronze */
+.tf-app.tf-clean .tf-partner-source-group.gg { background: linear-gradient(90deg, #f7e6e8, #fffafa) !important; border: 1px solid #e6c1c6 !important; border-left: 4px solid #7a1f2b !important; }
+.tf-app.tf-clean .tf-partner-source-group.gg :is(b, small, span) { color: #7a1f2b !important; }
+.tf-app.tf-clean .tf-partner-source-group:not(.gg) { background: linear-gradient(90deg, #f7efe2, #fffdf9) !important; border: 1px solid #e8d6b8 !important; border-left: 4px solid #a8743f !important; }
+.tf-app.tf-clean .tf-partner-source-group:not(.gg) :is(b, small, span) { color: #6e4a22 !important; }
+
+/* 31. Botões principais no dourado espelhado da logomarca (não marrom) */
+.tf-app.tf-clean :is(.tf-primary, .tf-welcome button:not(.tf-ghost), .tf-kanban-tools button.active, .tf-filters button.active, .cw-cats button.active, .cw-tabs button.active, .tf-activity-filters button.active),
+.tf-app.tf-clean #tf-module-workspace :is(.tf-primary, .tf-filters button.active, .tf-kanban-tools button.active),
+.tf-app.tf-clean .tf-partner-settlement :is(.tf-primary, button.tf-primary),
+.tf-app.tf-clean .tf-partner-additional button:not(.tf-remove-additional) {
+  background: linear-gradient(135deg, #a77a43 0%, #d8b175 38%, #f1d7a6 50%, #cfa266 62%, #9b6e38 100%) !important;
+  border: 1px solid #b08447 !important; color: #fff !important; font-weight: 800 !important;
+  text-shadow: 0 1px 1px #5a3c1a80 !important;
+  box-shadow: inset 0 1px 0 #ffffff66, 0 6px 14px -6px #8a5f2e99 !important;
+}
+.tf-app.tf-clean :is(.tf-primary, .cw-cats button.active, .tf-partner-additional button:not(.tf-remove-additional)):hover {
+  background: linear-gradient(135deg, #966a36 0%, #ccA266 38%, #e9c993 50%, #c2945a 62%, #8a5f2e 100%) !important;
+}
