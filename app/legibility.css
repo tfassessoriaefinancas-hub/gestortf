@@ -1,0 +1,129 @@
+/* Varredura de legibilidade (dez/2026), tema branco (tf-clean).
+   Textos de apoio tinham 7–11px e cinzas claros demais; aqui ficam com no mínimo 12px
+   e contraste de leitura. Carregado por último para valer sobre as regras antigas. */
+
+/* 1. Piso para textos de apoio em todos os módulos */
+.tf-app.tf-clean .tf-main :is(small, em, label, time):not(.tf-pie-center *, .tf-premium-donut *, svg *) {
+  font-size: clamp(12px, .86em, 13.5px) !important;
+  line-height: 1.4;
+}
+.tf-app.tf-clean .tf-main .tf-title small { font-size: 12px !important; letter-spacing: .1em; }
+.tf-app.tf-clean .tf-top .tf-brand-name small { font-size: 11.5px !important; color: #5a4632 !important; }
+
+/* 2. Textos que não são small/em mas estavam pequenos */
+.tf-app.tf-clean .tf-main :is(
+  .tf-client-row span, .tf-client-row small,
+  .tf-post-sale-summary span, .tf-post-sale-whatsapp, .tf-post-sale-whatsapp a, .tf-post-sale-complete-action b, .tf-bank-identity span,
+  .tf-activity-list span, .tf-activity-list button, .tf-activity-filters button,
+  .tf-post-sale-actions button, .tf-kanban-empty span,
+  .tf-scheduled-board p, .tf-band-values b, .tf-service-band b, .tf-result-card b,
+  .tf-production-operation-group span, .tf-comparison-legend span, .tf-carteira .tf-panel p
+) { font-size: 13px !important; }
+.tf-app.tf-clean .tf-main :is(.tf-op-row b, .tf-scheduled-empty b, .tf-activity-list b) { font-size: 13.5px !important; }
+.tf-app.tf-clean .tf-main .tf-list-head span { font-size: 11.5px !important; color: #4f5b66 !important; letter-spacing: .06em; }
+.tf-app.tf-clean .tf-main .tf-bank-identity i { font-size: 9.5px !important; }
+.tf-app.tf-clean .tf-main .tf-scheduled-board > header small, .tf-app.tf-clean .tf-main .tf-scheduled-board small:first-child { color: #8a6a35 !important; }
+.tf-app.tf-clean .tf-main .tf-deal-included span { font-size: 11px !important; }
+.tf-app.tf-clean .tf-main .tf-pie-center small { font-size: 9.5px !important; }
+.tf-app.tf-clean .tf-main .tf-pie-center span { font-size: 9px !important; }
+
+/* 3. Cinzas mais escuros onde o texto sumia no fundo */
+.tf-app.tf-clean .tf-main :is(.tf-activity-list span, .tf-scheduled-board p, .tf-scheduled-empty small, .tf-post-sale-list small, .tf-post-sale-summary :is(small, span), .tf-activity-summary small, .tf-carteira .tf-panel p) { color: #4f5b66 !important; }
+.tf-app.tf-clean .tf-main .tf-activity-list small { color: #8a5a12 !important; }
+.tf-app.tf-clean .tf-main .tf-post-sale-complete-action small { color: #4f5b66 !important; }
+.tf-app.tf-clean .tf-main :is(.tf-activity-filters, .tf-post-sale-actions) button { color: #26313c !important; background: #fff !important; border: 1px solid #d9dee5 !important; }
+.tf-app.tf-clean .tf-main :is(.tf-activity-filters, .tf-post-sale-actions) button:is([aria-pressed="true"], .active, .on) { background: #1f2a37 !important; color: #fff !important; border-color: #1f2a37 !important; }
+
+/* 4. Iniciais dos clientes no padrão TF (Carteira e Clientes) */
+.tf-app.tf-clean .tf-carteira .cw-avatar,
+.tf-app.tf-clean .tf-main .tf-client-name > i {
+  background: #f4eadb !important; color: #7a5428 !important; border: 1px solid #e8d6bb !important;
+  font-style: normal; font-weight: 750;
+}
+.tf-app.tf-clean .tf-main .tf-client-name > i { font-size: 12px !important; width: 36px; height: 36px; border-radius: 50% !important; }
+.tf-app.tf-clean .tf-carteira .cw-tags em { background: #f1f3f6 !important; border-color: #e2e6ec !important; color: #3f4b57 !important; font-size: 12px !important; }
+.tf-app.tf-clean .tf-carteira .cw-item-side { color: #4f5b66 !important; font-size: 12.5px !important; }
+
+/* 5. Agenda e pós-venda: sem a mancha cinza-chumbo no canto dos cartões */
+.tf-app.tf-clean .tf-main :is(.tf-activity-summary, .tf-post-sale-summary) > article::after,
+.tf-app.tf-clean .tf-main :is(.tf-activity-summary, .tf-post-sale-summary) > article::before { display: none !important; content: none !important; }
+.tf-app.tf-clean .tf-main :is(.tf-activity-summary, .tf-post-sale-summary) > article { background: #fff !important; box-shadow: 0 1px 2px #1c24340d !important; border: 1px solid #e3e8ef !important; }
+
+/* 6. Kanban: cores legíveis, primeira etapa destacada e foto do produto no card */
+.tf-app.tf-clean .tf-kanban > article { --stage-ink: #1f4f86; }
+.tf-app.tf-clean .tf-kanban > article.stage-1 { --stage-ink: #4b3ba8; }
+.tf-app.tf-clean .tf-kanban > article.stage-2 { --stage-ink: #835409; }
+.tf-app.tf-clean .tf-kanban > article.stage-3 { --stage-ink: #13675d; }
+.tf-app.tf-clean .tf-kanban > article.stage-4 { --stage-ink: #22683d; }
+.tf-app.tf-clean .tf-kanban > article.stage-5 { --stage-ink: #3f4c5a; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-identity small { font-size: 12px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts .tf-card-detail > b { font-size: 11.5px !important; color: #55616c !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-body > .tf-card-detail { font-size: 12.5px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-product { font-size: 12px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-stage-label { font-size: 12px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban :is(.tf-card-avatar, .tf-deal-stage-label) { color: var(--stage-ink) !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-product { color: var(--stage-ink) !important; }
+.tf-app.tf-clean .tf-content .tf-kanban > article.stage-0 .tf-deal-card { background: #e9f1fb !important; border-color: #c7daf0 !important; border-left-color: var(--stage) !important; }
+.tf-app.tf-clean .tf-content .tf-kanban > article.stage-0 .tf-card-avatar { background: #fff !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image]::after {
+  content: "" !important; display: block !important; position: absolute; top: 10px; right: 10px;
+  width: 42px; height: 42px; border-radius: 10px; background: var(--card-photo) center / cover no-repeat #eef1f5;
+  box-shadow: 0 0 0 2px #fff, 0 2px 6px #1c243426; pointer-events: none;
+}
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 50px !important; }
+
+/* 7. Início: textos maiores e mais escuros, rodapé maior */
+.tf-app.tf-clean .tf-clean-home .tf-clean-hello .tf-clean-date { font-size: 13.5px !important; color: #8a6a35 !important; }
+.tf-app.tf-clean .tf-clean-home .tf-clean-hello p:not(.tf-clean-date) { font-size: 15.5px !important; color: #4f5b66 !important; }
+.tf-app.tf-clean .tf-clean-home .tf-clean-card small { font-size: 13px !important; color: #55616c !important; }
+.tf-app.tf-clean .tf-clean-home .tf-clean-footer { font-size: 15px !important; font-weight: 700; color: #5a4632 !important; letter-spacing: .02em; margin-top: 14px; }
+.tf-app.tf-clean .tf-clean-home .tf-clean-footer span { display: block; font-size: 12.5px; font-weight: 500; color: #6b5a46; margin-top: 2px; }
+
+/* 8. Fundo da página: o corpo ficava grafite (#101820) atrás do sistema branco,
+   aparecendo ao rolar até o fim, em telas curtas e atrás de janelas. */
+html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
+
+/* 9. Produção: comparativo mensal em cartões brancos e números bem legíveis */
+.tf-app.tf-clean .tf-production-compare .tf-panel-title h2 { text-transform: capitalize; }
+.tf-app.tf-clean .tf-production-compare > div > article {
+  background: #fff !important; border: 1px solid #e3e8ef !important; border-left: 1px solid #e3e8ef !important;
+  border-radius: 14px !important; padding: 16px 18px !important; box-shadow: 0 1px 2px #1c24340d !important; color: #1f2a35 !important;
+}
+.tf-app.tf-clean .tf-production-compare article > span b { font-size: 15.5px !important; font-weight: 750 !important; color: #1f2a35 !important; text-transform: capitalize; }
+.tf-app.tf-clean .tf-production-compare article > span small { color: #5d6873 !important; }
+.tf-app.tf-clean .tf-production-compare article > strong { font-size: 22px !important; font-weight: 800 !important; color: #1f2a35 !important; font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+.tf-app.tf-clean .tf-production-compare article > em { border-top: 1px solid #edf0f4 !important; color: #1f2a35 !important; }
+.tf-app.tf-clean .tf-production-compare article > em small { color: #5d6873 !important; letter-spacing: .08em; }
+.tf-app.tf-clean .tf-production-compare article > em b { font-size: 15px !important; color: #2f6b4f !important; font-variant-numeric: tabular-nums; }
+.tf-app.tf-clean .tf-main .tf-op-row :is(b, small, em) { color: #1f2a35; }
+.tf-app.tf-clean .tf-main .tf-op-row small { color: #5d6873 !important; }
+
+/* 10. Início: módulos com foto (pessoa) no lugar do ícone */
+.tf-app.tf-clean .tf-clean-card.has-portrait { min-height: 128px; padding-right: 112px; overflow: hidden; background: linear-gradient(120deg, #fff 55%, #f7f0e5) !important; }
+.tf-app.tf-clean .tf-clean-card.has-portrait > i { display: none; }
+.tf-app.tf-clean .tf-clean-card .tf-clean-portrait { position: absolute; right: 4px; bottom: 0; width: 104px; height: 124px; object-fit: cover; object-position: top center; pointer-events: none; }
+.tf-app.tf-clean .tf-clean-card.has-portrait .tf-clean-arrow { right: 116px; }
+
+/* 11. Demais módulos: cinza de apoio mais escuro e tamanhos mínimos */
+.tf-app.tf-clean { --muted: #5d6873; }
+.tf-app.tf-clean .tf-module-workspace :is(p):not(.tf-title p, .tf-title *) { font-size: 13px !important; }
+.tf-app.tf-clean .tf-module-workspace :is(
+  .tf-command-copy p, .tf-comparison-legend span, .tf-comparison-hit-grid span, .tf-board-labels span,
+  .tf-service-band small, .tf-band-values small, .tf-operation-board small, .tf-pie-center small, .tf-pie-center span,
+  .tf-production-compare small, .tf-production-controls label, .tf-production-operation-group span, .tf-op-row small,
+  .tf-partner-executive small, .tf-partner-expand span, .tf-partner-access-actions :is(button, a),
+  .tf-bank-catalog-heading small, .tf-fc-hero :is(small, p), .tf-fc-reference small, .tf-fc-section-title small,
+  .tf-fc-help p, .tf-fc-field small, .tf-fc-order small, .tf-fc-empty p, .tf-invoice-period label, .tf-table-empty p,
+  .tf-service-grid em, .tf-access-list :is(small, p), .tf-access-form :is(small, p), .tf-access-share small,
+  .tf-finance-track span, .tf-finance-performance span
+) { color: #55616c !important; }
+.tf-app.tf-clean .tf-module-workspace :is(
+  .tf-kpi-navigate span, .tf-operation-board button, .tf-result-card button, .tf-op-row strong,
+  .tf-partner-expand span, .tf-partner-access-actions :is(button, a), .tf-bank-toolbar b, .tf-bank-grid .tf-group b,
+  .tf-fc-reference b, .tf-fc-order b, .tf-service-live-total span, .tf-access-list :is(b, button), .tf-access-share :is(b, button),
+  .tf-finance-performance span, .tf-commission span
+) { font-size: 12.5px !important; }
+.tf-app.tf-clean .tf-module-workspace :is(.tf-board-labels span, .tf-fc-order legend, .tf-access-form legend, .tf-access-list i, .tf-access-share code) { font-size: 11.5px !important; }
+.tf-app.tf-clean .tf-module-workspace .tf-op-row em { color: #2f5d46 !important; }
+.tf-app.tf-clean .tf-module-workspace :is(.tf-access-list b, .tf-access-list i) { color: #3b4a5c !important; }
+.tf-app.tf-clean .tf-module-workspace .tf-access-share :is(code, button) { color: #26313c !important; }
