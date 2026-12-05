@@ -1800,6 +1800,7 @@ function Kanban({
     ["analise", "Em análise", "Proposta"],
     ["indecisao", "Indecisão", "Acompanhamento"],
     ["assinatura", "Em assinatura", "Formalização"],
+    ["pagamento", "Aguardando pagamento", "Banco / averbação"],
     ["finalizado", "Finalizado", "Concluído"],
   ];
   const [columnLabels,setColumnLabels]=useState<Record<string,string>>(()=>{try{return typeof window==="undefined"?{}:JSON.parse(localStorage.getItem("tf_kanban_columns")||"{}")}catch{return {}}});

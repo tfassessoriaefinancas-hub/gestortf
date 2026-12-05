@@ -503,3 +503,20 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean *::-webkit-scrollbar-track { background: transparent !important; }
 .tf-app.tf-clean *::-webkit-scrollbar-thumb { background: #d6c3a4 !important; border-radius: 999px !important; border: 0 !important; }
 .tf-app.tf-clean *::-webkit-scrollbar-thumb:hover { background: #b8864b !important; }
+
+/* 47. Card do Kanban mais largo (telefone inteiro na linha) e negrito nos nomes dos campos, não nos números */
+@media (min-width: 801px) {
+  .tf-app.tf-clean .tf-content .tf-kanban { grid-template-columns: repeat(5, minmax(345px, 1fr)) !important; }
+}
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-3 .tf-card-detail > span { white-space: nowrap !important; overflow-wrap: normal !important; font-size: 12px !important; font-weight: 500 !important; color: #26313c !important; letter-spacing: 0 !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-3 .tf-card-detail > b { font-weight: 800 !important; color: #111a24 !important; font-size: 10.5px !important; }
+
+/* 48. Nova coluna "Aguardando pagamento" (etapa 5) e Finalizado passa a ser a 6ª */
+.tf-app.tf-clean .tf-kanban > article.stage-4 { --stage: #2e8b4e; --stage-soft: #e6f4eb; --stage-ink: #22683d; }
+.tf-app.tf-clean .tf-kanban > article.stage-5 { --stage: #1d6b43; --stage-soft: #e3f1e8; --stage-ink: #14532f; }
+@media (min-width: 801px) {
+  .tf-app.tf-clean .tf-content .tf-kanban { grid-template-columns: repeat(6, minmax(345px, 1fr)) !important; }
+}
+@media (max-width: 800px) {
+  .tf-app.tf-clean .tf-content .tf-kanban { grid-template-columns: repeat(6, 86vw) !important; }
+}
