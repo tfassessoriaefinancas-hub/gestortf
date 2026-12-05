@@ -99,11 +99,11 @@ export default function SenhorTF() {
     <button type="button" ref={fabRef} className={`stf-fab${open ? " is-open" : ""}${pos ? " is-placed" : ""}`} style={pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined}
       onPointerDown={startDrag} onClick={() => { if (dragged.current) { dragged.current = false; return; } setOpen(o => !o); }}
       aria-label={open ? "Fechar o Senhor TF" : "Falar com o Senhor TF (arraste para mudar de lugar)"} title="Arraste para mudar de lugar">
-      <img src="/senhor-tf.png" alt="" draggable={false} />
+      <img src="/senhor-tf.png?v=2" alt="" draggable={false} />
     </button>
     {open && <section className="stf-panel" role="dialog" aria-label="Senhor TF">
       <header>
-        <img src="/senhor-tf.png" alt="Senhor TF" />
+        <img src="/senhor-tf.png?v=2" alt="Senhor TF" />
         <div><b>Senhor TF</b><small>Assistente do Gestão TF</small></div>
         <label className="stf-voice"><input type="checkbox" checked={voice} onChange={e => { setVoice(e.target.checked); if (!e.target.checked) window.speechSynthesis?.cancel(); }} /> Voz</label>
         <button type="button" onClick={() => setOpen(false)} aria-label="Fechar">×</button>
