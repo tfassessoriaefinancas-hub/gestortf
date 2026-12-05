@@ -417,3 +417,48 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 
 /* 36. Kanban: primeira etapa em champanhe (tom da marca) no lugar do azul */
 .tf-app.tf-clean .tf-content .tf-kanban > article.stage-0 .tf-deal-card { background: linear-gradient(135deg, #fbf3e6, #fffdf9) !important; border-color: #e8d6b8 !important; border-left-color: #b8864b !important; }
+
+/* 37. Botão Remover em vermelho com letra branca */
+.tf-app.tf-clean :is(.tf-partner-additional .tf-remove-additional, .tf-remove-additional) {
+  background: linear-gradient(135deg, #d93a33, #b3261e) !important; color: #fff !important; border: 0 !important; font-weight: 800 !important; text-shadow: none !important; box-shadow: 0 6px 14px -6px #b3261e99 !important;
+}
+.tf-app.tf-clean .tf-remove-additional:hover { background: linear-gradient(135deg, #c22f29, #95201a) !important; }
+
+/* 38. Logo do parceiro (GG Veículos) sem o fundo cinza, só a logo em alta */
+.tf-app.tf-clean .tf-partner-logo { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; width: 64px !important; height: 54px !important; overflow: visible !important; }
+.tf-app.tf-clean .tf-partner-logo img { width: 100% !important; height: 100% !important; object-fit: contain !important; background: none !important; border-radius: 0 !important;
+  filter: drop-shadow(0 0 .6px #1c2434) drop-shadow(0 2px 3px #1c243440); }
+
+/* 39. Kanban: botão "Novo atendimento / Adicionar negócio" da largura do card */
+.tf-app.tf-clean #tf-module-workspace .tf-kanban > article > footer { display: block !important; padding: 0 0 10px !important; }
+.tf-app.tf-clean #tf-module-workspace .tf-kanban > article > footer button { width: 100% !important; max-width: none !important; margin: 0 !important; }
+
+/* 40. Início: "Produção do mês" em caixa verde com números brancos */
+.tf-app.tf-clean .tf-clean-kpis button.is-money { background: linear-gradient(135deg, #24a25f, #14713f) !important; border: 0 !important; box-shadow: 0 12px 24px -14px #14713fcc !important; }
+.tf-app.tf-clean .tf-clean-kpis button.is-money strong { color: #fff !important; }
+.tf-app.tf-clean .tf-clean-kpis button.is-money > span { color: #e3f6eb !important; }
+.tf-app.tf-clean .tf-clean-kpis button.is-money .tf-clean-kpi-badge { background: #ffffff26 !important; color: #fff !important; border-color: #ffffff59 !important; }
+
+/* 41. Rodapé: "Melhor que banco" do tamanho e estilo do "Assessoria & Finanças", colado na logo */
+.tf-app.tf-clean .tf-clean-home .tf-clean-footer { gap: 0 !important; }
+.tf-app.tf-clean .tf-clean-home .tf-clean-footer span { font-size: 17px !important; margin-top: -4px !important; letter-spacing: .02em; color: #5c3427 !important; font-family: "Times New Roman", Times, Georgia, serif !important; font-weight: 400 !important; }
+
+/* 42. Início mais tecnológico: painel de boas-vindas com grade de pontos, brilho dourado e linha de varredura */
+.tf-app.tf-clean .tf-clean-hello {
+  position: relative; overflow: hidden; padding: 26px 28px !important; border-radius: 20px; border: 1px solid #ece3d3;
+  background:
+    radial-gradient(circle at 92% 20%, #e8c89055, transparent 42%),
+    radial-gradient(#c9965733 1px, transparent 1.4px) 0 0 / 14px 14px,
+    linear-gradient(120deg, #ffffff 30%, #fbf5ea) !important;
+  box-shadow: 0 1px 2px #1c24340d, 0 18px 40px -30px #8a5f2e66;
+}
+.tf-app.tf-clean .tf-clean-hello::before { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 22px, #b8864b24 22px 23px); pointer-events: none; }
+.tf-app.tf-clean .tf-clean-hello::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #c99657, #f1d7a6, #c99657, transparent); background-size: 200% 100%; animation: tf-scan 6s linear infinite; }
+@keyframes tf-scan { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .tf-app.tf-clean .tf-clean-hello::after { animation: none; } }
+.tf-app.tf-clean .tf-clean-hello > * { position: relative; z-index: 1; }
+.tf-app.tf-clean .tf-clean-kpis > button { position: relative; overflow: hidden; }
+.tf-app.tf-clean .tf-clean-kpis > button::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: linear-gradient(90deg, #a77a43, #f1d7a6, #a77a43); opacity: .85; }
+.tf-app.tf-clean .tf-clean-kpis > button:hover { transform: translateY(-2px); }
