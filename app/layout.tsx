@@ -20,6 +20,7 @@ import './module-refinements.css';
 import './print-overrides.css';
 import './clean-theme.css';
 import './clean-kanban.css';
+import './legibility.css';
 
 const manrope = localFont({
   variable: '--font-ui',

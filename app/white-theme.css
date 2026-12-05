@@ -3,7 +3,7 @@
 .tf-app.theme-classic.light {
   --gold:#6b5837;
   --ink:#272c31;
-  --muted:#778088;
+  --muted:#5d6873;
   --line:#e1e4e7;
   --paper:#f4f5f6;
   --card:#ffffff;
@@ -23,7 +23,7 @@
 }
 .tf-app.theme-classic .tf-side .tf-brand { border-bottom-color:#e5e9ef !important; }
 .tf-app.theme-classic .tf-brand img { filter:none !important; }
-.tf-app.theme-classic .tf-side nav button { color:#778088 !important; }
+.tf-app.theme-classic .tf-side nav button { color:#5d6873 !important; }
 .tf-app.theme-classic .tf-side nav button i { color:#91979d !important; }
 .tf-app.theme-classic .tf-side nav button:is(:hover,:focus-visible) {
   background:#f3f6fa !important;
@@ -82,7 +82,7 @@
   color:#272c31 !important;
 }
 .tf-app.theme-classic :is(h1,h2,h3,h4,strong,b) { color:#272c31 !important; text-shadow:none !important; }
-.tf-app.theme-classic p { color:#778088 !important; }
+.tf-app.theme-classic p { color:#5d6873 !important; }
 .tf-app.theme-classic button :is(strong,b) { color:inherit !important; }
 .tf-app.theme-classic :is(.tf-title,.tf-command-copy,.tf-panel-title) :is(h1,h2,h3),
 .tf-app.theme-classic .tf-command-hero h1 { color:#272c31 !important; }
@@ -140,7 +140,7 @@
 .tf-app.theme-classic .tf-comparison-header h2 { color:#272c31 !important; }
 .tf-app.theme-classic .tf-comparison-header h2 .tf-versus { color:#8490a3 !important; }
 .tf-app.theme-classic .tf-comparison-header p,
-.tf-app.theme-classic .tf-comparison-empty { color:#778088 !important; }
+.tf-app.theme-classic .tf-comparison-empty { color:#5d6873 !important; }
 .tf-app.theme-classic .tf-comparison-total>span {
   border-color:#e2e5e8 !important;
   background:#fbfcfc !important;
@@ -151,9 +151,9 @@
 .tf-app.theme-classic .tf-comparison-total .period-one strong { color:#0f8a6a !important; }
 .tf-app.theme-classic .tf-comparison-total .period-two strong { color:#6b5837 !important; }
 .tf-app.theme-classic .tf-comparison-total .tf-period-selectors select { color:#26334a !important; color-scheme:light !important; }
-.tf-app.theme-classic .tf-comparison-total .tf-period-selectors select+select { border-left-color:#d9e0e9 !important; color:#778088 !important; }
+.tf-app.theme-classic .tf-comparison-total .tf-period-selectors select+select { border-left-color:#d9e0e9 !important; color:#5d6873 !important; }
 .tf-app.theme-classic .tf-comparison-total .tf-period-selectors option { background:#fff !important; color:#272c31 !important; }
-.tf-app.theme-classic .tf-comparison-legend { color:#778088 !important; }
+.tf-app.theme-classic .tf-comparison-legend { color:#5d6873 !important; }
 .tf-app.theme-classic .tf-comparison-legend i.current,
 .tf-app.theme-classic .tf-comparison-legend i:not(.previous) { background:#6b5837 !important; box-shadow:0 0 10px rgba(158,132,84,.25) !important; }
 .tf-app.theme-classic .tf-comparison-legend i.previous { background:#0f9f8f !important; box-shadow:0 0 10px rgba(15,159,143,.22) !important; }
@@ -167,7 +167,7 @@
 .tf-app.theme-classic .tf-comparison-dot.previous { fill:#34d3bd !important; stroke:#fff !important; }
 .tf-app.theme-classic #tf-current-area stop:first-child { stop-color:#6b5837 !important; }
 .tf-app.theme-classic #tf-previous-area stop:first-child { stop-color:#0f9f8f !important; }
-.tf-app.theme-classic .tf-comparison-hit-grid button { color:#778088 !important; }
+.tf-app.theme-classic .tf-comparison-hit-grid button { color:#5d6873 !important; }
 .tf-app.theme-classic .tf-comparison-tooltip { border-color:#e0dbcf !important; background:#fff !important; box-shadow:0 12px 30px rgba(32,40,48,.16) !important; }
 .tf-app.theme-classic .tf-comparison-tooltip :is(b,em) { color:#536075 !important; }
 .tf-app.theme-classic .tf-comparison-tooltip strong { color:#6b5837 !important; }
@@ -267,7 +267,7 @@
   background:linear-gradient(90deg,var(--activity-accent,var(--gold)) 0 4px,transparent 4px),linear-gradient(120deg,color-mix(in srgb,var(--activity-accent,var(--gold)) 5%,transparent),transparent 48%) !important;
 }
 .tf-app.theme-classic .tf-activity-list time { background:#fbfcfc !important; border-color:#e1e6ed !important; }
-.tf-app.theme-classic .tf-filters button { color:#778088 !important; }
+.tf-app.theme-classic .tf-filters button { color:#5d6873 !important; }
 .tf-app.theme-classic .tf-filters button.active { background:#f1ede5 !important; color:#61523b !important; }
 .tf-app.theme-classic .tf-secondary,
 .tf-app.theme-classic :is(.tf-modal-actions,.tf-card-actions,footer)>button:not(.tf-primary) {
@@ -289,7 +289,7 @@
 /* O painel de configurações é renderizado fora de .tf-app. */
 .tf-settings-popover.light {
   --ink:#272c31;
-  --muted:#778088;
+  --muted:#5d6873;
   --line:#dfe4ec;
   --paper:#f4f6f9;
   --card:#fff;
@@ -312,7 +312,7 @@
   box-shadow:none !important;
 }
 .tf-settings-popover.light :is(.tf-google-review-settings,.tf-password-settings,.tf-whatsapp-settings) :is(h3,b) { color:#272c31 !important; }
-.tf-settings-popover.light :is(.tf-google-review-settings,.tf-password-settings,.tf-whatsapp-settings) :is(p,small,label) { color:#778088 !important; }
+.tf-settings-popover.light :is(.tf-google-review-settings,.tf-password-settings,.tf-whatsapp-settings) :is(p,small,label) { color:#5d6873 !important; }
 .tf-settings-popover.light :is(input,select,textarea) {
   border-color:#d7dde6 !important;
   background:#fff !important;

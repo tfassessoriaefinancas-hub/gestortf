@@ -30,6 +30,11 @@ const groups: { title: string; ids: string[] }[] = [
   { title: 'Resultados', ids: ['numeros', 'producao', 'financeiro', 'relatorios', 'parceiros'] },
   { title: 'Ferramentas do escritório', ids: ['bancos', 'calculadora', 'notas', 'servicos', 'usuarios'] },
 ];
+const portraits: Record<string, string> = {
+  atendimento: 'atendimento-mulher', carteira: 'atendimento', clientes: 'clientes', posvenda: 'posvenda', compromissos: 'compromissos',
+  numeros: 'relatorios', producao: 'producao', financeiro: 'financeiro', relatorios: 'relatorios', parceiros: 'parceiros',
+  bancos: 'bancos', calculadora: 'calculadora', notas: 'notas', servicos: 'servicos', usuarios: 'usuarios',
+};
 const labels: Record<string, string> = { numeros: 'Painel de Gestão', compromissos: 'Agenda', financeiro: 'Financeiro', bancos: 'Bancos', calculadora: 'Calculadora' };
 
 export default function CleanHome({ name, modules, go, stats }: Props) {
@@ -54,12 +59,13 @@ export default function CleanHome({ name, modules, go, stats }: Props) {
     {kpis.length > 0 && <div className="tf-clean-kpis">{kpis.map(k => <button key={k.label} type="button" onClick={() => go(k.go)}><strong>{k.value}</strong><span>{k.label}</span></button>)}</div>}
     {sections.map(section => <section key={section.title} className="tf-clean-group">
       <h2>{section.title}</h2>
-      <div className="tf-clean-grid">{section.items.map(({ id, label, icon: Icon }) => <button key={id} type="button" className="tf-clean-card" onClick={() => go(id)} aria-label={`Abrir ${label}`}>
+      <div className="tf-clean-grid">{section.items.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`tf-clean-card${portraits[id] ? ' has-portrait' : ''}`} onClick={() => go(id)} aria-label={`Abrir ${label}`}>
         <i aria-hidden="true"><Icon strokeWidth={1.7} /></i>
         <span><b>{labels[id] || label}</b><small>{descriptions[id] || ''}</small></span>
         <ArrowUpRight className="tf-clean-arrow" aria-hidden="true" />
+        {portraits[id] && <img className="tf-clean-portrait" src={`/module-portraits/${portraits[id]}.webp`} alt="" aria-hidden="true" loading="lazy" />}
       </button>)}</div>
     </section>)}
-    <footer className="tf-clean-footer">Gestão TF · TF Assessoria &amp; Finanças, melhor que banco</footer>
+    <footer className="tf-clean-footer">TF Assessoria &amp; Finanças<span>melhor que banco</span></footer>
   </section>;
 }
