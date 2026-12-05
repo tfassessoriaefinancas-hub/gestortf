@@ -259,3 +259,8 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean .tf-clean-kpis button.is-money strong { color: #1d6b43 !important; }
 .tf-app.tf-clean .tf-clean-kpis button.is-money > span { color: #4f5b66 !important; }
 .tf-app.tf-clean .tf-clean-kpi-badge { color: #1d6b43 !important; background: #fff !important; border-color: #b9dcc7 !important; }
+
+/* 20. Rodapé do Início: logomarca TF e "Melhor que banco" na cor e fonte do "Assessoria & Finanças" */
+.tf-app.tf-clean .tf-clean-home .tf-clean-footer { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 22px; padding-top: 22px; border-top: 1px solid #ece6dc; }
+.tf-app.tf-clean .tf-clean-home .tf-clean-footer img { width: 190px; height: auto; image-rendering: auto; }
+.tf-app.tf-clean .tf-clean-home .tf-clean-footer span { display: block; margin: 0; font-family: "Times New Roman", Times, Georgia, serif !important; font-size: 22px !important; font-weight: 400 !important; color: #5c3427 !important; letter-spacing: .01em; }

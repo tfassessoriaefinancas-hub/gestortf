@@ -62,6 +62,6 @@ export default function CleanHome({ name, modules, go, stats }: Props) {
         {portraits[id] && <img className="tf-clean-portrait" src={`/module-figures/${portraits[id]}.webp`} alt="" aria-hidden="true" loading="lazy" />}
       </button>)}</div>
     </section>)}
-    <footer className="tf-clean-footer">TF Assessoria &amp; Finanças<span>melhor que banco</span></footer>
+    <footer className="tf-clean-footer"><img src="/tf-logo-no-bg.png" alt="TF Assessoria &amp; Finanças" width="1238" height="594" /><span>Melhor que banco</span></footer>
   </section>;
 }
