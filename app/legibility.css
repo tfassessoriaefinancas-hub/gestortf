@@ -67,10 +67,12 @@
 .tf-app.tf-clean .tf-content .tf-kanban > article.stage-0 .tf-card-avatar { background: #fff !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image]::after {
   content: "" !important; display: block !important; position: absolute; top: 10px; right: 10px;
-  width: 42px; height: 42px; border-radius: 10px; background: var(--card-photo) center / cover no-repeat #eef1f5;
-  box-shadow: 0 0 0 2px #fff, 0 2px 6px #1c243426; pointer-events: none;
+  width: 58px; height: 46px; border-radius: 0; background: var(--card-photo) center / cover no-repeat;
+  box-shadow: none; border: 0; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at center, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 70% at center, #000 55%, transparent 100%);
 }
-.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 50px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 62px !important; }
 
 /* 7. Início: textos maiores e mais escuros, rodapé maior */
 .tf-app.tf-clean .tf-clean-home .tf-clean-hello .tf-clean-date { font-size: 13.5px !important; color: #8a6a35 !important; }
@@ -138,3 +140,31 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean .tf-kanban .tf-deal-menu button:hover { background: #f2f5f9; }
 .tf-app.tf-clean .tf-kanban .tf-deal-menu .danger { color: #ad3535 !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-actions .tf-card-edit { color: #7a5428 !important; }
+
+/* 13. Janelas que ainda tinham o visual escuro antigo: retornos do dia, histórico e agenda de cobranças */
+.tf-app.tf-clean .tf-returns-list > article { background: #fff !important; border: 1px solid #e3e8ef !important; box-shadow: 0 1px 2px #1c24340d; color: #1f2a35 !important; }
+.tf-app.tf-clean .tf-returns-list > article.overdue { background: #fff8f7 !important; border-color: #f0c4be !important; border-left: 4px solid #c0392b !important; }
+.tf-app.tf-clean .tf-returns-list header b { font-size: 17px !important; font-weight: 800; color: #1f2a35 !important; }
+.tf-app.tf-clean .tf-returns-list header small { font-size: 13px !important; color: #55616c !important; }
+.tf-app.tf-clean .tf-returns-list header em { background: #fde8e5 !important; color: #a3261b !important; font-size: 12px !important; font-weight: 800; }
+.tf-app.tf-clean .tf-returns-list > article:not(.overdue) header em { background: #e9f1fb !important; color: #1f4f86 !important; }
+.tf-app.tf-clean .tf-returns-list p { font-size: 14px !important; color: #26313c !important; }
+.tf-app.tf-clean .tf-returns-list p b { color: #55616c !important; font-weight: 700; }
+.tf-app.tf-clean .tf-resume-flow { background: #f6f8fb !important; border: 1px solid #e3e8ef !important; }
+.tf-app.tf-clean .tf-resume-flow label { color: #3b4a5c !important; font-size: 13px !important; font-weight: 700; }
+.tf-app.tf-clean .tf-resume-flow select { background: #fff !important; color: #1f2a35 !important; border: 1px solid #d5dce5 !important; font-size: 14px; }
+.tf-app.tf-clean .tf-returns-list footer :is(button, a) { background: #fff !important; border: 1px solid #d9dee5 !important; color: #26313c !important; font-size: 13px !important; font-weight: 600; }
+.tf-app.tf-clean .tf-returns-list footer :is(button, a):hover { background: #f2f5f9 !important; }
+.tf-app.tf-clean .tf-history-list article { background: #fff !important; border: 1px solid #e3e8ef !important; color: #1f2a35 !important; }
+.tf-app.tf-clean .tf-history-list article > i { background: #f4eadb !important; color: #7a5428 !important; }
+.tf-app.tf-clean .tf-history-list :is(small, em) { color: #55616c !important; }
+.tf-app.tf-clean .tf-history-list p { color: #26313c !important; font-size: 14px !important; }
+.tf-app.tf-clean .tf-revenue-contact { background: #fff !important; border: 1px solid #cfe8d8 !important; }
+.tf-app.tf-clean .tf-revenue-contact footer button { background: #eaf6ef !important; color: #1d7a46 !important; border-color: #cfe8d8 !important; font-size: 12.5px !important; }
+
+/* 14. Restos do tema escuro: documentos, listas suspensas e tabela do relatório de parceiro */
+.tf-app.tf-clean :is(.tf-documents, .tf-sheet .tf-documents) { background: #fff !important; border-color: #e3e8ef !important; color: #1f2a35 !important; }
+.tf-app.tf-clean :is(.tf-documents li, .tf-sheet .tf-documents li, .tf-deal-doc-list li) { background: #f6f8fb !important; border-color: #e3e8ef !important; color: #1f2a35 !important; }
+.tf-app.tf-clean :is(.tf-modal select, .tf-report-filters select, .tf-report-filters input, .tf-doc-upload-row select) { background-color: #fff !important; color: #1f2a35 !important; border-color: #d5dce5 !important; }
+.tf-app.tf-clean :is(.tf-modal select, .tf-report-filters select, .tf-doc-upload-row select) option { background: #fff !important; color: #1f2a35 !important; }
+.tf-partner-report-table th { background: #f1f3f6 !important; color: #26313c !important; }
