@@ -6,7 +6,7 @@ type CardContext = {
   agreement?: string;
 };
 
-type CardImage = 'imovel' | 'veiculo' | 'protecao' | 'aposentados' | 'assessoria' | 'fgts' | 'clt' | 'consignado' | 'consorcio' | 'seguros';
+type CardImage = 'juridico' | 'imovel' | 'veiculo' | 'protecao' | 'aposentados' | 'assessoria' | 'fgts' | 'clt' | 'consignado' | 'consorcio' | 'seguros';
 const normalize = (value = '') => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Decorative only: finalized cards retain their existing appearance. */
@@ -15,6 +15,7 @@ export function kanbanImagery(deal: CardContext): CardImage | undefined {
   const product = normalize(deal.product);
   if (!product.trim()) return undefined;
   // Product wins over ancillary values left behind when an existing card is edited.
+  if (/juridic|processo|revisional|renegocia/.test(product)) return 'juridico';
   if (/fgts|saque.aniversario/.test(product)) return 'fgts';
   if (/assessoria|consultoria|financas pessoais|educacao financeira/.test(product)) return 'assessoria';
   if (/clt|trabalhador|consignado privado/.test(product)) return 'clt';
@@ -33,6 +34,7 @@ export function kanbanImagery(deal: CardContext): CardImage | undefined {
 }
 
 const photoPools: Record<CardImage, readonly string[]> = {
+  juridico: ['assessoria', 'assessoria-3'],
   veiculo: ['veiculo', 'veiculo-2', 'veiculo-3'],
   protecao: ['protecao-1', 'protecao-2', 'protecao-3'],
   imovel: ['imovel', 'imovel-2', 'imovel-3'],
