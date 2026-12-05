@@ -47,16 +47,16 @@ export default function CleanHome({ name, modules, go, stats }: Props) {
   const rest = modules.filter(m => !placed.has(m.id) && m.id !== 'inicio');
   const sections = [...groups.map(g => ({ title: g.title, items: g.ids.map(id => byId.get(id)).filter(Boolean) as Module[] })), ...(rest.length ? [{ title: 'Outros', items: rest }] : [])].filter(s => s.items.length);
   const kpis = [
-    { label: 'Clientes na base', value: stats.clients.toLocaleString('pt-BR'), go: 'clientes' },
-    { label: 'Em atendimento no Kanban', value: stats.active.toLocaleString('pt-BR'), go: 'atendimento' },
-    { label: 'Compromissos para hoje ou atrasados', value: stats.agenda.toLocaleString('pt-BR'), go: 'compromissos' },
-    { label: `Produção do mês (${stats.monthCount.toLocaleString('pt-BR')} ${stats.monthCount === 1 ? 'operação' : 'operações'})`, value: formatMoney(stats.monthValue), go: 'producao' },
+    { label: 'Clientes na base', badge: '', highlight: false, value: stats.clients.toLocaleString('pt-BR'), go: 'clientes' },
+    { label: 'Em atendimento no Kanban', badge: '', highlight: false, value: stats.active.toLocaleString('pt-BR'), go: 'atendimento' },
+    { label: 'Compromissos para hoje ou atrasados', badge: '', highlight: false, value: stats.agenda.toLocaleString('pt-BR'), go: 'compromissos' },
+    { label: 'Produção do mês', badge: `${stats.monthCount.toLocaleString('pt-BR')} ${stats.monthCount === 1 ? 'operação' : 'operações'}`, value: formatMoney(stats.monthValue), go: 'producao', highlight: true },
   ].filter(k => byId.has(k.go));
   return <section className="tf-clean-home" aria-label="Início">
     <header className="tf-clean-hello">
       <div><p className="tf-clean-date">{today.charAt(0).toUpperCase() + today.slice(1)}</p><h1>{greeting}, {first}.</h1><p>O que vamos fazer hoje na TF Assessoria &amp; Finanças?</p></div>
     </header>
-    {kpis.length > 0 && <div className="tf-clean-kpis">{kpis.map(k => <button key={k.label} type="button" onClick={() => go(k.go)}><strong>{k.value}</strong><span>{k.label}</span></button>)}</div>}
+    {kpis.length > 0 && <div className="tf-clean-kpis">{kpis.map(k => <button key={k.label} type="button" className={k.highlight ? 'is-money' : undefined} onClick={() => go(k.go)}><strong>{k.value}</strong><span>{k.label}</span>{k.badge && <em className="tf-clean-kpi-badge">{k.badge}</em>}</button>)}</div>}
     {sections.map(section => <section key={section.title} className="tf-clean-group">
       <h2>{section.title}</h2>
       <div className="tf-clean-grid">{section.items.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`tf-clean-card${portraits[id] ? ' has-portrait' : ''}`} onClick={() => go(id)} aria-label={`Abrir ${label}`}>
