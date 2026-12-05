@@ -20,7 +20,7 @@ type Context={ownerId:string;fromPhone:string;messageId:string;commandText:strin
 
 const stageLabels:Record<string,string>={
   atendimento:'PRIMEIRO ATENDIMENTO', analise:'EM ANÁLISE / ANALISANDO', indecisao:'INDECISÃO',
-  fechamento:'EM FECHAMENTO', assinatura:'EM ASSINATURA', contratado:'CONTRATADO', finalizado:'FINALIZADO'
+  fechamento:'EM FECHAMENTO', assinatura:'EM ASSINATURA', pagamento:'AGUARDANDO PAGAMENTO', contratado:'CONTRATADO', finalizado:'FINALIZADO'
 };
 const blankData=():GestorCommand['data']=>({birthDate:null,plate:null,vehicle:null,model:null,year:null,vehicleValue:null,financedValue:null,downPayment:null,desiredCredit:null,bank:null,term:null,installment:null,commission:null});
 const cleanCpf=(v?:string|null)=>String(v||'').replace(/\D/g,'');
@@ -35,6 +35,7 @@ export function normalizeStage(value?:string|null){
   const s=normalized(value);
   if(/finaliz/.test(s))return 'finalizado';
   if(/contratad/.test(s))return 'contratado';
+  if(/aguardando pagamento|averba|pagamento/.test(s))return 'pagamento';
   if(/assinatura|assinou|assinado/.test(s))return 'assinatura';
   if(/fechamento|fechar|negociacao/.test(s))return 'fechamento';
   if(/analis|analise|proposta/.test(s))return 'analise';

@@ -40,7 +40,7 @@ export async function POST(request:Request){
  if(cpf&&cpf.length!==11)return json({error:'Confira o CPF ou deixe o campo em branco.'},400);
  if(body.guaranteeType&&!['Veículo','Imobiliário'].includes(body.guaranteeType))return json({error:'Tipo de garantia inválido.'},400);
  const stage=body.stage||'atendimento';
- if(!['atendimento','analise','indecisao','assinatura','finalizado'].includes(stage))return json({error:'Etapa inválida.'},400);
+ if(!['atendimento','analise','indecisao','assinatura','pagamento','finalizado'].includes(stage))return json({error:'Etapa inválida.'},400);
  const needsCompletion=stage==='finalizado',status=needsCompletion?'aguardando_cadastro':'aberto';
  const assignedUserId=await resolveAssignee(user,body.assignedUserId);
  if(assignedUserId===undefined)return json({error:'Responsável inválido.'},400);
@@ -129,7 +129,7 @@ export async function PATCH(request:Request){
  if(id&&body.action==='resume_flow'){
   const current=await ownedDeal(user,id);
   if(!current)return json({error:'Atendimento não encontrado.'},404);
-  const allowedStages=['atendimento','analise','indecisao','assinatura'];
+  const allowedStages=['atendimento','analise','indecisao','assinatura','pagamento'];
   const resumeStage=String(body.resumeStage||'');
   if(!allowedStages.includes(resumeStage))return json({error:'Escolha uma etapa válida para reiniciar o fluxo.'},400);
   const base=parse(current.payload_json||current.title),now=Date.now();
@@ -169,7 +169,7 @@ export async function PATCH(request:Request){
    return json({ok:true,operation,receivables:pending.results.map(item=>({id:item.id,operationId:operation.dbId,name:operation.clientName,value:Number(item.value_cents)/100,dueDate:item.expected_at||'',status:item.status,type:item.notes||'Comissão',product:operation.product}))},201);
   }catch(error){if(error instanceof RecordUpdateError)return json({error:error.message},error.status);throw error;}
  }
- const allowed=['atendimento','analise','indecisao','assinatura','finalizado','cancelado'];
+ const allowed=['atendimento','analise','indecisao','assinatura','pagamento','finalizado','cancelado'];
  if(!id||!allowed.includes(stage))return json({error:'Etapa inválida.'},400);
  const current=await ownedDeal(user,id);
  if(!current)return json({error:'Atendimento não encontrado.'},404);
