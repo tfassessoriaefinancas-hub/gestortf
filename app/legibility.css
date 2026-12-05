@@ -401,3 +401,19 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .stf-fab { cursor: grab; touch-action: none; user-select: none; }
 .stf-fab:active { cursor: grabbing; }
 .stf-fab.is-placed { position: fixed !important; }
+
+/* 35. Acerto do parceiro: repasse Thiago em verde mais claro, repasse GG em vinho; nomes nas cores das marcas */
+.tf-app.tf-clean .tf-partner-settlement-values > span:last-child { background: linear-gradient(135deg, #3cc27a, #23a05e) !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span:nth-last-child(2) { background: linear-gradient(135deg, #9b2c3a, #6e1824) !important; border: 0 !important; box-shadow: 0 8px 18px -8px #6e182499 !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span:nth-last-child(2) :is(small, b) { color: #fff !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span:nth-last-child(2) b { font-size: 18px !important; }
+.tf-app.tf-clean .tf-partner-source-group.gg { border-left: 4px solid #7a1f2b !important; }
+.tf-app.tf-clean .tf-partner-source-group.gg b { color: #7a1f2b !important; font-weight: 800 !important; }
+.tf-app.tf-clean .tf-partner-source-group:not(.gg) { border-left: 4px solid #b8864b !important; }
+.tf-app.tf-clean .tf-partner-source-group:not(.gg) b {
+  font-weight: 800 !important; color: #a0702f !important;
+  background: linear-gradient(135deg, #8a5f2e, #c99657 45%, #e8c890 55%, #a8743f); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+/* 36. Kanban: primeira etapa em champanhe (tom da marca) no lugar do azul */
+.tf-app.tf-clean .tf-content .tf-kanban > article.stage-0 .tf-deal-card { background: linear-gradient(135deg, #fbf3e6, #fffdf9) !important; border-color: #e8d6b8 !important; border-left-color: #b8864b !important; }
