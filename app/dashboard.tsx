@@ -63,6 +63,8 @@ import {
   Star,
   Calculator,
   ContactRound,
+  Pencil,
+  Ellipsis,
   type LucideIcon,
 } from "lucide-react";
 
@@ -2152,6 +2154,7 @@ function Kanban({
                       e.dataTransfer.setData("text/plain", String(d.id));
                       e.dataTransfer.effectAllowed = "move";
                     }}
+                    onDoubleClick={(e)=>{if((e.target as HTMLElement).closest("button,a,input,select,textarea"))return;setMenuId(null);openEdit(d);}}
                     onDragOver={(e)=>e.preventDefault()}
                     onDrop={(e)=>{
                       e.preventDefault();e.stopPropagation();
@@ -2185,6 +2188,8 @@ function Kanban({
                       <button type="button" title="Agendar retorno" onClick={()=>openReturn(d)}><CalendarDays/></button>
                       <button type="button" title="Histórico" onClick={()=>setHistoryDeal(d)}><History/></button>
                       <button type="button" title="Documentos" onClick={()=>setDocumentsDeal(d)}><Paperclip/></button>
+                      <button type="button" className="tf-card-edit" title="Editar cadastro" aria-label={`Editar cadastro de ${d.name}`} draggable={false} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();setMenuId(null);openEdit(d);}}><Pencil/></button>
+                      <button type="button" className="tf-card-more" title="Mais opções" aria-label={`Mais opções de ${d.name}`} aria-expanded={menuId===d.id} aria-controls={`tf-deal-menu-${d.id}`} draggable={false} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();setMenuId(current=>current===d.id?null:d.id);}}><Ellipsis/></button>
                       {stage === "atendimento" && <button type="button" className="tf-card-delete" aria-label={`Excluir atendimento de ${d.name}`} title="Excluir atendimento" draggable={false} disabled={movingIds.has(d.id)} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();setMenuId(null);setConfirmAction({deal:d,permanent:true});}}><X aria-hidden="true"/></button>}
 
                     </div>

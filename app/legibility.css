@@ -127,3 +127,14 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 .tf-app.tf-clean .tf-module-workspace .tf-op-row em { color: #2f5d46 !important; }
 .tf-app.tf-clean .tf-module-workspace :is(.tf-access-list b, .tf-access-list i) { color: #3b4a5c !important; }
 .tf-app.tf-clean .tf-module-workspace .tf-access-share :is(code, button) { color: #26313c !important; }
+
+/* 12. Kanban: menu de opções do card (Editar cadastro, Encerrar, Excluir) */
+.tf-app.tf-clean .tf-kanban .tf-deal-card { position: relative; }
+.tf-app.tf-clean .tf-kanban .tf-deal-menu {
+  position: absolute; right: 10px; bottom: 50px; z-index: 30; min-width: 200px; display: flex; flex-direction: column;
+  padding: 6px; background: #fff !important; border: 1px solid #dce4ed !important; border-radius: 12px; box-shadow: 0 14px 30px #20344b26;
+}
+.tf-app.tf-clean .tf-kanban .tf-deal-menu button { text-align: left; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #26313c !important; font: 600 13.5px inherit; cursor: pointer; }
+.tf-app.tf-clean .tf-kanban .tf-deal-menu button:hover { background: #f2f5f9; }
+.tf-app.tf-clean .tf-kanban .tf-deal-menu .danger { color: #ad3535 !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-actions .tf-card-edit { color: #7a5428 !important; }
