@@ -59,7 +59,7 @@ export default function CleanHome({ name, modules, go, stats }: Props) {
         <i aria-hidden="true"><Icon strokeWidth={1.7} /></i>
         <span><b>{labels[id] || label}</b><small>{descriptions[id] || ''}</small></span>
         <ArrowUpRight className="tf-clean-arrow" aria-hidden="true" />
-        {portraits[id] && <img className="tf-clean-portrait" src={`/module-figures/${portraits[id]}.webp`} alt="" aria-hidden="true" loading="lazy" />}
+        {portraits[id] && <img className="tf-clean-portrait" src={`/module-figures/${portraits[id]}.webp`} alt="" aria-hidden="true" decoding="async" />}
       </button>)}</div>
     </section>)}
     <footer className="tf-clean-footer"><img src="/tf-logo-no-bg.png" alt="TF Assessoria &amp; Finanças" width="1238" height="594" /><span>Melhor que banco</span></footer>
