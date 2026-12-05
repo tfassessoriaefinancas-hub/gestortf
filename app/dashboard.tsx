@@ -432,6 +432,16 @@ const operationOptionsByProduct: Record<string,string[]> = {
 };
 const operationOptionsFor=(product:string)=>/^Consignado\b/i.test(product)||/cartão consignado|cartão benefício/i.test(product)?consignadoOperationOptions:operationOptionsByProduct[product]||finalOperationOptions;
 const agreementForProduct=(product:string)=>/inss/i.test(product)?"INSS":/clt|trabalhador/i.test(product)?"CLT / Crédito do Trabalhador":/federal|siape/i.test(product)?"Federal (SIAPE)":/estadual/i.test(product)?"Estadual":/municipal/i.test(product)?"Municipal":/consórcio/i.test(product)?"Consórcio":/financiamento|garantia/i.test(product)?"Veículo":/fgts/i.test(product)?"FGTS":/proteção/i.test(product)?"EVOGARD":/seguro/i.test(product)?"Seguros":/assessoria/i.test(product)?"Assessoria Financeira":"";
+/* Convênio e tipo de contrato se completam sem apagar o que já foi escolhido. */
+const withContractType=(current:Record<string,string>,value:string)=>{
+  const sameProduct=(current.contractType||current.product||"")===value;
+  return {...current,contractType:value,product:value,operationType:sameProduct?current.operationType||"":"",agreement:agreementForProduct(value)||current.agreement||""};
+};
+const withAgreement=(current:Record<string,string>,value:string)=>{
+  const contract=current.contractType||"";
+  if(!contract||contractTypeOptionsFor(value).includes(contract)||agreementForProduct(contract)===value)return {...current,agreement:value};
+  return {...current,agreement:value,contractType:"",product:"",operationType:""};
+};
 const isLegalDemand=(product:string)=>/^demanda jur[ií]dica$/i.test(product.trim());
 const resolvedProduct=(details:Record<string,string>)=>details.contractType||(details.product==="__other"?details.productOther||"":details.product||"");
 const operationValueForDetails=(details:Record<string,string>)=>{
@@ -2339,14 +2349,14 @@ function Kanban({
               <label className="tf-document-field">CPF ou benefício<span><select value={details.documentType||"CPF"} onChange={e=>setDetails(x=>({...x,documentType:e.target.value}))}><option>CPF</option><option>Benefício</option></select>{details.documentType==="Benefício"?<input required inputMode="numeric" value={details.benefit||""} onChange={e=>setDetails(x=>({...x,benefit:e.target.value.replace(/[^\d.-]/g,"")}))} placeholder="Número do benefício"/>:<input required inputMode="numeric" maxLength={14} value={details.cpf||""} onChange={e=>setDetails(x=>({...x,cpf:maskCpf(e.target.value)}))} placeholder="000.000.000-00"/>}</span></label>
               <label>Data de nascimento<input required inputMode="numeric" maxLength={10} value={details.birthDate||""} onChange={e=>setDetails(x=>({...x,birthDate:maskDate(e.target.value)}))} placeholder="DD/MM/AAAA"/></label>
               <FinalChoice label="Banco / instituição" field="bank" details={details} setDetails={setDetails} options={finalBankOptions}/>
-              <SmartChoice label="Convênio" required={false} value={details.agreement||""} options={agreementOptions} onChange={value=>setDetails(current=>({...current,agreement:value,contractType:"",product:"",operationType:""}))} helper="Selecione o convênio ou cadastre um novo."/>
-              <SmartChoice label="Tipo de contrato" value={details.contractType||resolvedProduct(details)} options={contractTypeOptionsFor(details.agreement||"")} onChange={value=>setDetails(current=>({...current,contractType:value,product:value,operationType:""}))} helper="As opções acompanham o convênio selecionado."/>
+              <SmartChoice label="Convênio" required={false} value={details.agreement||""} options={agreementOptions} onChange={value=>setDetails(current=>withAgreement(current,value))} helper="Selecione o convênio ou cadastre um novo."/>
+              <SmartChoice label="Tipo de contrato" value={details.contractType||resolvedProduct(details)} options={contractTypeOptionsFor(details.agreement||"")} onChange={value=>setDetails(current=>withContractType(current,value))} helper="As opções acompanham o convênio selecionado."/>
               <FinalChoice label="Tipo de operação" field="operationType" details={details} setDetails={setDetails} options={operationOptionsFor(details.contractType||resolvedProduct(details))}/>
               <label>Valor da parcela<CurrencyInput required={/proteção auto/i.test(resolvedProduct(details))} inputMode="decimal" value={details.installment||""} onChange={nextValue=>setDetails(x=>({...x,installment:nextValue}))}  placeholder="R$ 0,00 (se aplicável)"/></label>
               {/consórcio/i.test(resolvedProduct(details))?<><label>Quantidade de cotas<input required type="number" min="1" max="999" value={details.quotaQuantity||"1"} onChange={e=>setDetails(x=>({...x,quotaQuantity:e.target.value}))}/></label><label>Valor por cota<CurrencyInput required inputMode="decimal" value={details.quotaUnitValue||""} onChange={nextValue=>setDetails(x=>({...x,quotaUnitValue:nextValue}))}  placeholder="R$ 0,00"/><output>Valor total: {brl(operationValueForDetails(details))}</output></label></>:/proteção auto/i.test(resolvedProduct(details))?<label>Valor FIPE<CurrencyInput inputMode="decimal" value={details.fipeValue||""} onChange={nextValue=>setDetails(x=>({...x,fipeValue:nextValue}))}  placeholder="R$ 0,00"/><output>Produção do mês: {brl(operationValueForDetails(details))}</output></label>:<label>Valor da operação<CurrencyInput required inputMode="decimal" value={details.value||""} onChange={nextValue=>setDetails(x=>({...x,value:nextValue}))}  placeholder="R$ 0,00"/></label>}
               <label>Prazo da operação<input type="number" min="1" value={details.term||""} onChange={e=>setDetails(x=>({...x,term:e.target.value}))} placeholder="Ex.: 84 (se aplicável)"/></label>
               <label>Dia do vencimento<input inputMode="numeric" maxLength={2} value={details.dueDay||""} onChange={e=>setDetails(x=>({...x,dueDay:e.target.value.replace(/\D/g,"").slice(0,2)}))} placeholder="Ex.: 10 (se aplicável)"/></label>
-              <label>Situação do contrato<select required value={details.contractStatus||"Finalizado"} onChange={e=>setDetails(x=>({...x,contractStatus:e.target.value}))}><option>Finalizado</option><option>Concluído</option><option>Pendência</option></select></label>
+              <label>Situação do contrato<select required value={details.contractStatus||"Finalizado"} onChange={e=>setDetails(x=>({...x,contractStatus:e.target.value}))}><option>Finalizado</option><option>Pendência</option></select></label>
               {["Finalizado","Concluído"].includes(details.contractStatus||"Finalizado")&&<label>Data da conclusão<input required type="date" value={details.paidDate||""} onChange={e=>setDetails(x=>({...x,paidDate:e.target.value}))}/></label>}
               <FinalChoice label="Promotora" field="promoter" details={details} setDetails={setDetails} options={finalPromoterOptions} required={false}/>
               <FinalChoice label="Produção" field="producer" details={details} setDetails={setDetails} options={["Balcão","TF","CDF","Parceiro GG Veículos",...Array.from(new Set([user.name,...members.map(member=>member.name)])).filter(name=>!["Balcão","TF","CDF","Parceiro GG Veículos"].includes(name)).sort((a,b)=>a.localeCompare(b,"pt-BR",{sensitivity:"base"}))]}/>
@@ -2378,10 +2388,10 @@ function Kanban({
               <section className="tf-final-section">
                 <header><small>02</small><h3>Dados da operação</h3></header>
                 <div className="tf-form-grid">
-                  <SmartChoice sortByLength label="Tipo de contrato" required={false} value={details.contractType||""} options={contractTypeOptionsFor(details.agreement||"")} onChange={value=>setDetails(current=>({...current,contractType:value,product:value,operationType:""}))} helper="As opções acompanham o convênio selecionado."/>
+                  <SmartChoice sortByLength label="Tipo de contrato" required={false} value={details.contractType||""} options={Array.from(new Set([...contractTypeOptionsFor(details.agreement||""),...productOptions]))} onChange={value=>setDetails(current=>withContractType(current,value))} helper="O convênio é preenchido automaticamente."/>
                   {/proteção auto/i.test(resolvedProduct(details))&&<label>Valor da tabela FIPE<CurrencyInput inputMode="decimal" value={details.fipeValue||""} onChange={nextValue=>setDetails(x=>({...x,fipeValue:nextValue}))}  placeholder="R$ 0,00"/></label>}
                   {isLegalDemand(resolvedProduct(details))?<label>Tipo de processo<input value={details.operationType||""} onChange={e=>setDetails(x=>({...x,operationType:e.target.value}))} placeholder="Ex.: Execução extrajudicial"/></label>:<FinalChoice sortByLength label="Tipo de operação" field="operationType" details={details} setDetails={setDetails} options={operationOptionsFor(details.contractType||resolvedProduct(details))} required={false}/>}
-                  <SmartChoice sortByLength label="Convênio" required={false} value={details.agreement||""} options={agreementOptions} onChange={value=>setDetails(current=>({...current,agreement:value,contractType:"",product:"",operationType:""}))} helper="Selecione o convênio ou cadastre um novo."/>
+                  <SmartChoice sortByLength label="Convênio" required={false} value={details.agreement||""} options={agreementOptions} onChange={value=>setDetails(current=>withAgreement(current,value))} helper="Selecione o convênio ou cadastre um novo."/>
                   <FinalChoice sortByLength label={/proteção auto/i.test(resolvedProduct(details))?"Associação":"Banco / instituição"} field="bank" details={details} setDetails={setDetails} options={finalBankOptions} required={false}/>
                   {!isLegalDemand(resolvedProduct(details))&&<label>Valor do contrato<CurrencyInput inputMode="decimal" value={details.value||""} onChange={nextValue=>setDetails(x=>({...x,value:nextValue}))}  placeholder="R$ 0,00"/></label>}
                   {!isLegalDemand(resolvedProduct(details))&&<label>Valor da parcela<CurrencyInput inputMode="decimal" value={details.installment||""} onChange={nextValue=>setDetails(x=>({...x,installment:nextValue}))}  placeholder="R$ 0,00"/></label>}
@@ -2412,7 +2422,7 @@ function Kanban({
               <section className="tf-final-section tf-final-status">
                 <header><small>04</small><h3>Conclusão</h3></header>
                 <div className="tf-form-grid">
-                  <label>Situação do contrato<select value={details.contractStatus||""} onChange={e=>setDetails(x=>({...x,contractStatus:e.target.value}))}><option value="">Selecionar</option><option>Finalizado</option><option>Concluído</option><option>Pendência</option></select></label>
+                  <label>Situação do contrato<select value={details.contractStatus||""} onChange={e=>setDetails(x=>({...x,contractStatus:e.target.value}))}><option value="">Selecionar</option><option>Finalizado</option>{details.contractStatus==="Concluído"&&<option>Concluído</option>}<option>Pendência</option></select></label>
                   <label>Data da conclusão<input disabled={!(["Finalizado","Concluído"].includes(details.contractStatus||""))} type="date" value={details.paidDate||""} onChange={e=>setDetails(x=>({...x,paidDate:e.target.value}))}/></label>
                 </div>
               </section>

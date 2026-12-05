@@ -123,3 +123,11 @@
 .tf-app.tf-clean .tf-content .tf-kanban > article > header { padding-left:12px!important; padding-right:10px!important; }
 .tf-app.tf-clean .tf-content .tf-kanban > article > .tf-stage-total { padding-left:12px!important; padding-right:12px!important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-stack { display:flex!important; flex-direction:column; gap:8px!important; padding:0 0 8px!important; }
+
+/* Finalização do cadastro: nomes dos campos legíveis (antes 9px) */
+.tf-app.tf-clean .tf-modal .tf-final-section .tf-form-grid > label,
+.tf-app.tf-clean .tf-modal .tf-final-section .tf-form-grid > .tf-smart-choice,
+.tf-app.tf-clean .tf-modal .tf-final-section .tf-form-grid > .tf-final-choice { font-size:13px!important; font-weight:700!important; line-height:1.4!important; color:#3b4a5c!important; letter-spacing:0!important; }
+.tf-app.tf-clean .tf-modal .tf-final-section .tf-form-grid :is(input,select,textarea) { font-size:15px!important; }
+.tf-app.tf-clean .tf-modal .tf-final-section > header small { font-size:11px!important; }
+.tf-app.tf-clean .tf-modal .tf-final-section output { font-size:12.5px!important; }
