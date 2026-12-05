@@ -520,3 +520,14 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
 @media (max-width: 800px) {
   .tf-app.tf-clean .tf-content .tf-kanban { grid-template-columns: repeat(6, 86vw) !important; }
 }
+
+/* 49. Kanban inteiro na tela (6 colunas sem barra de rolagem), usando as laterais */
+@media (min-width: 801px) {
+  .tf-app.tf-clean .tf-content:has(.tf-kanban) { max-width: none !important; padding-left: 14px !important; padding-right: 14px !important; }
+  .tf-app.tf-clean :is(.tf-module-workspace, #tf-module-workspace):has(.tf-kanban) { max-width: none !important; width: 100% !important; }
+  .tf-app.tf-clean .tf-content .tf-kanban { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; width: 100% !important; max-width: none !important; overflow-x: visible !important; gap: 10px !important; padding-bottom: 8px !important; }
+  .tf-app.tf-clean .tf-content .tf-kanban > article { min-width: 0 !important; padding-left: 5px !important; padding-right: 5px !important; }
+  .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card { padding: 10px !important; }
+  .tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-3 .tf-card-detail > span { font-size: 11px !important; }
+  .tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts.tf-card-facts-3 { column-gap: 4px !important; }
+}
