@@ -66,23 +66,23 @@
 .tf-app.tf-clean .tf-content .tf-kanban > article.stage-0 .tf-deal-card { background: #e9f1fb !important; border-color: #c7daf0 !important; border-left-color: var(--stage) !important; }
 .tf-app.tf-clean .tf-content .tf-kanban > article.stage-0 .tf-card-avatar { background: #fff !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image]::after {
-  content: "" !important; display: block !important; position: absolute; top: 6px; right: 8px;
-  width: 56px; height: 62px; border: 0; border-radius: 0; box-shadow: none; pointer-events: none;
+  content: "" !important; display: block !important; position: absolute; top: 8px; right: 8px;
+  width: 78px; height: 56px; border: 0; border-radius: 0; box-shadow: none; pointer-events: none;
   background: var(--card-figure) bottom center / contain no-repeat;
   filter: drop-shadow(0 4px 5px #1c243426);
 }
-.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 62px !important; }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="juridico"] { --card-figure: url("/kanban-figures/juridico.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="imovel"] { --card-figure: url("/kanban-figures/imovel.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="veiculo"] { --card-figure: url("/kanban-figures/veiculo.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="protecao"] { --card-figure: url("/kanban-figures/protecao.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="aposentados"] { --card-figure: url("/kanban-figures/aposentados.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="assessoria"] { --card-figure: url("/kanban-figures/assessoria.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="fgts"] { --card-figure: url("/kanban-figures/fgts.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="clt"] { --card-figure: url("/kanban-figures/clt.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="consignado"] { --card-figure: url("/kanban-figures/consignado.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="consorcio"] { --card-figure: url("/kanban-figures/consorcio.webp"); }
-.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="seguros"] { --card-figure: url("/kanban-figures/seguros.webp"); }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 82px !important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="juridico"] { --card-figure: url("/kanban-cutouts/juridico.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="imovel"] { --card-figure: url("/kanban-cutouts/imovel.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="veiculo"] { --card-figure: url("/kanban-cutouts/veiculo.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="protecao"] { --card-figure: url("/kanban-cutouts/protecao.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="aposentados"] { --card-figure: url("/kanban-cutouts/aposentados.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="assessoria"] { --card-figure: url("/kanban-cutouts/assessoria.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="fgts"] { --card-figure: url("/kanban-cutouts/fgts.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="clt"] { --card-figure: url("/kanban-cutouts/clt.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="consignado"] { --card-figure: url("/kanban-cutouts/consignado.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="consorcio"] { --card-figure: url("/kanban-cutouts/consorcio.webp"); }
+.tf-app.tf-clean .tf-kanban .tf-deal-card[data-card-image="seguros"] { --card-figure: url("/kanban-cutouts/seguros.webp"); }
 
 /* 7. Início: textos maiores e mais escuros, rodapé maior */
 .tf-app.tf-clean .tf-clean-home .tf-clean-hello .tf-clean-date { font-size: 13.5px !important; color: #8a6a35 !important; }
