@@ -325,3 +325,62 @@ html body:has(.tf-app.tf-clean) { background: #f4f6f9 !important; }
   font-size: 10.5px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; letter-spacing: .03em;
 }
 .tf-app.tf-clean .tf-bank-identity > span { font-size: 13px !important; color: #1f2a35 !important; }
+
+/* 29. Parceiros (acerto do mês): sem fundos cinza — branco com as cores intercaladas do padrão */
+.tf-app.tf-clean :is(.tf-partner-body, .tf-partner-list, .tf-partner-modal) { background: transparent !important; }
+.tf-app.tf-clean .tf-partner-metrics > div { box-shadow: 0 1px 2px #1c24340d !important; backdrop-filter: none !important; }
+.tf-app.tf-clean .tf-partner-metrics > div:nth-child(3n+1) { background: var(--tint-1) !important; border: 1px solid var(--line-1) !important; }
+.tf-app.tf-clean .tf-partner-metrics > div:nth-child(3n+2) { background: var(--tint-2) !important; border: 1px solid var(--line-2) !important; }
+.tf-app.tf-clean .tf-partner-metrics > div:nth-child(3n+3) { background: var(--tint-4) !important; border: 1px solid var(--line-4) !important; }
+.tf-app.tf-clean .tf-partner-metrics small { color: #55616c !important; font-weight: 700; letter-spacing: .06em; }
+.tf-app.tf-clean .tf-partner-metrics :is(strong, b) { color: #1f2a35 !important; }
+.tf-app.tf-clean .tf-partner-metrics > div:not(:first-child) :is(strong, b) { color: #1d6b43 !important; }
+
+.tf-app.tf-clean .tf-partner-detail-table { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 14px !important; box-shadow: 0 1px 2px #1c24340d !important; backdrop-filter: none !important; overflow: hidden; }
+.tf-app.tf-clean .tf-partner-detail-table > :first-child { background: #f4f6f9 !important; border-bottom: 1px solid #e3e8ef !important; }
+.tf-app.tf-clean .tf-partner-detail-table > :first-child :is(span, small, b, div) { color: #3b4a5c !important; font-size: 11.5px !important; font-weight: 700 !important; letter-spacing: .04em; opacity: 1 !important; }
+.tf-app.tf-clean .tf-partner-source-group { box-shadow: none !important; }
+.tf-app.tf-clean .tf-partner-source-group :is(b, span, small) { opacity: 1 !important; }
+.tf-app.tf-clean .tf-partner-source-empty { color: #55616c !important; }
+.tf-app.tf-clean .tf-partner-operation-row { background: #fff !important; border-bottom: 1px solid #edf0f4 !important; }
+.tf-app.tf-clean .tf-partner-operation-row:nth-child(even) { background: #fafbfc !important; }
+.tf-app.tf-clean .tf-partner-operation-row :is(b, strong, span) { color: #1f2a35 !important; opacity: 1 !important; text-shadow: none !important; }
+.tf-app.tf-clean .tf-partner-operation-row small { color: #55616c !important; opacity: 1 !important; }
+.tf-app.tf-clean .tf-partner-operation-row :is(input, textarea) { background: #fff !important; color: #1f2a35 !important; border: 1px solid #d5dce5 !important; }
+
+.tf-app.tf-clean .tf-partner-settlement { background: #fff !important; border: 1px solid #e3e8ef !important; box-shadow: 0 1px 2px #1c24340d !important; backdrop-filter: none !important; }
+.tf-app.tf-clean .tf-partner-settlement :is(h3, h4, strong) { color: #1f2a35 !important; }
+.tf-app.tf-clean .tf-partner-settlement :is(small, header span) { color: #55616c !important; }
+.tf-app.tf-clean .tf-partner-additional { background: var(--tint-1) !important; border: 1px solid var(--line-1) !important; box-shadow: none !important; backdrop-filter: none !important; }
+.tf-app.tf-clean .tf-partner-additional.tf-partner-deduction { background: linear-gradient(135deg, #fbecea, #fffdfc) !important; border-color: #efcdc8 !important; }
+.tf-app.tf-clean .tf-partner-additional :is(label, h4) { color: #26313c !important; }
+.tf-app.tf-clean .tf-partner-additional input { background: #fff !important; color: #1f2a35 !important; border: 1px solid #d5dce5 !important; }
+.tf-app.tf-clean .tf-partner-additional .tf-remove-additional { background: #fff !important; color: #b3261e !important; border: 1px solid #efcdc8 !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span { background: #fff !important; border: 1px solid #e3e8ef !important; box-shadow: none !important; backdrop-filter: none !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span small { color: #55616c !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span b { color: #1f2a35 !important; font-size: 15px !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span:last-child { background: var(--tint-4) !important; border-color: var(--line-4) !important; }
+.tf-app.tf-clean .tf-partner-settlement-values > span:last-child :is(small, b) { color: #1d6b43 !important; }
+.tf-app.tf-clean .tf-partner-settlement footer em { background: #fff4df !important; color: #8a5a12 !important; border: 1px solid #f0d9ae !important; font-style: normal; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.tf-app.tf-clean .tf-partner-settlement footer em.done { background: #e6f4eb !important; color: #1d6b43 !important; border-color: #c3e2cf !important; }
+.tf-app.tf-clean .tf-partner-export { background: #fff !important; color: #26313c !important; border: 1px solid #d9dee5 !important; }
+
+/* 30. GG Veículos em vinho (cor da logo do parceiro); TF no bronze */
+.tf-app.tf-clean .tf-partner-source-group.gg { background: linear-gradient(90deg, #f7e6e8, #fffafa) !important; border: 1px solid #e6c1c6 !important; border-left: 4px solid #7a1f2b !important; }
+.tf-app.tf-clean .tf-partner-source-group.gg :is(b, small, span) { color: #7a1f2b !important; }
+.tf-app.tf-clean .tf-partner-source-group:not(.gg) { background: linear-gradient(90deg, #f7efe2, #fffdf9) !important; border: 1px solid #e8d6b8 !important; border-left: 4px solid #a8743f !important; }
+.tf-app.tf-clean .tf-partner-source-group:not(.gg) :is(b, small, span) { color: #6e4a22 !important; }
+
+/* 31. Botões principais no dourado espelhado da logomarca (não marrom) */
+.tf-app.tf-clean :is(.tf-primary, .tf-welcome button:not(.tf-ghost), .tf-kanban-tools button.active, .tf-filters button.active, .cw-cats button.active, .cw-tabs button.active, .tf-activity-filters button.active),
+.tf-app.tf-clean #tf-module-workspace :is(.tf-primary, .tf-filters button.active, .tf-kanban-tools button.active),
+.tf-app.tf-clean .tf-partner-settlement :is(.tf-primary, button.tf-primary),
+.tf-app.tf-clean .tf-partner-additional button:not(.tf-remove-additional) {
+  background: linear-gradient(135deg, #a77a43 0%, #d8b175 38%, #f1d7a6 50%, #cfa266 62%, #9b6e38 100%) !important;
+  border: 1px solid #b08447 !important; color: #fff !important; font-weight: 800 !important;
+  text-shadow: 0 1px 1px #5a3c1a80 !important;
+  box-shadow: inset 0 1px 0 #ffffff66, 0 6px 14px -6px #8a5f2e99 !important;
+}
+.tf-app.tf-clean :is(.tf-primary, .cw-cats button.active, .tf-partner-additional button:not(.tf-remove-additional)):hover {
+  background: linear-gradient(135deg, #966a36 0%, #ccA266 38%, #e9c993 50%, #c2945a 62%, #8a5f2e 100%) !important;
+}
