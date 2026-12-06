@@ -963,7 +963,7 @@ function ClientsFiltered({
     filter === "all"
       ? data
       : filter === "month"
-        ? data.filter((c) => operations.some((o) => o.clientId === c.id && o.date.startsWith("2026-09")))
+        ? data.filter((c) => operations.some((o) => o.clientId === c.id && o.date.startsWith(new Date().toISOString().slice(0,7))))
       : filter === "active"
         ? data.filter((c) => operations.some((o) => o.clientId === c.id))
         : data.filter((c) => !operations.some((o) => o.clientId === c.id))
@@ -988,7 +988,7 @@ function ClientsFiltered({
           className={filter === "month" ? "active" : ""}
           onClick={() => setFilter("month")}
         >
-          Clientes de setembro
+          Clientes do mês
         </button>
         <button
           className={filter === "active" ? "active" : ""}
@@ -2110,7 +2110,7 @@ function Kanban({
         title="Atendimento"
         text="Acompanhe cada cliente da entrada até a contratação."
         action="Novo atendimento"
-        onAction={openCreate}
+        onAction={()=>openCreate()}
       />
       {todayReturns.length>0&&<button className="tf-return-alert" onClick={()=>setShowReturns(true)}><Clock3/><span><b>{todayReturns.length===1?'Há 1 cliente para atender hoje':`Há ${todayReturns.length} clientes para atender hoje`}</b><small>Abra a lista e escolha em qual etapa cada atendimento deve recomeçar.</small></span></button>}
       {kanbanError&&<p className="tf-kanban-error" role="alert">{kanbanError}</p>}
@@ -2745,8 +2745,8 @@ function Commissions({
   );
 }
 function Finance({ rows }: { rows:Operation[] }) {
-  const [selectedMonth,setSelectedMonth]=useState("2026-09");
-  const monthOptions=Array.from(new Set([...rows.map(o=>o.date.slice(0,7)).filter(value=>/^\d{4}-\d{2}$/.test(value)),"2026-09"])).sort((a,b)=>b.localeCompare(a));
+  const [selectedMonth,setSelectedMonth]=useState(()=>new Date(Date.now()-3*3600000).toISOString().slice(0,7));
+  const monthOptions=Array.from(new Set([...rows.map(o=>o.date.slice(0,7)).filter(value=>/^\d{4}-\d{2}$/.test(value)),selectedMonth])).sort((a,b)=>b.localeCompare(a));
   const monthName=(period:string)=>{const label=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(`${period}-01T00:00:00Z`));return label.charAt(0).toUpperCase()+label.slice(1)};
   const previousMonth=(()=>{const [year,month]=selectedMonth.split("-").map(Number),date=new Date(Date.UTC(year,month-2,1));return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,"0")}`})();
   const selectedRows=rows.filter(o=>o.date.startsWith(selectedMonth)),previousRows=rows.filter(o=>o.date.startsWith(previousMonth));
@@ -2930,8 +2930,8 @@ function ReportsFiltered({
 }) {
   const [client, setClient] = useState("all"),
     [product, setProduct] = useState("all"),
-    [from, setFrom] = useState("2026-09-01"),
-    [to, setTo] = useState("2026-09-30"),
+    [from, setFrom] = useState(()=>new Date(Date.now()-3*3600000).toISOString().slice(0,8)+"01"),
+    [to, setTo] = useState(()=>{const d=new Date(Date.now()-3*3600000);return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).toISOString().slice(0,10);}),
     [reportKind,setReportKind]=useState("production"),
     [groupBy,setGroupBy]=useState("product");
   const rows = operations.filter(
