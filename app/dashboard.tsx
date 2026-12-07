@@ -2172,7 +2172,7 @@ function Kanban({
                       reorderDeals(source.id,d.id);
                       if(source.stage!==stage)void move(source,stage);
                     }}
-                    className={`tf-deal-card deal-stage-${i} ${d.returnAt&&d.returnStatus!=="concluido"&&d.returnAt<=nowIso?'return-due':''} ${stage === "finalizado" && (d.needsCompletion || d.status !== "concluido") ? "needs-completion" : ""}`}
+                    className={`tf-deal-card deal-stage-${i} ${stage === "finalizado" && (d.needsCompletion || d.status !== "concluido") ? "needs-completion" : ""}`}
                   >
                     <div className="tf-card-body">
                     <div className="tf-deal-ribbon"><span>{name}</span></div>
@@ -2190,7 +2190,7 @@ function Kanban({
                     {d.product==="Crédito com garantia"&&d.guaranteeType&&<small className="tf-card-detail"><b>Garantia:</b> {d.guaranteeType}</small>}
                     {movingIds.has(d.id)&&<span role="status">Salvando etapa…</span>}
                     {d.createdAt&&Number.isFinite(new Date(d.createdAt).getTime())&&<small className="tf-card-included">Incluído em {new Date(d.createdAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'America/Fortaleza'})}</small>}
-                    {d.returnAt&&d.returnStatus!=="concluido"&&<span className={`tf-card-return ${d.returnAt<=nowIso?'due':''}`}>{d.returnAt<=nowIso&&<b>RETORNO PENDENTE · </b>}<Clock3/> {new Date(d.returnAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · {d.returnReason}</span>}
+                    {d.returnAt&&d.returnStatus!=="concluido"&&<span className="tf-card-return"><Clock3/> Retorno · {new Date(d.returnAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}</span>}
                     </div>
                     <div className="tf-card-footer">
                     <div className="tf-card-actions">
