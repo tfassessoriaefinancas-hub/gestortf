@@ -5,6 +5,7 @@ import { productionSources, hasGgCode } from "../lib/production-source";
 import { parseMoney as parseMoneyBr, formatMoney as brl, formatMoneyInput, moneyToStorage } from "../lib/money";
 import { importedPartnerFinance, partnerFinance, partnerSettlementFinance } from "../lib/operation-finance";
 import { bankCatalog, bankInfo, normBank } from "../lib/banks";
+import { BANK_CONTACTS } from "../lib/bank-contacts";
 import { CRM_CHANGED, CRM_STORAGE_KEY, notifyCrmChanged } from "../lib/crm-events";
 import { startActiveRefresh } from "../lib/active-refresh";
 import { resourcesForView, type CrmResource, type CrmRevisions } from "../lib/crm-resources";
@@ -2888,6 +2889,7 @@ function Invoices({invoices,setInvoices,clients}:{invoices:InvoiceRecord[];setIn
   );
 }
 function Banks() {
+  const [openBank,setOpenBank]=useState<string|null>(null);
   const [search,setSearch]=useState(''),searchRef=useRef<HTMLInputElement>(null),normalizedSearch=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),sortedBanks=[...bankCatalog].sort((a,b)=>Number(a.code)-Number(b.code)),visibleBanks=sortedBanks.filter(bank=>`${bank.code} ${bank.name} ${bank.service||''}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(normalizedSearch));
   return (
     <>
@@ -2919,14 +2921,16 @@ function Banks() {
         <section className="tf-banks">
           <header className="tf-bank-catalog-heading"><span><small>INSTITUIÇÕES</small><b>Bancos e plataformas</b></span><small>Centrais mantidas em fonte oficial</small></header>
           {visibleBanks.map((bank) => (
-            <article key={bank.code} data-bank={bank.code}>
+            <article key={bank.code} data-bank={bank.code} role="button" tabIndex={0} className="tf-bank-clickable" onClick={()=>setOpenBank(bank.code)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setOpenBank(bank.code)}}}>
               <i className="tf-bank-logo">{BANK_LOGO_CODES.has(bank.code)?<img src={`/bank-logos/${bank.code}.svg`} alt={`Logomarca ${bank.name}`} width={50} height={46} loading="lazy" className={WHITE_LOGO_CODES.has(bank.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(bank.code)?{background:bank.color}:undefined}/>:<b style={{color:bank.color}}>{bank.code}</b>}</i>
               <span>
                 <b>{bank.name}</b>
+                <small>Código {bank.code}{BANK_CONTACTS[bank.code]?" · SAC, Ouvidoria e centrais":""}</small>
               </span>
-              {bank.officialUrl&&<a href={bank.officialUrl} target="_blank" rel="noreferrer" aria-label={`Abrir atendimento oficial de ${bank.name}`}><ExternalLink /></a>}
+              <i className="tf-bank-open">›</i>
             </article>
           ))}
+          {openBank&&(()=>{const bank=bankCatalog.find(item=>item.code===openBank);if(!bank)return null;const card=BANK_CONTACTS[bank.code],site=card?.site||bank.officialUrl;return <div className="tf-modal-back" onMouseDown={event=>{if(event.currentTarget===event.target)setOpenBank(null)}}><section className="tf-modal tf-bank-detail" role="dialog" aria-label={`Contatos de ${bank.name}`}><button type="button" className="tf-modal-close" onClick={()=>setOpenBank(null)}>×</button><header><i className="tf-bank-logo">{BANK_LOGO_CODES.has(bank.code)?<img src={`/bank-logos/${bank.code}.svg`} alt="" width={56} height={48} className={WHITE_LOGO_CODES.has(bank.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(bank.code)?{background:bank.color}:undefined}/>:<b style={{color:bank.color}}>{bank.code}</b>}</i><span><small>CÓDIGO {bank.code}</small><h2>{bank.name}</h2></span></header>{site&&<a className="tf-bank-site" href={site} target="_blank" rel="noreferrer"><ExternalLink/> Abrir site oficial</a>}{card?<><div className="tf-bank-contacts">{card.contacts.map(contact=><a key={contact.label+contact.phone} href={`tel:${contact.phone.replace(/\D/g,"")}`}><span><b>{contact.label}</b>{contact.hours&&<small>{contact.hours}</small>}</span><strong>{contact.phone}</strong></a>)}</div><p className="tf-bank-note">Números conferidos nos canais oficiais do banco em {card.checkedAt}. Toque num número para ligar.</p></>:<p className="tf-bank-note">Ainda não cadastramos os telefones deste banco. Use o site oficial para ver os canais de atendimento.</p>}</section></div>})()}
           {!visibleBanks.length&&<div className="tf-table-empty"><Search/><h2>Nenhum banco encontrado</h2><p>Tente pesquisar por outro nome, código ou serviço.</p></div>}
         </section>
       </div>

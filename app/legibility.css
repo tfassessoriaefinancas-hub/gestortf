@@ -1114,3 +1114,25 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app .tf-access-list > article > button.danger { color: #b3413a !important; border-color: #f0c9c4 !important; }
 .tf-app .tf-access-list > article.inactive { opacity: .7; }
 @media (max-width: 900px) { .tf-app .tf-access-list > article { grid-template-columns: 44px minmax(0, 1fr) auto !important; } .tf-app .tf-access-list > article > button { grid-column: span 1; } }
+
+/* Bancos: cartão clicável e ficha com site e telefones oficiais */
+.tf-app .tf-banks article.tf-bank-clickable { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.tf-app .tf-banks article.tf-bank-clickable:hover, .tf-app .tf-banks article.tf-bank-clickable:focus-visible { border-color: #1a73e8 !important; box-shadow: 0 0 0 3px #1a73e81f !important; outline: 0; }
+.tf-app .tf-banks article small { display: block; color: #56606b !important; font-size: 12px !important; margin-top: 2px; }
+.tf-app .tf-banks article .tf-bank-open { margin-left: auto; color: #1a73e8; font-style: normal; font-size: 22px; font-weight: 800; }
+.tf-bank-detail { width: min(520px, 100%) !important; background: #fff !important; color: #1f2a35 !important; border: 1px solid #e3e8ef !important; }
+.tf-bank-detail > header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.tf-bank-detail > header .tf-bank-logo { display: grid; place-items: center; width: 64px; height: 56px; }
+.tf-bank-detail > header .tf-bank-logo img { width: 56px; height: 48px; object-fit: contain; }
+.tf-bank-detail > header .tf-bank-logo img.on-brand { width: 52px; height: 52px; padding: 10px; border-radius: 12px; box-sizing: border-box; }
+.tf-bank-detail > header small { color: #1a73e8 !important; font-weight: 800; letter-spacing: .08em; font-size: 11px; }
+.tf-bank-detail > header h2 { margin: 2px 0 0 !important; color: #111827 !important; font-size: 22px !important; }
+.tf-bank-detail .tf-bank-site { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 8px; background: #1a73e8; color: #fff !important; font-weight: 800; text-decoration: none; }
+.tf-bank-detail .tf-bank-site svg { width: 16px; height: 16px; }
+.tf-bank-detail .tf-bank-contacts { display: grid; gap: 8px; margin-top: 14px; }
+.tf-bank-detail .tf-bank-contacts a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid #e3e8ef; border-radius: 10px; background: #fff; text-decoration: none; }
+.tf-bank-detail .tf-bank-contacts a:hover { border-color: #1a73e8; }
+.tf-bank-detail .tf-bank-contacts b { display: block; color: #1f2a35 !important; font-size: 13.5px; font-weight: 800; }
+.tf-bank-detail .tf-bank-contacts small { display: block; color: #5f6b78 !important; font-size: 12px; }
+.tf-bank-detail .tf-bank-contacts strong { color: #1a73e8 !important; font-size: 15px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tf-bank-detail .tf-bank-note { margin: 12px 0 0 !important; color: #5f6b78 !important; font-size: 12.5px !important; }

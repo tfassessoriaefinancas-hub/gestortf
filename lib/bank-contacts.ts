@@ -1,0 +1,98 @@
+// Contatos oficiais dos bancos para passar aos clientes (site, central, SAC, Ouvidoria e,
+// quando existe, a central de consignado / financiamento). Conferidos em dez/2026 nos
+// sites e documentos oficiais de cada instituição. Ao mudar um número, confira na fonte oficial.
+export type BankContact = { label: string; phone: string; hours?: string };
+export type BankContactCard = { site: string; contacts: BankContact[]; checkedAt: string };
+
+export const BANK_CONTACTS: Record<string, BankContactCard> = {
+  '001': { site: 'https://www.bb.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central de atendimento (capitais)', phone: '4004 0001' },
+    { label: 'Central de atendimento (demais localidades)', phone: '0800 729 0001' },
+    { label: 'SAC', phone: '0800 729 0722', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 729 5678', hours: 'dias úteis' },
+  ] },
+  '104': { site: 'https://www.caixa.gov.br/atendimento', checkedAt: 'dez/2026', contacts: [
+    { label: 'Alô CAIXA (capitais)', phone: '4004 0104' },
+    { label: 'Alô CAIXA (demais regiões)', phone: '0800 104 0104' },
+    { label: 'SAC', phone: '0800 726 0101' },
+    { label: 'Ouvidoria', phone: '0800 725 7474', hours: 'dias úteis, 9h às 18h' },
+  ] },
+  '341': { site: 'https://www.itau.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'SAC', phone: '0800 728 0728', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 570 0011', hours: 'dias úteis, 9h às 18h' },
+  ] },
+  '029': { site: 'https://www.itau.com.br/emprestimos-financiamentos/atendimento-consignado', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central do consignado', phone: '0800 724 2101', hours: '24h' },
+    { label: 'Ouvidoria Itaú Consignado', phone: '0800 570 0011', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '237': { site: 'https://banco.bradesco/html/classic/atendimento/fale-conosco/centrais-de-atendimento.shtm', checkedAt: 'dez/2026', contacts: [
+    { label: 'Fone Fácil (capitais)', phone: '4002 0022' },
+    { label: 'Fone Fácil (demais localidades)', phone: '0800 570 0022' },
+    { label: 'SAC (Alô Bradesco)', phone: '0800 704 8383', hours: '24h' },
+    { label: 'Bradesco Financiamentos – Consignado', phone: '0800 727 9977' },
+    { label: 'Ouvidoria', phone: '0800 727 9933', hours: 'dias úteis' },
+  ] },
+  '394': { site: 'https://banco.bradesco/html/classic/atendimento/fale-conosco/centrais-de-atendimento.shtm', checkedAt: 'dez/2026', contacts: [
+    { label: 'Bradesco Financiamentos – Consignado', phone: '0800 727 9977' },
+    { label: 'SAC (Alô Bradesco)', phone: '0800 704 8383', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 727 9933', hours: 'dias úteis' },
+  ] },
+  '033': { site: 'https://www.santander.com.br/ajuda/telefones', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central de atendimento (capitais)', phone: '4004 3535' },
+    { label: 'Central de atendimento (demais localidades)', phone: '0800 702 3535' },
+    { label: 'Cartão consignado (capitais)', phone: '4001 4451' },
+    { label: 'Cartão consignado (demais localidades)', phone: '0800 728 4451' },
+    { label: 'SAC', phone: '0800 762 7777', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 726 0322', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '336': { site: 'https://www.c6bank.com.br/central-de-atendimento', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central (capitais)', phone: '3003 6116' },
+    { label: 'Central (demais localidades)', phone: '0800 660 6116' },
+    { label: 'SAC', phone: '0800 660 0060', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 660 6060', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '626': { site: 'https://www.c6bank.com.br/central-de-atendimento', checkedAt: 'dez/2026', contacts: [
+    { label: 'C6 Consig – Central (capitais)', phone: '3003 6206' },
+    { label: 'C6 Consig – Central (demais localidades)', phone: '0800 770 6206' },
+    { label: 'SAC C6 Consig', phone: '0800 770 6211', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 660 6060', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '655': { site: 'https://www.bv.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central (capitais)', phone: '3003 1616' },
+    { label: 'Central (demais localidades)', phone: '0800 701 8600' },
+    { label: 'SAC (empréstimos e financiamentos)', phone: '0800 770 3335', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 707 0083', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '623': { site: 'https://www.bancopan.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Financiamento e consignado (capitais)', phone: '4002 1687' },
+    { label: 'Financiamento e consignado (demais localidades)', phone: '0800 775 8686' },
+    { label: 'Ouvidoria', phone: '0800 776 9595' },
+  ] },
+  '318': { site: 'https://www.bancobmg.com.br/atendimento/telefones', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central de relacionamento', phone: '0800 770 1790', hours: '24h' },
+    { label: 'Consignado – Central de negócios (celular)', phone: '3004 9024' },
+    { label: 'Consignado – Central de negócios (fixo)', phone: '0800 724 3100' },
+    { label: 'SAC', phone: '0800 979 9099' },
+    { label: 'Ouvidoria', phone: '0800 723 2044', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '389': { site: 'https://bancomercantil.com.br/atendimento', checkedAt: 'dez/2026', contacts: [
+    { label: 'WhatsApp e ligação (Mel)', phone: '0800 70 70 398' },
+    { label: 'SAC', phone: '0800 89 46 527', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 70 70 384', hours: 'dias úteis, 8h às 18h' },
+  ] },
+  '707': { site: 'https://www.daycoval.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central de atendimento', phone: '0300 111 0500' },
+    { label: 'SAC', phone: '0800 775 0500' },
+    { label: 'Ouvidoria', phone: '0800 777 0900', hours: 'dias úteis, 9h às 18h' },
+  ] },
+  '121': { site: 'https://www.agibank.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central (capitais)', phone: '3004 2221' },
+    { label: 'Central (demais localidades)', phone: '0800 602 0022' },
+    { label: 'SAC', phone: '0800 730 0999', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 601 2202', hours: 'dias úteis, 9h às 18h' },
+  ] },
+  '070': { site: 'https://novo.brb.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'SAC', phone: '0800 648 6161', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 642 1105', hours: 'dias úteis, 8h às 18h' },
+  ] },
+};
