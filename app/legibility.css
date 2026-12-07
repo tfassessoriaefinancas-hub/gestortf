@@ -1167,3 +1167,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 #tf-finalize-form .tf-final-actions .tf-secondary { background: #fff !important; border: 1px solid #d9dee5 !important; color: #2b3640 !important; font-weight: 800 !important; }
 #tf-finalize-form .tf-final-actions .tf-final-docs { margin-right: auto; color: #1a73e8 !important; }
 #tf-finalize-form .tf-final-actions svg { width: 16px; height: 16px; }
+/* Finalização: todas as seções numa cor só (preto), sem cores diferentes */
+#tf-finalize-form .tf-final-section, #tf-finalize-form .tf-final-tone-1, #tf-finalize-form .tf-final-tone-2, #tf-finalize-form .tf-final-tone-3, #tf-finalize-form .tf-final-tone-4 { --sec: #111827; border-left: 1px solid #e3e8ef !important; }
+#tf-finalize-form .tf-final-section > header { background: transparent !important; padding: 0 0 8px !important; border-bottom: 1px solid #edf0f4; border-radius: 0 !important; }
