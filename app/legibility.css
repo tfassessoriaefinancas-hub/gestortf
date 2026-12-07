@@ -631,3 +631,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 /* 39. Etiqueta "Retorno" do card em vermelho (card sem borda vermelha) */
 .tf-app.tf-clean .tf-kanban .tf-card-return { background: #c0392b !important; color: #fff !important; font-weight: 700 !important; width: fit-content; }
 .tf-app.tf-clean .tf-kanban .tf-card-return :is(svg, b) { color: #fff !important; }
+
+/* 40. Etiquetas do Kanban (serviço e retorno) retinhas, cantos levemente arredondados, letra maiúscula em negrito */
+.tf-app.tf-clean .tf-content .tf-kanban :is(.tf-card-product, .tf-card-return) {
+  border-radius: 5px !important; padding: 4px 9px !important; text-transform: uppercase !important;
+  letter-spacing: .05em !important; font-weight: 800 !important; line-height: 1.2 !important;
+}
