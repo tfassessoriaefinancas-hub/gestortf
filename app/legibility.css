@@ -701,3 +701,30 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 /* Banco no card sem caixinha: só o ícone e o nome ao lado */
 .tf-app.tf-clean .tf-kanban .tf-card-bank-chip { padding: 0 0 0 2px !important; border: 0 !important; background: transparent !important; gap: 5px !important; }
 .tf-app.tf-clean .tf-kanban .tf-card-bank-chip img { width: 20px; height: 20px; }
+
+/* Ficha do cliente: histórico de operações limpo, legível, situação colorida e banco com logomarca */
+#tf-client-operations { display: grid !important; gap: 12px !important; }
+#tf-client-operations .tf-operation-card { background: #fff !important; border: 1px solid #e3e8ef !important; border-left: 4px solid #7d97ad !important; border-radius: 12px !important; box-shadow: 0 2px 8px #1c24340d !important; }
+#tf-client-operations .tf-operation-card > div { padding: 16px !important; background: transparent !important; border: 0 !important; }
+#tf-client-operations .tf-operation-card-head { display: flex !important; justify-content: space-between !important; align-items: flex-start !important; gap: 12px !important; padding-bottom: 12px !important; border-bottom: 1px solid #edf0f4 !important; background: transparent !important; }
+#tf-client-operations .tf-operation-card-head b { color: #111827 !important; font-size: 16px !important; font-weight: 800 !important; }
+#tf-client-operations .tf-operation-card-head small { color: #56606b !important; font-size: 12.5px !important; }
+#tf-client-operations .tf-operation-card-state { display: flex !important; align-items: center !important; gap: 8px !important; }
+#tf-client-operations .tf-operation-card-state time { color: #3c4043 !important; font-size: 12.5px !important; font-weight: 700 !important; }
+#tf-client-operations .tf-op-status { width: auto !important; min-width: 0 !important; height: auto !important; padding: 5px 10px !important; border-radius: 5px !important; border: 0 !important; font-size: 11px !important; font-weight: 800 !important; font-style: normal !important; text-transform: uppercase; letter-spacing: .05em; color: #fff !important; }
+#tf-client-operations .tf-op-status.good { background: #2e8b4e !important; }
+#tf-client-operations .tf-op-status.bad { background: #c0392b !important; }
+#tf-client-operations .tf-op-status.wait { background: #c27c0e !important; }
+#tf-client-operations dl { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; margin: 12px 0 0 !important; }
+#tf-client-operations dl > div { padding: 10px 12px !important; border: 1px solid #edf0f4 !important; border-radius: 8px !important; background: #f8fafc !important; min-width: 0; }
+#tf-client-operations dt { color: #5f6b78 !important; font-size: 10.5px !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .04em; }
+#tf-client-operations dd { margin: 4px 0 0 !important; color: #1f2a35 !important; font-size: 13.5px !important; font-weight: 600 !important; overflow-wrap: anywhere; }
+#tf-client-operations .tf-money-value { color: #1d6b43 !important; }
+#tf-client-operations .tf-op-bank { display: inline-flex; align-items: center; gap: 6px; }
+#tf-client-operations .tf-op-bank img { width: 20px; height: 20px; object-fit: contain; flex: none; }
+#tf-client-operations .tf-op-bank img.on-brand { padding: 3px; border-radius: 4px; box-sizing: border-box; }
+#tf-client-operations .tf-operation-actions button { background: #fff !important; border: 1px solid #d9dee5 !important; color: #2b3640 !important; border-radius: 6px !important; }
+#tf-client-operations .tf-operation-actions button.danger { color: #b3413a !important; border-color: #f0c9c4 !important; }
+@media (max-width: 700px) { #tf-client-operations dl { grid-template-columns: 1fr 1fr !important; } #tf-client-operations .tf-operation-card-head { flex-direction: column !important; } }
+#tf-client-operations .tf-operation-card-head > span:first-child { display: grid !important; gap: 3px !important; min-width: 0; }
+#tf-client-operations .tf-operation-card-head > span:first-child b { display: block; }

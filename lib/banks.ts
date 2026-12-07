@@ -106,12 +106,20 @@ export const bankCatalog: BankCatalogEntry[] = [
 
 export const bankNames = bankCatalog.map((bank) => bank.name);
 
+export const normBank = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/^\d{3}\s*[—-]\s*/, '').replace(/\bs\.?\s?a\.?$/, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\bbanco\b/g, ' ').replace(/\s+/g, ' ').trim();
+
 export function bankInfo(value?: string | null) {
-  const name = String(value || '').trim().toLocaleLowerCase('pt-BR');
-  const code = name.match(/^(\d{3})\b/)?.[1];
+  const raw = String(value || '').trim();
+  const code = raw.match(/^(\d{3})\b/)?.[1];
   if (code) { const byCode = bankCatalog.find((bank) => bank.code === code); if (byCode) return byCode; }
-  return bankCatalog.find((bank) => bank.name.toLocaleLowerCase('pt-BR') === name)
-    || bankCatalog.find((bank) => name.includes(bank.name.toLocaleLowerCase('pt-BR')) || bank.name.toLocaleLowerCase('pt-BR').includes(name));
+  const name = normBank(raw);
+  if (!name) return undefined;
+  const exact = bankCatalog.find((bank) => normBank(bank.name) === name);
+  if (exact) return exact;
+  // nome do catálogo aparecendo como palavra inteira no texto (o mais longo primeiro)
+  return [...bankCatalog].sort((a, b) => normBank(b.name).length - normBank(a.name).length)
+    .find((bank) => { const n = normBank(bank.name); return n.length > 1 && new RegExp(`(^| )${n}( |$)`).test(name); });
 }
 
 export function bankLabel(value?: string | null) {

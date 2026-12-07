@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { productionSources, hasGgCode } from "../lib/production-source";
 import { parseMoney as parseMoneyBr, formatMoney as brl, formatMoneyInput, moneyToStorage } from "../lib/money";
 import { importedPartnerFinance, partnerFinance, partnerSettlementFinance } from "../lib/operation-finance";
-import { bankCatalog, bankInfo } from "../lib/banks";
+import { bankCatalog, bankInfo, normBank } from "../lib/banks";
 import { CRM_CHANGED, CRM_STORAGE_KEY, notifyCrmChanged } from "../lib/crm-events";
 import { startActiveRefresh } from "../lib/active-refresh";
 import { resourcesForView, type CrmResource, type CrmRevisions } from "../lib/crm-resources";
@@ -238,8 +238,15 @@ function BankIdentity({ value, compact = false }: { value?: string | null; compa
 }
 function CardBankChip({ value }: { value: string }) {
   const info = bankInfo(value);
-  const label = (/^\d{3}\b/.test(value.trim()) && info ? info.name : value.replace(/^\d+\s*—\s*/, "")).replace(/^Banco\s+/i, "").replace(/\s+S\.?A\.?$/i, "");
+  const label = (info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, "")).replace(/^Banco\s+/i, "").replace(/\s+S\.?A\.?$/i, "");
   return <span className="tf-card-bank-chip" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={18} height={18} decoding="async" className={["237","336","422"].includes(info.code)?"on-brand":""} style={["237","336","422"].includes(info.code)?{background:info.color}:undefined} /> : info ? <i style={{ background: info.color }}>{info.code}</i> : null}<span>{label}</span></span>;
+}
+const operationStatusTone=(status?:string)=>/desist|cancel|recus|negad|reprov|perdid/i.test(status||"")?"bad":/finalizado|pago|conclu|averbad|ativo|liberad/i.test(status||"")?"good":"wait";
+function OperationBank({ value }: { value: string }) {
+  const info = bankInfo(value);
+  const sameBank = info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name));
+  const pretty = sameBank && info ? `${info.code} — ${info.name}` : value.toLocaleLowerCase("pt-BR").replace(/(^|\s)\S/g, (c) => c.toLocaleUpperCase("pt-BR")).replace(/\bS\.?\s?A\.?$/i, "S.A.");
+  return <span className="tf-op-bank" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={20} height={20} className={["237","336","422"].includes(info.code)?"on-brand":""} style={["237","336","422"].includes(info.code)?{background:info.color}:undefined}/> : null}<span>{pretty}</span></span>;
 }
 function CurrencyInput({ value, defaultValue, onChange, ...props }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange"> & { value?: string | number; defaultValue?: string | number; onChange?: (value: string) => void }) {
   const [draft, setDraft] = useState(() => formatMoneyInput(defaultValue));
@@ -3401,7 +3408,7 @@ function ClientSheet({client,operations,close,onDataChanged,onOperationUpdated,o
           </div>
           <button>＋ Operação</button>
         </div>
-        <div className="tf-timeline tf-client-operations">
+        <div id="tf-client-operations" className="tf-timeline tf-client-operations">
           {co.map((o) => (
             <article key={o.id} className="tf-operation-card">
               <div>
@@ -3410,12 +3417,12 @@ function ClientSheet({client,operations,close,onDataChanged,onOperationUpdated,o
                     <b>{o.product}</b>
                     <small>{o.operationType||"Operação cadastrada"}</small>
                   </span>
-                  <span className="tf-operation-card-state"><time>{o.date&&!o.date.startsWith("1900-")?fmt(o.date):"Data não informada"}</time><em className="done">{/finalizado|pago|conclu/i.test(o.status)?"Finalizado":o.status}</em></span>
+                  <span className="tf-operation-card-state"><time>{o.date&&!o.date.startsWith("1900-")?fmt(o.date):"Data não informada"}</time><em className={`tf-op-status ${operationStatusTone(o.status)}`}>{/finalizado|pago|conclu/i.test(o.status||"")?"Finalizado":o.status||"Sem situação"}</em></span>
                 </header>
                 <dl>
                   <div>
                     <dt>Banco / instituição</dt>
-                    <dd>{o.bank||"Não informado"}</dd>
+                    <dd>{o.bank?<OperationBank value={o.bank}/>:"Não informado"}</dd>
                   </div>
                   <div><dt>Convênio / contrato</dt><dd>{[o.agreement,o.contractType].filter(Boolean).join(" · ")||"Não informado"}</dd></div>
                   <div>
