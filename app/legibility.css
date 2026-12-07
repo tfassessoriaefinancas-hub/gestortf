@@ -690,3 +690,11 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 }
 .tf-app .tf-scheduled-board article.tf-gcal-event > div > p,
 .tf-app #tf-module-workspace .tf-scheduled-board article.tf-gcal-event > div > p { color: #3c4043 !important; font-size: 13.5px !important; }
+
+/* Card do Kanban: logomarca do banco ao lado da etiqueta do serviço */
+.tf-app.tf-clean .tf-kanban .tf-card-product-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 8px 3px 4px; border: 1px solid #e3e8ef; border-radius: 5px; background: #fff; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip img { width: 18px; height: 18px; object-fit: contain; flex: none; image-rendering: auto; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip i { display: inline-grid; place-items: center; height: 18px; padding: 0 4px; border-radius: 4px; color: #fff; font-size: 9px; font-style: normal; font-weight: 800; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip span { color: #1f2a35 !important; font-size: 11.5px !important; font-weight: 800 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip img.on-brand { padding: 3px; border-radius: 4px; box-sizing: border-box; }

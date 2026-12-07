@@ -236,6 +236,11 @@ function BankIdentity({ value, compact = false }: { value?: string | null; compa
   const info = bankInfo(value);
   return <span className={`tf-bank-identity${compact ? " compact" : ""}`}>{info && BANK_LOGO_CODES.has(info.code) && <img className="tf-bank-mini-logo" src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={22} height={22} />}{info && <i style={{ background: info.color }}>{info.code}</i>}<span>{value || "Não informado"}</span></span>;
 }
+function CardBankChip({ value }: { value: string }) {
+  const info = bankInfo(value);
+  const label = (info?.name || value.replace(/^\d+\s*—\s*/, "")).replace(/^Banco\s+/i, "").replace(/\s+S\.?A\.?$/i, "");
+  return <span className="tf-card-bank-chip" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={18} height={18} decoding="async" className={["237","336","422"].includes(info.code)?"on-brand":""} style={["237","336","422"].includes(info.code)?{background:info.color}:undefined} /> : info ? <i style={{ background: info.color }}>{info.code}</i> : null}<span>{label}</span></span>;
+}
 function CurrencyInput({ value, defaultValue, onChange, ...props }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange"> & { value?: string | number; defaultValue?: string | number; onChange?: (value: string) => void }) {
   const [draft, setDraft] = useState(() => formatMoneyInput(defaultValue));
   const current = value === undefined ? draft : formatMoneyInput(value);
@@ -2196,8 +2201,7 @@ function Kanban({
                       <small className="tf-card-detail"><b>Nascimento</b><span>{formatDateBr(d.birthDate)||'—'}</span></small>
                       <span className="tf-card-phone tf-card-detail"><b>Telefone</b><span>{formatPhone(d.phone)||'—'}</span></span>
                     </div>
-                    <span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>
-                    {d.bank&&<small className="tf-card-detail tf-card-bank"><b>{/proteção auto/i.test(d.product||"")?"Associação":"Banco"}</b><span>{d.bank.replace(/^\d+\s*—\s*/,"")}</span></small>}
+                    <div className="tf-card-product-row"><span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>{d.bank&&<CardBankChip value={d.bank}/>}</div>
                     {isLegalDemand(d.product)&&d.operationType&&d.operationType!==d.product&&<small className="tf-card-detail"><b>Processo:</b> {d.operationType}</small>}
                     {d.product==="Crédito com garantia"&&d.guaranteeType&&<small className="tf-card-detail"><b>Garantia:</b> {d.guaranteeType}</small>}
                     {movingIds.has(d.id)&&<span role="status">Salvando etapa…</span>}
