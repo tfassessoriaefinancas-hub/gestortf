@@ -637,3 +637,38 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
   border-radius: 5px !important; padding: 4px 9px !important; text-transform: uppercase !important;
   letter-spacing: .05em !important; font-weight: 800 !important; line-height: 1.2 !important;
 }
+
+/* 41. Próximos contatos no estilo lembrete do Google Agenda: fundo branco, faixa azul, data em uma linha */
+.tf-app .tf-scheduled-board, .tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom {
+  background: #fff !important; border: 1px solid #dadce0 !important; color: #202124 !important; border-radius: 14px !important;
+}
+.tf-app .tf-scheduled-board > header, .tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > header { background: #fff !important; border-bottom: 1px solid #eceff3 !important; }
+.tf-app .tf-scheduled-board > header small, .tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > header small { color: #1a73e8 !important; }
+.tf-app .tf-scheduled-board > header h2, .tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > header h2 { color: #202124 !important; }
+.tf-app .tf-scheduled-board > header p, .tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > header p { color: #5f6368 !important; }
+.tf-app .tf-scheduled-board > header > b, .tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > header > b { background: #1a73e8 !important; color: #fff !important; border: 0 !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event, .tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > div > article.tf-gcal-event {
+  display: flex !important; flex-direction: column !important; gap: 6px !important; min-width: 300px;
+  padding: 12px 14px 12px 16px !important; background: #fff !important; border: 1px solid #dadce0 !important;
+  border-left: 5px solid #1a73e8 !important; border-radius: 10px !important; box-shadow: 0 1px 3px #3c40434d !important;
+}
+.tf-app .tf-scheduled-board article .tf-gcal-when, .tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > div > article > span.tf-gcal-when {
+  display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 6px !important; width: fit-content;
+  padding: 0 !important; background: none !important; border: 0 !important; color: #1a73e8 !important;
+  font-size: 13px !important; font-weight: 700 !important; white-space: nowrap;
+}
+.tf-app .tf-scheduled-board article .tf-gcal-when svg { width: 15px !important; height: 15px !important; color: #1a73e8 !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > div { display: grid !important; gap: 2px !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > div > b { color: #202124 !important; font-size: 15px !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > div > :is(small, p) { margin: 0 !important; color: #5f6368 !important; font-size: 13px !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > footer { display: flex !important; flex-wrap: wrap; gap: 8px !important; margin-top: 4px; justify-content: flex-start !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > footer :is(button, a) {
+  display: inline-flex !important; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px !important;
+  border-radius: 6px !important; font-size: 13px !important; font-weight: 700 !important; cursor: pointer;
+  text-shadow: none !important; box-shadow: none !important; text-decoration: none !important;
+  background: #fff !important; border: 1px solid #dadce0 !important; color: #1a73e8 !important;
+}
+.tf-app .tf-scheduled-board article.tf-gcal-event > footer a { background: #1a73e8 !important; border-color: #1a73e8 !important; color: #fff !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > footer :is(button, a) svg { width: 15px !important; height: 15px !important; color: currentColor !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > footer a:hover { background: #1765cc !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > footer button:hover { background: #f1f6fe !important; }

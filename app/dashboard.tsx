@@ -1909,9 +1909,20 @@ function Kanban({
   };
   const saveReturn = async (e:React.FormEvent) => {
     e.preventDefault(); if(!returnDeal)return;
-    const r=await fetch('/api/deals',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({id:returnDeal.id,action:'schedule_return',...returnForm})});
-    const x=await r.json();
-    if(r.ok){setDeals(xs=>xs.map(d=>d.id===returnDeal.id?{...d,...x.deal}:d));setReturnDeal(null);onDataChanged()}else alert(x.error||'Não foi possível agendar o retorno.');
+    if(!returnForm.returnAt||!returnForm.returnReason.trim()){alert('Informe data, horário e motivo do retorno.');return;}
+    const target=returnDeal,form={...returnForm},previous={returnAt:target.returnAt,returnReason:target.returnReason,returnNotes:target.returnNotes,returnStatus:target.returnStatus};
+    // Fecha na hora e mostra o retorno já agendado; o servidor confirma em segundo plano.
+    setDeals(xs=>xs.map(d=>d.id===target.id?{...d,returnAt:form.returnAt,returnReason:form.returnReason,returnNotes:form.returnNotes,returnStatus:'pendente'}:d));
+    setReturnDeal(null);
+    try{
+      const r=await fetch('/api/deals',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({id:target.id,action:'schedule_return',...form})});
+      const x=await r.json();
+      if(!r.ok)throw new Error(x.error||'Não foi possível agendar o retorno.');
+      setDeals(xs=>xs.map(d=>d.id===target.id?{...d,...x.deal}:d));onDataChanged();
+    }catch(error){
+      setDeals(xs=>xs.map(d=>d.id===target.id?{...d,...previous}:d));
+      alert(error instanceof Error?error.message:'Não foi possível agendar o retorno.');
+    }
   };
   const completeReturn = async (d:Deal) => {
     const r=await fetch('/api/deals',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({id:d.id,action:'complete_return'})});
@@ -2272,7 +2283,7 @@ function Kanban({
       </section>
       <section className="tf-scheduled-board tf-scheduled-bottom">
         <header><div><small>AGENDA DE ATENDIMENTOS E COBRANÇAS</small><h2>Próximos contatos</h2><p>Retornos de clientes e receitas a cobrar ficam reunidos aqui pela data marcada.</p></div><b>{futureDeals.length+scheduledReceivables.length}</b></header>
-        <div>{scheduledReceivables.map(item=><article className="tf-revenue-contact" key={`revenue-${item.id}`}><span><BadgeDollarSign/><small>{new Date(`${item.dueDate}T12:00:00`).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small><b>{item.dueDate<new Date().toISOString().slice(0,10)?'ATRASADO':'COBRAR'}</b></span><div><b>{item.name}</b><small>{item.product} · {item.type}</small><p>Receita prevista de {brl(item.value)}</p></div><footer><button onClick={()=>onMarkReceived(item.id)}><CheckCircle2/> Marcar recebido</button></footer></article>)}{futureDeals.map(d=><article key={d.id}><span><Clock3/><small>{new Date(d.returnAt!).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small><b>{new Date(d.returnAt!).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</b></span><div><b>{d.name}</b><small>{formatCpf(d.cpf)} · {d.product}</small><p>{d.returnReason}</p></div><footer><a href={calendarUrl(d)} target="_blank" rel="noreferrer"><CalendarDays/> Google Agenda <ExternalLink/></a><button onClick={()=>openReturn(d)}><Clock3/> Reagendar</button></footer></article>)}{!futureDeals.length&&!scheduledReceivables.length&&<div className="tf-scheduled-empty"><CalendarDays/><span><b>Nenhum contato futuro</b><small>Retornos e cobranças agendadas aparecerão aqui.</small></span></div>}</div>
+        <div>{scheduledReceivables.map(item=><article className="tf-revenue-contact" key={`revenue-${item.id}`}><span><BadgeDollarSign/><small>{new Date(`${item.dueDate}T12:00:00`).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</small><b>{item.dueDate<new Date().toISOString().slice(0,10)?'ATRASADO':'COBRAR'}</b></span><div><b>{item.name}</b><small>{item.product} · {item.type}</small><p>Receita prevista de {brl(item.value)}</p></div><footer><button onClick={()=>onMarkReceived(item.id)}><CheckCircle2/> Marcar recebido</button></footer></article>)}{futureDeals.map(d=><article key={d.id} className="tf-gcal-event"><span className="tf-gcal-when"><CalendarDays/>{new Date(d.returnAt!).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'')} · {new Date(d.returnAt!).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><div><b>{d.name}</b><small>{formatCpf(d.cpf)} · {d.product}</small><p>{d.returnReason}</p></div><footer><a href={calendarUrl(d)} target="_blank" rel="noreferrer"><CalendarDays/> Google Agenda <ExternalLink/></a><button onClick={()=>openReturn(d)}><Clock3/> Reagendar</button></footer></article>)}{!futureDeals.length&&!scheduledReceivables.length&&<div className="tf-scheduled-empty"><CalendarDays/><span><b>Nenhum contato futuro</b><small>Retornos e cobranças agendadas aparecerão aqui.</small></span></div>}</div>
       </section>
       {documentsDeal && <DealDocuments deal={documentsDeal} close={() => setDocumentsDeal(null)} />}
       {form && (
