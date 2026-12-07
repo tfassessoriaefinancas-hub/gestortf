@@ -622,3 +622,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 
 /* 37. Reagendar e Histórico abertos a partir da lista de retornos ficam por cima dela */
 .tf-modal-back.tf-modal-on-top { z-index: 120 !important; }
+
+/* 38. Sem fundo rosa nos retornos: fundo branco, aviso só na borda e na etiqueta vermelha */
+.tf-app.tf-clean .tf-returns-list > article.overdue { background: #fff !important; }
+.tf-app.tf-clean .tf-kanban .tf-deal-card.return-due { background: #fff !important; }
+.tf-app.tf-clean .tf-return-alert { background: #fff !important; }
