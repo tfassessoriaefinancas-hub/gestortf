@@ -231,6 +231,8 @@ const formatDateBr = (value?: string) => {
   const parsed = new Date(v);
   return Number.isNaN(parsed.getTime()) ? v : parsed.toLocaleDateString("pt-BR");
 };
+// Logomarcas brancas: aparecem sobre a cor do banco (como ícone de aplicativo), senão somem no fundo branco.
+const WHITE_LOGO_CODES = new Set(["077","237","290","318","336","341","422","707"]);
 const BANK_LOGO_CODES = new Set(["001","003","004","033","041","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
 function BankIdentity({ value, compact = false }: { value?: string | null; compact?: boolean }) {
   const info = bankInfo(value);
@@ -239,14 +241,19 @@ function BankIdentity({ value, compact = false }: { value?: string | null; compa
 function CardBankChip({ value }: { value: string }) {
   const info = bankInfo(value);
   const label = (info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, "")).replace(/^Banco\s+/i, "").replace(/\s+S\.?A\.?$/i, "");
-  return <span className="tf-card-bank-chip" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={18} height={18} decoding="async" className={["237","336","422"].includes(info.code)?"on-brand":""} style={["237","336","422"].includes(info.code)?{background:info.color}:undefined} /> : info ? <i style={{ background: info.color }}>{info.code}</i> : null}<span>{label}</span></span>;
+  return <span className="tf-card-bank-chip" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={18} height={18} decoding="async" className={WHITE_LOGO_CODES.has(info.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(info.code)?{background:info.color}:undefined} /> : info ? <i style={{ background: info.color }}>{info.code}</i> : null}<span>{label}</span></span>;
 }
 const operationStatusTone=(status?:string)=>/desist|cancel|recus|negad|reprov|perdid/i.test(status||"")?"bad":/finalizado|pago|conclu|averbad|ativo|liberad/i.test(status||"")?"good":"wait";
 function OperationBank({ value }: { value: string }) {
   const info = bankInfo(value);
   const sameBank = info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name));
   const pretty = sameBank && info ? `${info.code} — ${info.name}` : value.toLocaleLowerCase("pt-BR").replace(/(^|\s)\S/g, (c) => c.toLocaleUpperCase("pt-BR")).replace(/\bS\.?\s?A\.?$/i, "S.A.");
-  return <span className="tf-op-bank" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={20} height={20} className={["237","336","422"].includes(info.code)?"on-brand":""} style={["237","336","422"].includes(info.code)?{background:info.color}:undefined}/> : null}<span>{pretty}</span></span>;
+  return <span className="tf-op-bank" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={20} height={20} className={WHITE_LOGO_CODES.has(info.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(info.code)?{background:info.color}:undefined}/> : null}<span>{pretty}</span></span>;
+}
+function PostSaleBank({ value }: { value?: string }) {
+  const info = bankInfo(value);
+  if (info && BANK_LOGO_CODES.has(info.code)) return <span className="tf-post-sale-bank" title={value || info.name}><img src={`/bank-logos/${info.code}.svg`} alt={info.name} width={26} height={26} className={WHITE_LOGO_CODES.has(info.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(info.code)?{background:info.color}:undefined}/></span>;
+  return <b>{info ? info.name : value || "Não informado"}</b>;
 }
 function CurrencyInput({ value, defaultValue, onChange, ...props }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange"> & { value?: string | number; defaultValue?: string | number; onChange?: (value: string) => void }) {
   const [draft, setDraft] = useState(() => formatMoneyInput(defaultValue));
@@ -2906,7 +2913,7 @@ function Banks() {
           <header className="tf-bank-catalog-heading"><span><small>INSTITUIÇÕES</small><b>Bancos e plataformas</b></span><small>Centrais mantidas em fonte oficial</small></header>
           {visibleBanks.map((bank) => (
             <article key={bank.code} data-bank={bank.code}>
-              <i className="tf-bank-logo">{BANK_LOGO_CODES.has(bank.code)?<img src={`/bank-logos/${bank.code}.svg`} alt={`Logomarca ${bank.name}`} width={50} height={46} loading="lazy"/>:<b style={{color:bank.color}}>{bank.code}</b>}</i>
+              <i className="tf-bank-logo">{BANK_LOGO_CODES.has(bank.code)?<img src={`/bank-logos/${bank.code}.svg`} alt={`Logomarca ${bank.name}`} width={50} height={46} loading="lazy" className={WHITE_LOGO_CODES.has(bank.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(bank.code)?{background:bank.color}:undefined}/>:<b style={{color:bank.color}}>{bank.code}</b>}</i>
               <span>
                 <b>{bank.name}</b>
               </span>
@@ -2940,8 +2947,12 @@ function postSaleMessage(task: PostSaleTask, googleReviewUrl: string, template=d
 function PostSales({ tasks, setTasks, googleReviewUrl, messageTemplate, onTemplateSaved }: { tasks: PostSaleTask[]; setTasks: React.Dispatch<React.SetStateAction<PostSaleTask[]>>; googleReviewUrl: string;messageTemplate:string;onTemplateSaved:(value:string)=>void }) {
   const [filter, setFilter] = useState<"pendente" | "todos">("pendente"),[template,setTemplate]=useState(messageTemplate||defaultPostSaleTemplate),[templateOpen,setTemplateOpen]=useState(false),[templateSaving,setTemplateSaving]=useState(false),[templateNotice,setTemplateNotice]=useState("");
   useEffect(()=>setTemplate(messageTemplate||defaultPostSaleTemplate),[messageTemplate]);
+  const [search,setSearch]=useState(""),[productFilter,setProductFilter]=useState("");
   const pending = tasks.filter((task) => task.status === "pendente");
-  const visible = filter === "pendente" ? pending : tasks;
+  const productsList=[...new Set(tasks.map(task=>task.product).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  const searchKey=search.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),searchDigits=search.replace(/\D/g,"");
+  const visible = (filter === "pendente" ? pending : tasks).filter(task=>(!productFilter||task.product===productFilter)&&(!searchKey||`${task.clientName} ${task.bank} ${task.product}`.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes(searchKey)||(searchDigits.length>=4&&phoneKey(task.phone).includes(searchDigits))));
+  const daysSince=(date?:string)=>{if(!date)return null;const d=new Date(`${String(date).slice(0,10)}T12:00:00`);if(Number.isNaN(d.getTime()))return null;return Math.max(0,Math.round((Date.now()-d.getTime())/86_400_000));};
   const complete = async (task: PostSaleTask) => {
     const response = await fetch('/api/post-sales', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: task.id, status: 'concluido' }) });
     const data = await response.json();
@@ -2952,12 +2963,13 @@ function PostSales({ tasks, setTasks, googleReviewUrl, messageTemplate, onTempla
   return <>
     <Title over="RELACIONAMENTO APÓS A VENDA" title="Pós-venda" text="Acompanhe os contatos que precisam ser feitos depois da conclusão." />
     <section className="tf-post-sale-summary"><article><small>PENDÊNCIAS</small><strong>{pending.length}</strong><span>contatos aguardando</span></article><article><small>HISTÓRICO</small><strong>{tasks.length}</strong><span>operações acompanhadas</span></article><div className="tf-post-sale-actions"><button className={filter === "pendente" ? "active" : ""} onClick={() => setFilter("pendente")}><Clock3/> Pendentes · {pending.length}</button><button className={filter === "todos" ? "active" : ""} onClick={() => setFilter("todos")}><History/> Histórico · {tasks.length}</button><button className={templateOpen ? "template-active" : ""} onClick={()=>setTemplateOpen(value=>!value)}><FileText/> Mensagem padrão</button></div></section>
+    <section className="tf-post-sale-toolbar"><label><Search/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Buscar por nome, telefone ou banco"/></label><select value={productFilter} onChange={event=>setProductFilter(event.target.value)} aria-label="Filtrar por produto"><option value="">Todos os produtos</option>{productsList.map(product=><option key={product} value={product}>{product}</option>)}</select><small>{visible.length} {visible.length===1?"cliente":"clientes"}</small></section>
     {templateOpen&&<section className="tf-post-sale-template"><header><span><small>COMUNICAÇÃO COM O CLIENTE</small><h3>Mensagem padrão do pós-venda</h3></span><button type="button" onClick={()=>setTemplate(defaultPostSaleTemplate)}>Restaurar padrão</button></header><p>Use os campos entre chaves para personalizar automaticamente cada cliente antes do envio pelo WhatsApp.</p><textarea value={template} onChange={event=>setTemplate(event.target.value)} maxLength={4000}/><div className="tf-post-sale-variables">{['{nome}','{produto}','{banco}','{valor}','{parcela}','{prazo}','{detalhes}','{orientacao}','{central}','{avaliacao}'].map(item=><button type="button" key={item} onClick={()=>setTemplate(current=>`${current}${current.endsWith(' ')?'':' '}${item}`)}>{item}</button>)}</div><footer>{templateNotice&&<span>{templateNotice}</span>}<button type="button" className="tf-primary" disabled={templateSaving} onClick={saveTemplate}>{templateSaving?'Salvando…':'Salvar mensagem padrão'}</button></footer></section>}
     <section className="tf-post-sale-list">{visible.map((task) => <article key={task.id} className={task.status === "concluido" ? "completed" : "pending"}>
-      <header><span><i><Handshake /></i><div><b>{task.clientName}</b><small>{formatPhone(task.phone)} · {task.partner}</small></div></span><em>{task.status === "pendente" ? "Aguardando contato" : "Concluído"}</em></header>
-      <div className="tf-post-sale-details"><span><small>PRODUTO</small><b>{task.product}</b></span><span><small>BANCO / INSTITUIÇÃO</small><BankIdentity value={task.bank} compact /></span><span><small>VALOR</small><b>{brl(task.value)}</b></span><span><small>PARCELA</small><b>{task.installment > 0 ? brl(task.installment) : "—"}</b></span><span><small>PRAZO</small><b>{task.term > 0 ? `${task.term} meses` : "—"}</b></span><span><small>DATA DA OPERAÇÃO</small><b>{formatDateBr(task.completionDate)}</b></span></div>
+      <header><span><div><b>{task.clientName}</b><small>{formatPhone(task.phone)}{task.partner?` · ${task.partner}`:""}</small></div></span><span className="tf-post-sale-head-tags">{(()=>{const days=daysSince(task.completionDate);return days===null?null:<em className="tf-post-sale-age">{days===0?"Hoje":days===1?"Há 1 dia":`Há ${days} dias`}</em>;})()}<em className={task.status === "pendente" ? "tf-post-sale-status wait" : "tf-post-sale-status done"}>{task.status === "pendente" ? "Aguardando contato" : "Concluído"}</em></span></header>
+      <div className="tf-post-sale-details"><span><small>PRODUTO</small><b>{task.product}</b></span><span><small>BANCO / INSTITUIÇÃO</small><PostSaleBank value={task.bank}/></span><span><small>VALOR</small><b>{brl(task.value)}</b></span><span><small>PARCELA</small><b>{task.installment > 0 ? brl(task.installment) : "—"}</b></span><span><small>PRAZO</small><b>{task.term > 0 ? `${task.term} meses` : "—"}</b></span><span><small>DATA DA OPERAÇÃO</small><b>{formatDateBr(task.completionDate)}</b></span></div>
       {task.postSaleNotes && <p className="tf-post-sale-note">{task.postSaleNotes}</p>}
-      <footer><a className="tf-post-sale-whatsapp" href={task.phone ? `https://wa.me/55${phoneKey(task.phone)}?text=${encodeURIComponent(postSaleMessage(task, googleReviewUrl,template))}` : undefined} target="_blank" rel="noreferrer" aria-disabled={!task.phone}><MessageCircle /> Enviar mensagem no WhatsApp</a>{task.status === "pendente" ? <button className="tf-post-sale-complete-action" onClick={() => complete(task)}><CheckCircle2 /><span><b>Finalizar pós-venda</b><small>Registrar este acompanhamento como concluído</small></span></button> : <span className="tf-post-sale-completed"><CheckCircle2 /> Concluído em {task.completedAt ? new Date(task.completedAt).toLocaleString("pt-BR") : "—"}</span>}</footer>
+      <footer><a className="tf-post-sale-whatsapp" href={task.phone ? `https://wa.me/55${phoneKey(task.phone)}?text=${encodeURIComponent(postSaleMessage(task, googleReviewUrl,template))}` : undefined} target="_blank" rel="noreferrer" aria-disabled={!task.phone}><MessageCircle /> Enviar mensagem no WhatsApp</a>{task.phone&&<a className="tf-post-sale-call" href={`tel:${phoneKey(task.phone)}`}><Phone/> Ligar</a>}{task.status === "pendente" ? <button className="tf-post-sale-complete-action" onClick={() => complete(task)}><CheckCircle2 /><span><b>Finalizar pós-venda</b><small>Registrar este acompanhamento como concluído</small></span></button> : <span className="tf-post-sale-completed"><CheckCircle2 /> Concluído em {task.completedAt ? new Date(task.completedAt).toLocaleString("pt-BR") : "—"}</span>}</footer>
     </article>)}{!visible.length && <div className="tf-table-empty"><CheckCircle2 /><h2>{filter === "pendente" ? "Nenhum pós-venda pendente" : "Nenhum pós-venda registrado"}</h2><p>Quando uma operação for concluída, ela aparecerá nesta fila.</p></div>}</section>
   </>;
 }

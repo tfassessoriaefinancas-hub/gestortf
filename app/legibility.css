@@ -753,3 +753,54 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app .tf-carteira .cw-pop footer { display: flex !important; justify-content: space-between !important; gap: 10px; margin-top: 18px !important; padding-top: 14px !important; }
 @media (max-width: 620px) { .tf-app .tf-carteira .cw-pop { position: fixed !important; left: 3vw !important; right: 3vw !important; top: 80px !important; width: auto !important; } .tf-app .tf-carteira .cw-pop .cw-grid { grid-template-columns: 1fr !important; } }
 .tf-app .tf-carteira .cw-pop .cw-checks { justify-content: flex-start !important; }
+
+/* Pós-venda repaginado: branco, organizado, busca e filtro por produto; banco só com o símbolo */
+.tf-app .tf-post-sale-summary { display: flex !important; flex-wrap: wrap; gap: 12px !important; align-items: stretch; }
+.tf-app .tf-post-sale-summary > article { flex: 1 1 180px; padding: 16px 18px !important; background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 12px !important; box-shadow: none !important; }
+.tf-app .tf-post-sale-summary > article small { color: #5f6b78 !important; font-weight: 800 !important; letter-spacing: .06em; }
+.tf-app .tf-post-sale-summary > article strong { display: block; color: #111827 !important; font-size: 30px !important; margin: 4px 0 2px; }
+.tf-app .tf-post-sale-summary > article span { color: #56606b !important; font-size: 13px !important; }
+.tf-app .tf-post-sale-summary .tf-post-sale-actions { flex: 2 1 360px; display: flex !important; flex-wrap: wrap; gap: 8px !important; align-items: center; }
+.tf-app .tf-post-sale-summary .tf-post-sale-actions button { display: inline-flex !important; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px !important; background: #fff !important; border: 1px solid #d9dee5 !important; border-radius: 8px !important; color: #2b3640 !important; font-weight: 700 !important; box-shadow: none !important; }
+.tf-app .tf-post-sale-summary .tf-post-sale-actions button.active, .tf-app .tf-post-sale-summary .tf-post-sale-actions button.template-active { background: #7d97ad !important; border-color: #6c879d !important; color: #fff !important; }
+.tf-app .tf-post-sale-summary .tf-post-sale-actions button svg { width: 16px; height: 16px; color: currentColor !important; }
+.tf-app .tf-post-sale-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.tf-app .tf-post-sale-toolbar label { flex: 1 1 280px; display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 42px; background: #fff; border: 1px solid #d5dce5; border-radius: 10px; }
+.tf-app .tf-post-sale-toolbar label svg { width: 17px; height: 17px; color: #7d8a97; }
+.tf-app .tf-post-sale-toolbar input { flex: 1; border: 0 !important; outline: 0; background: transparent !important; color: #1f2a35 !important; font-size: 14px; box-shadow: none !important; }
+.tf-app .tf-post-sale-toolbar select { min-height: 42px; padding: 0 12px; background: #fff !important; color: #1f2a35 !important; border: 1px solid #d5dce5 !important; border-radius: 10px; font-size: 14px; }
+.tf-app .tf-post-sale-toolbar small { color: #5f6b78; font-weight: 700; font-size: 13px; }
+.tf-app .tf-post-sale-list { display: grid !important; gap: 12px !important; }
+.tf-app .tf-post-sale-list > article { padding: 16px 18px !important; background: #fff !important; border: 1px solid #e3e8ef !important; border-left: 4px solid #c0392b !important; border-radius: 12px !important; box-shadow: 0 2px 8px #1c24340d !important; }
+.tf-app .tf-post-sale-list > article.completed { border-left-color: #2e8b4e !important; }
+.tf-app .tf-post-sale-list > article > header { display: flex !important; justify-content: space-between !important; align-items: flex-start !important; gap: 10px; padding-bottom: 12px !important; border-bottom: 1px solid #edf0f4 !important; background: transparent !important; }
+.tf-app .tf-post-sale-list > article > header b { color: #111827 !important; font-size: 16px !important; font-weight: 800 !important; }
+.tf-app .tf-post-sale-list > article > header small { display: block; color: #56606b !important; font-size: 13px !important; margin-top: 2px; }
+.tf-app .tf-post-sale-head-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.tf-app .tf-post-sale-head-tags em { padding: 5px 10px !important; border-radius: 5px !important; font-style: normal !important; font-size: 11px !important; font-weight: 800 !important; letter-spacing: .04em; text-transform: uppercase; border: 0 !important; }
+.tf-app .tf-post-sale-age { background: #eef1f4 !important; color: #3d4a57 !important; }
+.tf-app .tf-post-sale-status.wait { background: #c0392b !important; color: #fff !important; }
+.tf-app .tf-post-sale-status.done { background: #2e8b4e !important; color: #fff !important; }
+.tf-app .tf-post-sale-details { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; gap: 8px !important; margin-top: 12px !important; }
+.tf-app .tf-post-sale-details > span { display: flex !important; flex-direction: column; gap: 4px; padding: 10px 12px !important; background: #fff !important; border: 1px solid #edf0f4 !important; border-radius: 8px !important; min-width: 0; }
+.tf-app .tf-post-sale-details small { color: #5f6b78 !important; font-size: 10.5px !important; font-weight: 800 !important; letter-spacing: .04em; }
+.tf-app .tf-post-sale-details b { color: #1f2a35 !important; font-size: 14px !important; font-weight: 700 !important; overflow-wrap: anywhere; }
+.tf-app .tf-post-sale-bank { display: inline-flex; align-items: center; height: 26px; background: transparent !important; border: 0 !important; }
+.tf-app .tf-post-sale-bank img { width: 26px; height: 26px; object-fit: contain; background: transparent; border: 0; }
+.tf-app .tf-post-sale-bank img.on-brand { padding: 4px; border-radius: 6px; box-sizing: border-box; }
+.tf-app .tf-post-sale-note { margin: 10px 0 0 !important; padding: 10px 12px !important; background: #fffaf0 !important; border: 1px solid #f1e2c4 !important; border-radius: 8px !important; color: #5b4a2a !important; font-size: 13.5px !important; }
+.tf-app .tf-post-sale-list > article > footer { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px !important; margin-top: 12px !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+.tf-app .tf-post-sale-whatsapp, .tf-app .tf-post-sale-call, .tf-app .tf-post-sale-complete-action { display: inline-flex !important; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px !important; border-radius: 8px !important; font-weight: 800 !important; font-size: 13.5px !important; text-decoration: none !important; cursor: pointer; box-shadow: none !important; }
+.tf-app .tf-post-sale-whatsapp { background: #25d366 !important; border: 1px solid #1fb457 !important; color: #fff !important; }
+.tf-app .tf-post-sale-whatsapp svg, .tf-app .tf-post-sale-call svg { width: 17px; height: 17px; color: currentColor !important; }
+.tf-app .tf-post-sale-call { background: #fff !important; border: 1px solid #d9dee5 !important; color: #2b3640 !important; }
+.tf-app .tf-post-sale-complete-action { background: #fff !important; border: 1px solid #b9dcc6 !important; color: #1d6b43 !important; }
+.tf-app .tf-post-sale-complete-action span small { display: none !important; }
+.tf-app .tf-post-sale-complete-action :is(b, svg) { color: #1d6b43 !important; }
+.tf-app .tf-post-sale-completed { display: inline-flex; align-items: center; gap: 6px; color: #1d6b43 !important; font-weight: 700; font-size: 13px; }
+.tf-app .tf-post-sale-template { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 12px !important; color: #1f2a35 !important; }
+.tf-app .tf-post-sale-template :is(h3, p, small, span) { color: #1f2a35 !important; }
+.tf-app .tf-post-sale-template textarea { background: #fff !important; color: #1f2a35 !important; border: 1px solid #d5dce5 !important; border-radius: 10px !important; }
+.tf-app .tf-post-sale-variables button, .tf-app .tf-post-sale-template header button { background: #fff !important; border: 1px solid #d9dee5 !important; color: #2b3640 !important; border-radius: 6px !important; }
+.tf-app .tf-banks .tf-bank-logo img.on-brand { padding: 8px; border-radius: 12px; box-sizing: border-box; }
+.tf-app :is(.tf-card-bank-chip, .tf-op-bank, .tf-post-sale-bank) img { image-rendering: auto; }
