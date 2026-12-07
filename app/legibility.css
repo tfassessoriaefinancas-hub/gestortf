@@ -1053,3 +1053,64 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app .tf-fc-page .tf-fc-order button.active, .tf-app .tf-fc-page .tf-fc-order button[aria-pressed="true"] { background: #1a73e8 !important; border-color: #1a73e8 !important; color: #fff !important; }
 .tf-app .tf-fc-page .tf-fc-reference { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 10px !important; color: #1f2a35 !important; }
 .tf-app .tf-fc-page em { font-style: normal !important; }
+
+/* Notas fiscais: lista alinhada em cartões brancos, situação em etiqueta */
+.tf-app .tf-invoices { display: grid !important; gap: 8px !important; }
+.tf-app .tf-invoices > div { display: grid !important; grid-template-columns: 110px minmax(0, 1.6fr) minmax(110px, auto) 110px 100px auto !important; align-items: center !important; gap: 12px !important; padding: 12px 14px !important; background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 10px !important; }
+.tf-app .tf-invoices > div > b:first-child { color: #1a73e8 !important; font-weight: 800 !important; }
+.tf-app .tf-invoices > div > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: #3c4043 !important; font-size: 13px; }
+.tf-app .tf-invoices > div > span strong { color: #111827 !important; font-weight: 800 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-app .tf-invoices > div > span small { color: #56606b !important; }
+.tf-app .tf-invoices > div > b:not(:first-child) { color: #1d6b43 !important; font-weight: 800 !important; }
+.tf-app .tf-invoices > div > em.tf-op-status { display: inline-flex !important; justify-content: center; padding: 5px 10px !important; border-radius: 5px !important; color: #fff !important; font-size: 11px !important; font-weight: 800 !important; font-style: normal !important; text-transform: uppercase; letter-spacing: .05em; }
+.tf-app .tf-invoices > div > em.tf-op-status.good { background: #2e8b4e !important; }
+.tf-app .tf-invoices > div > em.tf-op-status.wait { background: #c27c0e !important; }
+.tf-app .tf-invoices > div > a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid #d9dee5; border-radius: 8px; background: #fff; color: #1a73e8 !important; font-weight: 800; font-size: 13px; text-decoration: none; white-space: nowrap; }
+.tf-app .tf-invoices > div > a svg { width: 15px; height: 15px; }
+.tf-app .tf-invoice-period select { background: #fff !important; color: #111827 !important; border: 1px solid #d5dce5 !important; border-radius: 8px !important; min-height: 38px; }
+@media (max-width: 800px) { .tf-app .tf-invoices > div { grid-template-columns: 1fr auto !important; } }
+
+/* Serviços: cartões brancos com cor por serviço, números em destaque */
+.tf-app .tf-service-grid.tf-market-services { gap: 14px !important; }
+.tf-app .tf-market-services > article { background: #fff !important; border: 1px solid #e3e8ef !important; border-top: 4px solid #1a73e8 !important; border-radius: 14px !important; box-shadow: none !important; color: #1f2a35 !important; }
+.tf-app .tf-market-services > article.tone-gold { border-top-color: #f5a524 !important; }
+.tf-app .tf-market-services > article.tone-green { border-top-color: #2e9e5b !important; }
+.tf-app .tf-market-services > article.tone-violet { border-top-color: #7c5cff !important; }
+.tf-app .tf-market-services > article.tone-cyan { border-top-color: #12b5cb !important; }
+.tf-app .tf-market-services > article.tone-teal { border-top-color: #0e9f8f !important; }
+.tf-app .tf-market-services > article.tone-rose { border-top-color: #e5484d !important; }
+.tf-app .tf-market-services > article.tone-orange { border-top-color: #fb8c00 !important; }
+.tf-app .tf-market-services > article > header { display: flex !important; justify-content: space-between !important; align-items: center !important; }
+.tf-app .tf-market-services > article > header i { display: grid !important; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #eef4fe !important; color: #1a73e8 !important; }
+.tf-app .tf-market-services > article > header i svg { color: #1a73e8 !important; }
+.tf-app .tf-market-services > article > header em { padding: 4px 9px !important; border-radius: 5px !important; background: #eef1f4 !important; color: #3d4a57 !important; font-style: normal !important; font-size: 11px !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .05em; }
+.tf-app .tf-market-services > article h2 { color: #111827 !important; font-weight: 800 !important; }
+.tf-app .tf-market-services > article ul li { color: #3c4043 !important; }
+.tf-app .tf-market-services .tf-service-live-total { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+.tf-app .tf-market-services .tf-service-live-total > div { padding: 10px 12px !important; background: #fff !important; border: 1px solid #edf0f4 !important; border-radius: 8px !important; }
+.tf-app .tf-market-services .tf-service-live-total span { display: block; color: #5f6b78 !important; font-size: 10.5px !important; font-weight: 800 !important; letter-spacing: .05em; text-transform: uppercase; }
+.tf-app .tf-market-services .tf-service-live-total strong { color: #1d6b43 !important; font-weight: 800 !important; }
+
+/* Usuários e acessos: lista alinhada, iniciais coloridas, situação em etiqueta, botões padrão */
+.tf-app .tf-access-list { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 14px !important; }
+.tf-app .tf-access-list > header h2 { color: #111827 !important; }
+.tf-app .tf-access-list > header small { color: #1a73e8 !important; font-weight: 800 !important; letter-spacing: .08em; }
+.tf-app .tf-access-list > header b { padding: 4px 10px; border-radius: 5px; background: #2e8b4e; color: #fff !important; font-size: 12px; }
+.tf-app .tf-access-list > article { display: grid !important; grid-template-columns: 44px minmax(0, 1fr) auto auto auto auto !important; align-items: center !important; gap: 10px !important; padding: 12px !important; background: #fff !important; border: 1px solid #edf0f4 !important; border-radius: 10px !important; margin-top: 8px; }
+.tf-app .tf-access-list > article > i { display: grid !important; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #1a73e8 !important; color: #fff !important; font-style: normal; font-weight: 800; }
+.tf-app .tf-access-list > article.member-tone-1 > i { background: #2e9e5b !important; }
+.tf-app .tf-access-list > article.member-tone-2 > i { background: #7c5cff !important; }
+.tf-app .tf-access-list > article.member-tone-3 > i { background: #f5a524 !important; }
+.tf-app .tf-access-list > article.member-tone-4 > i { background: #12b5cb !important; }
+.tf-app .tf-access-list > article.member-tone-5 > i { background: #e5484d !important; }
+.tf-app .tf-access-list > article > div { min-width: 0; }
+.tf-app .tf-access-list > article > div b { display: block; color: #111827 !important; font-weight: 800 !important; }
+.tf-app .tf-access-list > article > div small { display: block; color: #56606b !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-app .tf-access-list > article > div p { margin: 2px 0 0 !important; color: #3c4043 !important; font-size: 12.5px !important; }
+.tf-app .tf-access-list > article > em.tf-op-status { padding: 5px 10px !important; border-radius: 5px !important; color: #fff !important; font-size: 11px !important; font-weight: 800 !important; font-style: normal !important; text-transform: uppercase; letter-spacing: .05em; }
+.tf-app .tf-access-list > article > em.tf-op-status.good { background: #2e8b4e !important; }
+.tf-app .tf-access-list > article > em.tf-op-status.wait { background: #c27c0e !important; }
+.tf-app .tf-access-list > article > button { min-height: 34px; padding: 0 12px !important; background: #fff !important; border: 1px solid #d9dee5 !important; border-radius: 8px !important; color: #2b3640 !important; font-weight: 800 !important; font-size: 12.5px !important; white-space: nowrap; }
+.tf-app .tf-access-list > article > button.danger { color: #b3413a !important; border-color: #f0c9c4 !important; }
+.tf-app .tf-access-list > article.inactive { opacity: .7; }
+@media (max-width: 900px) { .tf-app .tf-access-list > article { grid-template-columns: 44px minmax(0, 1fr) auto !important; } .tf-app .tf-access-list > article > button { grid-column: span 1; } }
