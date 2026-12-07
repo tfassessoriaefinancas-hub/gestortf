@@ -1173,3 +1173,23 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 /* Finalização: nomes dos campos (Nome, Data do cadastro, CPF...) em negrito; o que é digitado em peso normal */
 #tf-finalize-form label { color: #111827 !important; font-weight: 800 !important; font-size: 13px !important; }
 #tf-finalize-form label :is(input, select, textarea) { font-weight: 500 !important; font-size: 14px !important; margin-top: 4px; }
+
+/* Gestão TF dez/2026 · Usuários e acessos: abas e códigos do TF Corban */
+.tf-access-tabs { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; }
+.tf-access-tabs button { background: #fff !important; color: #475467 !important; border: 1px solid #d0d5dd !important; border-radius: 6px !important; padding: 9px 16px !important; font-weight: 800 !important; font-size: 12px !important; letter-spacing: .04em; cursor: pointer; }
+.tf-access-tabs button.active { background: #111827 !important; color: #fff !important; border-color: #111827 !important; }
+.tf-corban-codes { display: grid; gap: 16px; max-width: 760px; }
+.tf-corban-codes > article, .tf-corban-form { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 12px !important; padding: 18px !important; color: #111827 !important; display: grid; gap: 10px; }
+.tf-corban-codes small { color: #667085 !important; font-weight: 800; letter-spacing: .06em; font-size: 11px; }
+.tf-corban-codes h2, .tf-corban-codes b { color: #111827 !important; font-style: normal !important; }
+.tf-corban-codes p, .tf-corban-result header span { color: #475467 !important; font-size: 13px; }
+.tf-corban-link span { display: grid; gap: 2px; }
+.tf-corban-codes code { display: block; background: #f6f8fb !important; color: #111827 !important; border: 1px solid #e3e8ef; border-radius: 8px; padding: 10px 12px; font-size: 12px; word-break: break-all; white-space: pre-wrap; }
+.tf-corban-form label { display: grid; gap: 4px; color: #111827 !important; font-weight: 800 !important; font-size: 13px !important; }
+.tf-corban-form :is(input, select) { background: #fff !important; color: #111827 !important; border: 1px solid #d0d5dd !important; border-radius: 8px !important; padding: 10px 12px !important; font-weight: 500 !important; font-size: 14px !important; }
+.tf-corban-form em { color: #b42318 !important; font-style: normal !important; font-weight: 700; }
+.tf-corban-codes button:not(.tf-primary), .tf-corban-result a { display: inline-flex; align-items: center; gap: 6px; background: #fff !important; color: #111827 !important; border: 1px solid #d0d5dd !important; border-radius: 8px !important; padding: 8px 12px !important; font-weight: 700 !important; font-size: 13px !important; text-decoration: none; cursor: pointer; width: fit-content; }
+.tf-corban-codes svg { width: 16px; height: 16px; }
+.tf-corban-result > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.tf-corban-result a { background: #1f9d55 !important; color: #fff !important; border-color: #1f9d55 !important; }
+.tf-corban-result header { display: grid; gap: 2px; }
