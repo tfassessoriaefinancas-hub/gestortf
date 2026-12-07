@@ -1170,3 +1170,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 /* Finalização: todas as seções numa cor só (preto), sem cores diferentes */
 #tf-finalize-form .tf-final-section, #tf-finalize-form .tf-final-tone-1, #tf-finalize-form .tf-final-tone-2, #tf-finalize-form .tf-final-tone-3, #tf-finalize-form .tf-final-tone-4 { --sec: #111827; border-left: 1px solid #e3e8ef !important; }
 #tf-finalize-form .tf-final-section > header { background: transparent !important; padding: 0 0 8px !important; border-bottom: 1px solid #edf0f4; border-radius: 0 !important; }
+/* Finalização: nomes dos campos (Nome, Data do cadastro, CPF...) em negrito; o que é digitado em peso normal */
+#tf-finalize-form label { color: #111827 !important; font-weight: 800 !important; font-size: 13px !important; }
+#tf-finalize-form label :is(input, select, textarea) { font-weight: 500 !important; font-size: 14px !important; margin-top: 4px; }
