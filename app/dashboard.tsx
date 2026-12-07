@@ -238,12 +238,18 @@ function BankIdentity({ value, compact = false }: { value?: string | null; compa
   const info = bankInfo(value);
   return <span className={`tf-bank-identity${compact ? " compact" : ""}`}>{info && BANK_LOGO_CODES.has(info.code) && <img className="tf-bank-mini-logo" src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={22} height={22} />}{info && <i style={{ background: info.color }}>{info.code}</i>}<span>{value || "Não informado"}</span></span>;
 }
-function CardBankChip({ value }: { value: string }) {
+function cardBankLabel(value: string) {
   const info = bankInfo(value);
-  const label = (info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, ""));
-  // Com logomarca: só o símbolo do banco (o nome aparece ao passar o mouse). Sem logomarca: o nome numa etiqueta discreta.
-  if (info && BANK_LOGO_CODES.has(info.code)) return <span className="tf-card-bank-chip logo-only" title={label} aria-label={`Banco ${label}`}><img src={`/bank-logos/${info.code}.svg`} alt={label} width={24} height={24} decoding="async" className={WHITE_LOGO_CODES.has(info.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(info.code)?{background:info.color}:undefined} /></span>;
-  return <span className="tf-card-bank-chip text-only" title={value}><span>{label}</span></span>;
+  return (info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, ""));
+}
+// Card do Kanban: o nome do banco fica ao lado do serviço e a logomarca num cantinho do card.
+function CardBankChip({ value }: { value: string }) {
+  return <span className="tf-card-bank-name" title={value}>{cardBankLabel(value)}</span>;
+}
+function CardBankCorner({ value }: { value: string }) {
+  const info = bankInfo(value);
+  if (!info || !BANK_LOGO_CODES.has(info.code)) return null;
+  return <img className={`tf-card-bank-corner${WHITE_LOGO_CODES.has(info.code) ? " on-brand" : ""}`} src={`/bank-logos/${info.code}.svg`} alt={cardBankLabel(value)} title={cardBankLabel(value)} width={26} height={26} decoding="async" style={WHITE_LOGO_CODES.has(info.code) ? { background: info.color } : undefined} />;
 }
 const operationStatusTone=(status?:string)=>/desist|cancel|recus|negad|reprov|perdid/i.test(status||"")?"bad":/finalizado|pago|conclu|averbad|ativo|liberad/i.test(status||"")?"good":"wait";
 function OperationBank({ value }: { value: string }) {
@@ -2213,7 +2219,7 @@ function Kanban({
                     }}
                     className={`tf-deal-card deal-stage-${i} ${stage === "finalizado" && (d.needsCompletion || d.status !== "concluido") ? "needs-completion" : ""}`}
                   >
-                    <div className="tf-card-body">
+                    <div className={`tf-card-body${d.bank&&bankInfo(d.bank)&&BANK_LOGO_CODES.has(bankInfo(d.bank)!.code)?" has-bank-corner":""}`}>{d.bank&&<CardBankCorner value={d.bank}/>}
                     <div className="tf-deal-ribbon"><span>{name}</span></div>
                     <div className="tf-card-heading">
                       <DealProgress step={i} total={columns.length} stage={name} ringOnly/>
