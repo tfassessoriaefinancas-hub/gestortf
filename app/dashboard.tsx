@@ -304,6 +304,7 @@ const serviceOrder=[
   "Proteção Auto",
   "Financiamento",
   "Crédito com garantia",
+  "Crédito Pessoal",
   "Assessoria Financeira",
 ];
 const productionProducts = [
@@ -331,6 +332,14 @@ const productionProducts = [
     match: (p: string) => {
       const value = p.toLowerCase();
       return value.includes("garantia") || value.includes("home equity") || value.includes("veículo em garantia");
+    },
+  },
+  {
+    name: "Crédito Pessoal",
+    tone: "gold",
+    match: (p: string) => {
+      const value = p.toLowerCase();
+      return value.includes("crédito pessoal") || value.includes("credito pessoal") || value.includes("baixa renda");
     },
   },
   {
@@ -376,6 +385,7 @@ const serviceCatalog: Array<{name:string;icon:LucideIcon;tone:string;subtopics:s
   {name:"Consignado",icon:Banknote,tone:"rose",subtopics:["Aumento de margem","Benefício INSS","Contrato novo","Portabilidade","Refinanciamento","Servidor público"]},
   {name:"Consórcio",icon:WalletCards,tone:"green",subtopics:["Eletroeletrônicos","Imóveis","Motocicletas","Serviços","Veículos leves","Veículos pesados"]},
   {name:"Crédito com garantia",icon:Landmark,tone:"blue",subtopics:["Garantia de imóvel","Garantia de veículo","Home equity","Refinanciamento de veículo"]},
+  {name:"Crédito Pessoal",icon:Banknote,tone:"gold",subtopics:["Crédito pessoal","Crédito pessoal baixa renda","Fintech do corban"]},
   {name:"FGTS",icon:BadgeDollarSign,tone:"orange",subtopics:["Antecipação do saque-aniversário","Consulta de saldo","Quitação antecipada"]},
   {name:"INSS",icon:Banknote,tone:"violet",subtopics:["Aumento de margem","Benefício novo","Cartão consignado","Contrato novo","Portabilidade","Refinanciamento"]},
   {name:"Financiamento",icon:CarFront,tone:"gold",subtopics:["Financiamento de imóvel","Financiamento de motocicleta","Financiamento de veículo","Refinanciamento"]},
@@ -426,12 +436,14 @@ const productOptions = [
   "Demanda jurídica",
   "Financiamento",
   "Crédito com garantia",
+  "Crédito pessoal",
+  "Crédito pessoal baixa renda",
   "FGTS",
   "Proteção Auto",
   "Seguros",
   "Assessoria Financeira",
 ].sort((a, b) => productLabel(a).length - productLabel(b).length || productLabel(a).localeCompare(productLabel(b), "pt-BR"));
-const agreementOptions=["INSS","CLT / Crédito do Trabalhador","Federal (SIAPE)","Estadual","Municipal","Veículo","Consórcio","FGTS","EVOGARD","Seguros","Assessoria Financeira"];
+const agreementOptions=["INSS","CLT / Crédito do Trabalhador","Federal (SIAPE)","Estadual","Municipal","Veículo","Consórcio","FGTS","EVOGARD","Seguros","Crédito pessoal","Assessoria Financeira"];
 const contractTypeOptionsFor=(agreement:string)=>{
   const value=agreement.toLocaleLowerCase("pt-BR");
   if(value.includes("inss"))return ["Consignado INSS","Cartão consignado (RMC)","Cartão benefício (RCC)"];
@@ -444,6 +456,7 @@ const contractTypeOptionsFor=(agreement:string)=>{
   if(value.includes("fgts"))return ["FGTS"];
   if(value.includes("evogard"))return ["Proteção Auto"];
   if(value.includes("seguro"))return ["Seguros"];
+  if(value.includes("pessoal")||value.includes("baixa renda"))return ["Crédito pessoal","Crédito pessoal baixa renda"];
   if(value.includes("assessoria"))return ["Assessoria Financeira"];
   return productOptions;
 };
@@ -455,6 +468,8 @@ const operationOptionsByProduct: Record<string,string[]> = {
   "Consignado":["Aumento de margem","Contrato novo","Margem livre","Novo INSS","Portabilidade","Refinanciamento","Servidor público"],
   "Consórcio":["Consórcio imobiliário","Consórcio de automóvel","Consórcio de motocicleta","Consórcio de embarcação","Consórcio de aeronave","Consórcio de máquinas e equipamentos","Consórcio de veículos pesados","Consórcio de outros bens móveis","Consórcio de serviços"],
   "Crédito com garantia":["Garantia de imóvel","Garantia de veículo","Home equity","Refinanciamento de veículo"],
+  "Crédito pessoal":["Contrato novo","Refinanciamento"],
+  "Crédito pessoal baixa renda":["Contrato novo","Refinanciamento"],
   "Demanda jurídica":["Demanda jurídica"],
   "FGTS":["Antecipação do saque-aniversário","Consulta de saldo","Quitação antecipada"],
   "INSS":["Aumento de margem","Benefício novo","Cartão consignado","Contrato novo","Margem livre","Portabilidade","Refinanciamento"],
@@ -492,6 +507,8 @@ const additionalBankNames = [
   "Ademicon","Âncora Consórcios","Banrisul Consórcios","BB Consórcios","Bradesco Consórcios","Caixa Consórcio","Canopus","Consórcio Chevrolet","Consórcio Nacional Fiat","Consórcio Toyota","Disal Consórcio","Embracon","Groscon","Honda Consórcios","HS Consórcios","Itaú Consórcios","Magalu Consórcios","MAPFRE Consórcios","Mycon","Nacional Gazin","Porto Seguro Consórcio","Primo Rossi","Racon Consórcios","Rodobens","Santander Consórcio","Servopa","Sicoob Consórcios","Sicredi Consórcios","Unifisa","Volkswagen Consórcio","Yamaha Consórcio",
   // Plataformas e fintechs de crédito que operam por instituições parceiras (sem número de banco próprio)
   "iCred",
+  // Fintechs do corban (crédito pessoal)
+  "Crefaz","Quero Mais",
   // Outras
   "Lotus",
 ];
