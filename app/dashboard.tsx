@@ -466,6 +466,8 @@ const additionalBankNames = [
   "Allianz","Azul Seguros","Bradesco Seguros","HDI Seguros","Itaú Seguros","MAPFRE","Mitsui Sumitomo","Porto Seguro","Sompo Seguros","Suhai Seguradora","Tokio Marine","Zurich","Evogard","Youse","Liberty Seguros","Yelum Seguros","Sabemi",
   // Administradoras de consórcio (não têm número de banco)
   "Ademicon","Âncora Consórcios","Banrisul Consórcios","BB Consórcios","Bradesco Consórcios","Caixa Consórcio","Canopus","Consórcio Chevrolet","Consórcio Nacional Fiat","Consórcio Toyota","Disal Consórcio","Embracon","Groscon","Honda Consórcios","HS Consórcios","Itaú Consórcios","Magalu Consórcios","MAPFRE Consórcios","Mycon","Nacional Gazin","Porto Seguro Consórcio","Primo Rossi","Racon Consórcios","Rodobens","Santander Consórcio","Servopa","Sicoob Consórcios","Sicredi Consórcios","Unifisa","Volkswagen Consórcio","Yamaha Consórcio",
+  // Plataformas e fintechs de crédito que operam por instituições parceiras (sem número de banco próprio)
+  "iCred",
   // Outras
   "Lotus",
 ];
