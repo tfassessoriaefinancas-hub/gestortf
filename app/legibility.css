@@ -627,3 +627,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app.tf-clean .tf-returns-list > article.overdue { background: #fff !important; }
 .tf-app.tf-clean .tf-kanban .tf-deal-card.return-due { background: #fff !important; }
 .tf-app.tf-clean .tf-return-alert { background: #fff !important; }
+
+/* 39. Etiqueta "Retorno" do card em vermelho (card sem borda vermelha) */
+.tf-app.tf-clean .tf-kanban .tf-card-return { background: #c0392b !important; color: #fff !important; font-weight: 700 !important; width: fit-content; }
+.tf-app.tf-clean .tf-kanban .tf-card-return :is(svg, b) { color: #fff !important; }
