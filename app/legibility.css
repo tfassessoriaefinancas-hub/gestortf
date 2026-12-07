@@ -845,3 +845,42 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app .cw-newcat-list span { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e3e8ef; border-radius: 8px; background: #fff; }
 .tf-app .cw-newcat-list em { flex: 1; color: #56606b; font-style: normal; font-size: 12.5px; }
 .tf-app .cw-newcat-list button { background: #fff; border: 1px solid #f0c9c4; color: #b3413a; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+
+/* Compromissos e negócios repaginado: estilo lembrete do Google Agenda, uma cor por tipo */
+#tf-activity-summary { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
+#tf-activity-summary > article { display: flex !important; align-items: center; gap: 12px; padding: 16px 18px !important; background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 12px !important; box-shadow: none !important; }
+#tf-activity-summary > article > svg { width: 38px !important; height: 38px !important; padding: 8px; border-radius: 10px; color: #fff !important; flex: none; }
+#tf-activity-summary > article:nth-child(1) > svg { background: #1a73e8; }
+#tf-activity-summary > article:nth-child(2) > svg { background: #c0392b; }
+#tf-activity-summary > article:nth-child(3) > svg { background: #2e8b4e; }
+#tf-activity-summary small { display: block; color: #5f6b78 !important; font-size: 11px !important; font-weight: 800 !important; letter-spacing: .06em; }
+#tf-activity-summary b { display: block; color: #111827 !important; font-size: 26px !important; font-weight: 800 !important; }
+#tf-activity-filters { display: flex !important; gap: 8px !important; margin: 14px 0 !important; }
+#tf-activity-filters button { min-height: 38px; padding: 0 16px !important; background: #fff !important; border: 1px solid #d9dee5 !important; border-radius: 8px !important; color: #2b3640 !important; font-weight: 800 !important; box-shadow: none !important; }
+#tf-activity-filters button.active { background: #1a73e8 !important; border-color: #1a73e8 !important; color: #fff !important; }
+#tf-activity-list { display: grid !important; gap: 10px !important; }
+#tf-activity-list > article { --act: #1a73e8; display: grid !important; grid-template-columns: 40px minmax(0, 1fr) auto !important; grid-template-areas: "icon body time" "icon foot foot" !important; gap: 6px 14px !important; align-items: start; padding: 14px 16px !important; background: #fff !important; border: 1px solid #dadce0 !important; border-left: 5px solid var(--act) !important; border-radius: 10px !important; box-shadow: 0 1px 3px #3c40432e !important; }
+#tf-activity-list > article.type-agendamento { --act: #1a73e8; }
+#tf-activity-list > article.type-compromisso { --act: #6d5bd0; }
+#tf-activity-list > article.type-tarefa { --act: #1b8a7c; }
+#tf-activity-list > article.type-lembrete { --act: #c27c0e; }
+#tf-activity-list > article.overdue { border-left-color: #c0392b !important; }
+#tf-activity-list > article.completed { opacity: .75; }
+#tf-activity-list > article > i { grid-area: icon; display: grid !important; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--act) !important; color: #fff !important; }
+#tf-activity-list > article > i svg { width: 20px; height: 20px; color: #fff !important; }
+#tf-activity-list > article > div { grid-area: body; min-width: 0; }
+#tf-activity-list > article > div small { display: inline-block; padding: 2px 8px; border-radius: 4px; background: color-mix(in srgb, var(--act) 12%, #fff); color: var(--act) !important; font-size: 11px !important; font-weight: 800 !important; letter-spacing: .04em; text-transform: uppercase; }
+#tf-activity-list > article > div h3 { margin: 6px 0 2px !important; color: #202124 !important; font-size: 16px !important; font-weight: 800 !important; }
+#tf-activity-list > article > div b { display: block; color: #3c4043 !important; font-size: 13.5px !important; font-weight: 700 !important; }
+#tf-activity-list > article > div p { margin: 4px 0 0 !important; color: #5f6368 !important; font-size: 13.5px !important; }
+#tf-activity-list > article > time { grid-area: time; display: flex !important; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+#tf-activity-list > article > time b { color: #1a73e8 !important; font-size: 13.5px !important; font-weight: 800 !important; text-transform: capitalize; white-space: nowrap; }
+#tf-activity-list > article > time span { color: #3c4043 !important; font-size: 13px !important; font-weight: 700; }
+#tf-activity-list > article > time em { margin-top: 2px; padding: 3px 8px; border-radius: 4px; background: #c0392b !important; color: #fff !important; font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; }
+#tf-activity-list > article.overdue > time b { color: #c0392b !important; }
+#tf-activity-list > article > footer { grid-area: foot; display: flex !important; flex-wrap: wrap; gap: 8px !important; margin-top: 6px; padding: 0 !important; border: 0 !important; background: transparent !important; }
+#tf-activity-list > article > footer button { min-height: 34px; padding: 0 14px !important; border-radius: 6px !important; font-size: 13px !important; font-weight: 800 !important; background: #fff !important; border: 1px solid #dadce0 !important; color: #1a73e8 !important; box-shadow: none !important; }
+#tf-activity-list > article > footer button:first-child:not(.danger) { background: #1a73e8 !important; border-color: #1a73e8 !important; color: #fff !important; }
+#tf-activity-list > article > footer button.danger { color: #b3413a !important; border-color: #f0c9c4 !important; }
+#tf-activity-list > article > footer .done { display: inline-flex; align-items: center; padding: 0 12px; min-height: 34px; border-radius: 6px; background: #2e8b4e; color: #fff !important; font-weight: 800; font-size: 13px; }
+@media (max-width: 700px) { #tf-activity-summary { grid-template-columns: 1fr !important; } #tf-activity-list > article { grid-template-columns: 40px minmax(0, 1fr) !important; grid-template-areas: "icon body" "icon time" "foot foot" !important; } #tf-activity-list > article > time { align-items: flex-start; text-align: left; } }
