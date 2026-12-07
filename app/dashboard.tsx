@@ -3424,7 +3424,7 @@ function ClientSheet({client,operations,close,onDataChanged,onOperationUpdated,o
                     <dt>Banco / instituição</dt>
                     <dd>{o.bank?<OperationBank value={o.bank}/>:"Não informado"}</dd>
                   </div>
-                  <div><dt>Convênio / contrato</dt><dd>{[o.agreement,o.contractType].filter(Boolean).join(" · ")||"Não informado"}</dd></div>
+                  <div><dt>Convênio</dt><dd>{o.agreement||"Não informado"}</dd></div><div><dt>Tipo de contrato</dt><dd>{o.contractType||"Não informado"}</dd></div>
                   <div>
                     <dt>Valor da operação</dt>
                     <dd>{o.value>0?brl(o.value):"Não informado"}</dd>
@@ -3432,8 +3432,12 @@ function ClientSheet({client,operations,close,onDataChanged,onOperationUpdated,o
                   {/consórcio/i.test(o.product)&&<div><dt>Cotas do consórcio</dt><dd>{o.quotaQuantity?`${o.quotaQuantity} × ${brl(o.quotaUnitValue||o.value/o.quotaQuantity)}`:"Não informado"}</dd></div>}
                   {/proteção auto/i.test(o.product)&&<div><dt>Valor FIPE</dt><dd>{o.fipeValue?brl(o.fipeValue):"Não informado"}</dd></div>}
                   <div>
-                    <dt>Parcela / prazo</dt>
-                    <dd>{o.installment>0?brl(o.installment):"Não informada"}{o.term>0?` · ${o.term}x`:""}{o.dueDay?` · vence dia ${o.dueDay}`:""}</dd>
+                    <dt>Parcela</dt>
+                    <dd>{o.installment>0?brl(o.installment):"Não informada"}{o.dueDay?` · vence dia ${o.dueDay}`:""}</dd>
+                  </div>
+                  <div>
+                    <dt>Prazo</dt>
+                    <dd>{o.term>0?`${o.term} meses`:"Não informado"}</dd>
                   </div>
                   <div>
                     <dt>Produção</dt>
