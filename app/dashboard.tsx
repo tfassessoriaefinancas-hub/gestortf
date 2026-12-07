@@ -1829,7 +1829,7 @@ function Kanban({
       deal: Deal;
       permanent: boolean;
     } | null>(null);
-  const emptyCreateForm={name:"",cpf:"",birthDate:"",phone:"",operationType:"",guaranteeType:"Veículo",vehicleValue:"",downPayment:"",financedValue:"",desiredCredit:""};
+  const emptyCreateForm={bank:"",name:"",cpf:"",birthDate:"",phone:"",operationType:"",guaranteeType:"Veículo",vehicleValue:"",downPayment:"",financedValue:"",desiredCredit:""};
   const [createForm,setCreateForm]=useState(emptyCreateForm);
   const [createAssignee,setCreateAssignee]=useState(user.role==="employee"?String(user.memberId):"owner");
   const [closingDeal,setClosingDeal]=useState<Deal|null>(null),[closureReason,setClosureReason]=useState("Operação reprovada"),[closureNotes,setClosureNotes]=useState(""),[closing,setClosing]=useState(false),[closureError,setClosureError]=useState("");
@@ -1873,7 +1873,7 @@ function Kanban({
         operationType:secured?(createForm.guaranteeType==="Imobiliário"?"Garantia de imóvel":"Garantia de veículo"):createForm.operationType||operationOptionsFor(selectedProduct)[0],
         ...(secured?{guaranteeType:createForm.guaranteeType}:{}),
         ...(isLegalDemand(selectedProduct)?{}:financing?{vehicleValue:moneyToStorage(createForm.vehicleValue),downPayment:moneyToStorage(createForm.downPayment),financedValue:moneyToStorage(createForm.financedValue)}:{desiredCredit:moneyToStorage(createForm.desiredCredit)}),
-        assignedUserId:createAssignee==="owner"?null:Number(createAssignee)};
+        bank:createForm.bank,assignedUserId:createAssignee==="owner"?null:Number(createAssignee)};
       const r=await fetch("/api/deals",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
       const x=await readApiPayload<{deal?:Deal}>(r);
       if(!r.ok||!x.deal)throw new Error(x.error||"Não foi possível iniciar o atendimento.");
@@ -1937,7 +1937,7 @@ function Kanban({
   const openEdit = (d:Deal) => {
     setEditDeal(d);setEditError("");
     setEditForm({
-      name:d.name||"",cpf:formatCpf(d.cpf),birthDate:formatDateBr(d.birthDate),phone:formatPhone(d.phone)==="Não informado"?"":formatPhone(d.phone),
+      bank:d.bank||"",name:d.name||"",cpf:formatCpf(d.cpf),birthDate:formatDateBr(d.birthDate),phone:formatPhone(d.phone)==="Não informado"?"":formatPhone(d.phone),
       product:d.product||"",operationType:d.operationType||"",vehiclePlate:d.vehiclePlate||"",vehicleValue:formatMoneyInput(d.vehicleValue),
       financedValue:formatMoneyInput(d.financedValue),downPayment:formatMoneyInput(d.downPayment),desiredCredit:formatMoneyInput(d.desiredCredit||d.loanValue||d.value),guaranteeType:d.guaranteeType||(/imóvel|imobili|home equity/i.test(d.operationType||d.agreement||"")?"Imobiliário":"Veículo"),
     });
@@ -1948,7 +1948,7 @@ function Kanban({
     const id=editDeal.id;
     editingRef.current=true;setEditing(true);setEditError("");
     try {
-      const normalizedEdit={name:editForm.name.toLocaleUpperCase("pt-BR"),cpf:cpfKey(editForm.cpf),birthDate:dateToIso(editForm.birthDate),phone:maskPhone(editForm.phone||""),product:editForm.product,
+      const normalizedEdit={bank:editForm.bank||"",name:editForm.name.toLocaleUpperCase("pt-BR"),cpf:cpfKey(editForm.cpf),birthDate:dateToIso(editForm.birthDate),phone:maskPhone(editForm.phone||""),product:editForm.product,
         ...(editForm.product==="Crédito com garantia"?{guaranteeType:editForm.guaranteeType,vehicleValue:moneyToStorage(editForm.vehicleValue)}:{}),
         ...(isLegalDemand(editForm.product)?{operationType:editForm.operationType}:editForm.product==="Financiamento"?{vehicleValue:moneyToStorage(editForm.vehicleValue),downPayment:moneyToStorage(editForm.downPayment),financedValue:moneyToStorage(editForm.financedValue)}:{desiredCredit:moneyToStorage(editForm.desiredCredit)})};
       const r=await fetch('/api/deals',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({id,action:'edit',details:normalizedEdit})});
@@ -1976,8 +1976,8 @@ function Kanban({
         benefit:"",
         birthDate: formatDateBr(d.birthDate),
         phone: formatPhone(d.phone) === "Não informado" ? "" : formatPhone(d.phone),
-        bank:"",
-        bankOther:"",
+        bank:d.bank?(finalBankOptions.includes(d.bank)?d.bank:"__other"):"",
+        bankOther:d.bank&&!finalBankOptions.includes(d.bank)?d.bank:"",
         agreement:"",
         contractType:isLegalDemand(d.product)?d.product:"",
         product:isLegalDemand(d.product)?d.product:"",
@@ -2197,6 +2197,7 @@ function Kanban({
                       <span className="tf-card-phone tf-card-detail"><b>Telefone</b><span>{formatPhone(d.phone)||'—'}</span></span>
                     </div>
                     <span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>
+                    {d.bank&&<small className="tf-card-detail tf-card-bank"><b>{/proteção auto/i.test(d.product||"")?"Associação":"Banco"}</b><span>{d.bank.replace(/^\d+\s*—\s*/,"")}</span></small>}
                     {isLegalDemand(d.product)&&d.operationType&&d.operationType!==d.product&&<small className="tf-card-detail"><b>Processo:</b> {d.operationType}</small>}
                     {d.product==="Crédito com garantia"&&d.guaranteeType&&<small className="tf-card-detail"><b>Garantia:</b> {d.guaranteeType}</small>}
                     {movingIds.has(d.id)&&<span role="status">Salvando etapa…</span>}
@@ -2297,6 +2298,7 @@ function Kanban({
             {formStep===2&&(user.role==="admin"?<label>Responsável pelo atendimento<select name="assignedUserId" value={createAssignee} disabled={creating} onChange={event=>setCreateAssignee(event.target.value)}><option value="owner">Gestor TF</option>{members.filter(member=>member.active&&(member.partnerId||member.permissions.includes("atendimento"))).map(member=><option key={member.id} value={member.id}>{ /^(enilvia|enilva)\b/i.test(member.name.trim())?"Enilvia Pereira":/^(gg|ggv)\s*ve[ií]culos$/i.test((member.partnerName||member.name).trim())?"GG Veículos":member.partnerName||member.name}</option>)}</select><small>O responsável verá este atendimento. Você acompanha todos os cards e movimentações.</small></label>:<p>Responsável: {user.name}. Este atendimento também será acompanhado pelo gestor.</p>)}
             {formStep===1?<button className="tf-primary">Continuar</button>:<>
               <label>Nome completo<input name="name" autoFocus placeholder="Opcional" value={createForm.name} onChange={e=>setCreateForm(current=>({...current,name:e.target.value.toLocaleUpperCase("pt-BR")}))}/></label>
+              <label>{/proteção auto/i.test(selectedProduct)?"Associação":"Banco / instituição"}<select name="bank" value={createForm.bank} onChange={e=>setCreateForm(current=>({...current,bank:e.target.value}))}><option value="">Ainda não definido</option>{finalBankOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label>
               {isLegalDemand(selectedProduct)?<label>Tipo de processo<input name="operationType" value={createForm.operationType} onChange={e=>setCreateForm(current=>({...current,operationType:e.target.value}))} placeholder="Ex.: Execução extrajudicial"/></label>:selectedProduct==="Crédito com garantia"?<label>Tipo de garantia<select name="guaranteeType" value={createForm.guaranteeType} onChange={e=>setCreateForm(current=>({...current,guaranteeType:e.target.value}))}><option>Veículo</option><option>Imobiliário</option></select></label>:<label>Tipo de operação<select name="operationType" value={createForm.operationType||operationOptionsFor(selectedProduct)[0]} onChange={e=>setCreateForm(current=>({...current,operationType:e.target.value}))}>{operationOptionsFor(selectedProduct).map(option=><option key={option}>{option}</option>)}</select></label>}
               <label>CPF<input name="cpf" inputMode="numeric" maxLength={14} placeholder="Opcional" value={createForm.cpf} onChange={e=>setCreateForm(current=>({...current,cpf:maskCpf(e.target.value)}))}/></label>
               <label>Data de nascimento<input name="birthDate" inputMode="numeric" maxLength={10} placeholder="DD/MM/AAAA · opcional" value={createForm.birthDate} onChange={e=>setCreateForm(current=>({...current,birthDate:maskDate(e.target.value)}))}/></label>
@@ -2323,6 +2325,7 @@ function Kanban({
             <small>EDITAR ATENDIMENTO</small><h2>Dados do cliente</h2><p>Os dados complementares são opcionais.</p>
             <div className="tf-form-grid">
               <label>Nome completo<input required autoFocus value={editForm.name||""} onChange={e=>setEditForm(x=>({...x,name:e.target.value.toLocaleUpperCase("pt-BR")}))}/></label>
+              <label>{/proteção auto/i.test(editForm.product||"")?"Associação":"Banco / instituição"}<select value={editForm.bank||""} onChange={e=>setEditForm(x=>({...x,bank:e.target.value}))}><option value="">Ainda não definido</option>{editForm.bank&&!finalBankOptions.includes(editForm.bank)&&<option value={editForm.bank}>{editForm.bank}</option>}{finalBankOptions.map(option=><option key={option} value={option}>{option}</option>)}</select></label>
               <label>CPF<input inputMode="numeric" maxLength={14} value={editForm.cpf||""} onChange={e=>setEditForm(x=>({...x,cpf:maskCpf(e.target.value)}))}/></label>
               <label>Data de nascimento<input inputMode="numeric" maxLength={10} placeholder="DD/MM/AAAA" value={editForm.birthDate||""} onChange={e=>setEditForm(x=>({...x,birthDate:maskDate(e.target.value)}))}/></label>
               <label>Telefone / WhatsApp<input inputMode="tel" maxLength={15} value={editForm.phone||""} onChange={e=>setEditForm(x=>({...x,phone:maskPhone(e.target.value)}))}/></label>
