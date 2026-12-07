@@ -126,4 +126,27 @@ export const BANK_CONTACTS: Record<string, BankContactCard> = {
     { label: 'SAC cartão consignado / benefício', phone: '0800 772 5271' },
     { label: 'Ouvidoria', phone: '0800 725 7463', hours: 'seg. a sex., 9h às 18h' },
   ] },
+  '041': { site: 'https://www.banrisul.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'SAC', phone: '0800 646 1515', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 644 2200', hours: 'dias úteis, 9h às 17h' },
+  ] },
+  '004': { site: 'https://www.bnb.gov.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central de atendimento (capitais)', phone: '4020 0004' },
+    { label: 'Central de atendimento (demais localidades)', phone: '0800 033 0004' },
+    { label: 'SAC', phone: '0800 728 3030' },
+    { label: 'Ouvidoria', phone: '0800 033 3033' },
+  ] },
+  '069': { site: 'https://www.crefisa.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'SAC', phone: '0800 727 4884', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 703 8891', hours: 'dias úteis, 9h às 18h' },
+  ] },
+  '254': { site: 'https://www.paranabanco.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'SAC', phone: '0800 645 6090', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 645 6094' },
+  ] },
+  '390': { site: 'https://www.chevroletsf.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central de relacionamento (Chevrolet Serviços Financeiros)', phone: '0800 728 0613', hours: '24h' },
+    { label: 'SAC', phone: '0800 721 5394' },
+    { label: 'Ouvidoria', phone: '0800 722 6022' },
+  ] },
 };
