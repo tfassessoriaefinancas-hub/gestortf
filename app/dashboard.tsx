@@ -1892,9 +1892,15 @@ function Kanban({
   const reorderDeals=(sourceId:number,targetId:number)=>{setDealOrder(current=>{const next=current.filter(id=>id!==sourceId),targetIndex=next.indexOf(targetId);next.splice(targetIndex<0?next.length:targetIndex,0,sourceId);localStorage.setItem(`tf_kanban_order_${kanbanOwner}`,JSON.stringify(next));return next})};
   const pendingReturns = visibleDeals.filter((d)=>d.returnAt&&d.returnStatus!=="concluido");
   const todayReturns = pendingReturns.filter((d)=>d.returnAt!<=nowIso);
+  const pendingReturnCount=todayReturns.length;
+  useEffect(()=>{
+    if(!pendingReturnCount)return;
+    try{const key='tf-returns-alert-shown';if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');}catch{}
+    setShowReturns(true);
+  },[pendingReturnCount]);
   const futureDeals=pendingReturns.filter(d=>d.returnAt!>nowIso).sort((a,b)=>a.returnAt!.localeCompare(b.returnAt!));
   const scheduledReceivables=[...receivables].filter(item=>item.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
-  const pipelineDeals=visibleDeals.filter(d=>!pendingReturns.some(scheduled=>scheduled.id===d.id)).sort((a,b)=>{const first=dealOrder.indexOf(a.id),second=dealOrder.indexOf(b.id);return (first<0?Number.MAX_SAFE_INTEGER:first)-(second<0?Number.MAX_SAFE_INTEGER:second)});
+  const pipelineDeals=[...visibleDeals].sort((a,b)=>{const first=dealOrder.indexOf(a.id),second=dealOrder.indexOf(b.id);return (first<0?Number.MAX_SAFE_INTEGER:first)-(second<0?Number.MAX_SAFE_INTEGER:second)});
   const openReturn = (d:Deal) => {
     setReturnDeal(d);
     setReturnForm({returnAt:d.returnAt||"",returnReason:d.returnReason||"",returnNotes:d.returnNotes||"",phone:formatPhone(d.phone)==="Não informado"?"":formatPhone(d.phone)});
@@ -2183,7 +2189,7 @@ function Kanban({
                     {d.product==="Crédito com garantia"&&d.guaranteeType&&<small className="tf-card-detail"><b>Garantia:</b> {d.guaranteeType}</small>}
                     {movingIds.has(d.id)&&<span role="status">Salvando etapa…</span>}
                     {d.createdAt&&Number.isFinite(new Date(d.createdAt).getTime())&&<small className="tf-card-included">Incluído em {new Date(d.createdAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'America/Fortaleza'})}</small>}
-                    {d.returnAt&&d.returnStatus!=="concluido"&&<span className="tf-card-return"><Clock3/> {new Date(d.returnAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · {d.returnReason}</span>}
+                    {d.returnAt&&d.returnStatus!=="concluido"&&<span className={`tf-card-return ${d.returnAt<=nowIso?'due':''}`}>{d.returnAt<=nowIso&&<b>RETORNO PENDENTE · </b>}<Clock3/> {new Date(d.returnAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · {d.returnReason}</span>}
                     </div>
                     <div className="tf-card-footer">
                     <div className="tf-card-actions">
