@@ -41,3 +41,4 @@
 @keyframes stf-pulse{50%{box-shadow:0 0 0 6px rgba(217,83,79,.25)}}
 @media (max-width:600px){.stf-fab span{display:none}.stf-fab{padding:5px}.stf-panel{right:12px;bottom:84px}}
 @media print{.stf-fab,.stf-panel{display:none}}
+.stf-examples small { display: block; width: 100%; margin-bottom: 4px; color: #5f6b78; font-size: 12px; font-weight: 700; }

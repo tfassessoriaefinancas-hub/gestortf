@@ -3,36 +3,22 @@ import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import "./senhor-tf.css";
 
-// Senhor TF: assistente interno. Fala ou escreve um comando e ele executa no próprio sistema.
+// Senhor TF: assistente interno. Você escreve um comando e ele executa no próprio sistema.
 type FoundClient = { id: number; name: string; phone: string; category: string; lastOperation: string; bank: string; template: string; message: string };
 type Msg = { from: "eu" | "tf"; text: string; clients?: FoundClient[] };
-type Recognition = { lang: string; interimResults: boolean; continuous: boolean; start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
 
-const HELLO = "Olá, Thiago! Sou o Senhor TF. Me peça por voz ou por escrito, por exemplo: \"filtre 5 clientes do INSS para mandar bom dia\" ou \"mova o Diego para em fechamento\".";
-const EXAMPLES = ["Filtre 5 clientes do INSS para mandar bom dia", "Separe 10 clientes do FGTS sem contato há 60 dias", "Quem está em análise no Kanban?"];
+const HELLO = "Olá, Thiago. Sou o seu TF. Escreva o que você precisa, por exemplo: \"separe 10 clientes de INSS com contrato novo feito em janeiro de 2024\". Eu trago a lista com o WhatsApp de cada um.";
+const EXAMPLES = ["Separe 10 clientes de INSS com contrato novo feito em janeiro de 2024", "Selecione 5 clientes de financiamento feitos em 2024", "Separe 10 clientes do FGTS sem contato há 60 dias", "Quem está em análise no Kanban?"];
 const fmtDate = (d: string) => d ? d.split("-").reverse().join("/") : "";
 
-function speak(text: string) {
-  try {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/\n+/g, ". "));
-    u.lang = "pt-BR"; u.rate = 1.05;
-    window.speechSynthesis.speak(u);
-  } catch { /* voz é opcional */ }
-}
 
 export default function SenhorTF() {
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([{ from: "tf", text: HELLO }]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [voice, setVoice] = useState(true);
   const [done, setDone] = useState<Record<number, boolean>>({});
-  const recRef = useRef<Recognition | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
-  const canListen = typeof window !== "undefined" && ("webkitSpeechRecognition" in window || "SpeechRecognition" in window);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy]);
 
@@ -44,22 +30,12 @@ export default function SenhorTF() {
       const data = await r.json().catch(() => ({}));
       const reply = String(data.reply || data.error || "Não consegui responder agora. Tente de novo.");
       setMsgs(m => [...m, { from: "tf", text: reply, clients: data.clients }]);
-      if (voice) speak(reply);
       if (data.changed) window.dispatchEvent(new Event("focus"));
     } catch {
       setMsgs(m => [...m, { from: "tf", text: "Sem conexão com o sistema. Tente de novo." }]);
     } finally { setBusy(false); }
   };
 
-  const listen = () => {
-    if (listening) { recRef.current?.stop(); return; }
-    const Ctor = (window as unknown as Record<string, new () => Recognition>).SpeechRecognition || (window as unknown as Record<string, new () => Recognition>).webkitSpeechRecognition;
-    if (!Ctor) return;
-    const rec = new Ctor(); rec.lang = "pt-BR"; rec.interimResults = false; rec.continuous = false;
-    rec.onresult = e => { const said = Array.from(e.results).map(r => r[0].transcript).join(" "); setText(said); void send(said); };
-    rec.onend = () => setListening(false); rec.onerror = () => setListening(false);
-    recRef.current = rec; setListening(true); window.speechSynthesis?.cancel(); rec.start();
-  };
 
   // Boneco arrastável: a posição fica guardada neste navegador.
   const fabRef = useRef<HTMLButtonElement | null>(null);
@@ -105,7 +81,6 @@ export default function SenhorTF() {
       <header>
         <img src="/senhor-tf.png?v=2" alt="Senhor TF" />
         <div><b>Senhor TF</b><small>Assistente do Gestão TF</small></div>
-        <label className="stf-voice"><input type="checkbox" checked={voice} onChange={e => { setVoice(e.target.checked); if (!e.target.checked) window.speechSynthesis?.cancel(); }} /> Voz</label>
         <button type="button" onClick={() => setOpen(false)} aria-label="Fechar">×</button>
       </header>
       <div className="stf-body">
@@ -117,17 +92,17 @@ export default function SenhorTF() {
             <details><summary>Ver mensagem ({c.template})</summary><pre>{c.message}</pre></details>
             <div className="stf-actions">
               <a href={`https://wa.me/55${c.phone}?text=${encodeURIComponent(c.message)}`} target="_blank" rel="noreferrer">Abrir WhatsApp</a>
+              <a href={`tel:${c.phone}`}>Ligar</a>
               <button type="button" disabled={done[c.id]} onClick={() => void markContact(c)}>{done[c.id] ? "Contato efetuado ✓" : "Marcar contato"}</button>
             </div>
           </article>)}
         </div>)}
-        {msgs.length === 1 && <div className="stf-examples">{EXAMPLES.map(e => <button type="button" key={e} onClick={() => void send(e)}>{e}</button>)}</div>}
+        {msgs.length === 1 && <div className="stf-examples"><small>Exemplos (toque para usar):</small>{EXAMPLES.map(e => <button type="button" key={e} onClick={() => void send(e)}>{e}</button>)}</div>}
         {busy && <div className="stf-msg stf-tf"><p className="stf-typing">Senhor TF está pensando…</p></div>}
         <div ref={endRef} />
       </div>
       <form className="stf-input" onSubmit={e => { e.preventDefault(); void send(text); }}>
-        {canListen && <button type="button" className={`stf-mic${listening ? " is-on" : ""}`} onClick={listen} aria-label={listening ? "Parar de ouvir" : "Falar um comando"}>{listening ? "■" : "🎤"}</button>}
-        <input value={text} onChange={e => setText(e.target.value)} placeholder={listening ? "Ouvindo…" : "Fale ou escreva um comando"} aria-label="Comando para o Senhor TF" />
+        <input value={text} onChange={e => setText(e.target.value)} placeholder="Escreva um comando para o Sr. TF" aria-label="Comando para o Senhor TF" />
         <button type="submit" disabled={busy || !text.trim()}>Enviar</button>
       </form>
     </section>}
