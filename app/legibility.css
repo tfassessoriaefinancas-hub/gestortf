@@ -1008,3 +1008,48 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app .tf-carteira .cw-bank-logo { display: inline-flex !important; align-items: center; gap: 5px; }
 .tf-app .tf-carteira .cw-bank-logo img { width: 18px; height: 18px; object-fit: contain; flex: none; }
 .tf-app .tf-carteira .cw-bank-logo img.on-brand { padding: 3px; border-radius: 4px; box-sizing: border-box; }
+
+/* Parceiros: TF Assessoria & Finanças em caixa dourada completa; GG Veículos em caixa vermelha; nomes em branco */
+.tf-app .tf-partner-source-group.tf, .tf-app.tf-clean .tf-partner-source-group:not(.gg) { background: linear-gradient(135deg, #b8863b 0%, #d6aa5c 45%, #b07a30 100%) !important; border: 1px solid #a8743f !important; border-left: 0 !important; border-radius: 8px !important; }
+.tf-app .tf-partner-source-group.gg, .tf-app.tf-clean .tf-partner-source-group.gg { background: linear-gradient(135deg, #a5281b 0%, #c0392b 55%, #8e1f15 100%) !important; border: 1px solid #8e1f15 !important; border-left: 0 !important; border-radius: 8px !important; }
+.tf-app .tf-partner-source-group :is(b, small, span), .tf-app.tf-clean .tf-partner-source-group:not(.gg) :is(b, small, span), .tf-app.tf-clean .tf-partner-source-group.gg :is(b, small, span) { color: #fff !important; }
+.tf-app .tf-partner-source-group b { font-weight: 800 !important; letter-spacing: .04em; text-transform: uppercase; }
+.tf-app .tf-partner-source-group small { opacity: .9; font-weight: 700 !important; }
+.tf-app .tf-partner-metrics > div { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 10px !important; }
+.tf-app .tf-partner-metrics small { color: #5f6b78 !important; font-weight: 800 !important; letter-spacing: .06em; }
+.tf-app .tf-partner-metrics strong { color: #111827 !important; font-weight: 800 !important; }
+.tf-app .tf-partner-settlement em, .tf-app .tf-partner-body em { font-style: normal !important; }
+
+/* Bancos e financiamentos: logomarcas grandes e nítidas, cartões brancos */
+.tf-app .tf-banks article { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 12px !important; box-shadow: none !important; }
+.tf-app .tf-banks article > .tf-bank-logo { display: grid !important; place-items: center; width: 72px !important; min-width: 72px !important; height: 56px !important; padding: 0 !important; background: transparent !important; border: 0 !important; }
+.tf-app .tf-banks article > .tf-bank-logo img { width: 56px !important; height: 44px !important; object-fit: contain !important; image-rendering: auto; }
+.tf-app .tf-banks article > .tf-bank-logo img.on-brand { width: 48px !important; height: 48px !important; padding: 9px !important; border-radius: 12px !important; box-sizing: border-box; }
+.tf-app .tf-banks article > .tf-bank-logo > b { font-size: 18px; font-weight: 800; }
+.tf-app .tf-banks article b { color: #111827 !important; font-weight: 800 !important; }
+
+/* Simulação de liquidação antecipada: padrão branco do sistema, títulos escuros, destaques em azul e verde */
+.tf-app .tf-fc-page .tf-fc-hero { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 16px !important; box-shadow: none !important; }
+.tf-app .tf-fc-page .tf-fc-hero small { color: #1a73e8 !important; font-weight: 800 !important; letter-spacing: .08em; }
+.tf-app .tf-fc-page .tf-fc-hero h1 { color: #111827 !important; }
+.tf-app .tf-fc-page .tf-fc-hero p { color: #56606b !important; }
+.tf-app .tf-fc-page .tf-fc-panel { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 14px !important; box-shadow: none !important; color: #1f2a35 !important; }
+.tf-app .tf-fc-page .tf-fc-section-title > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #1a73e8 !important; color: #fff !important; }
+.tf-app .tf-fc-page .tf-fc-section-title > span svg { color: #fff !important; }
+.tf-app .tf-fc-page .tf-fc-section-title small { color: #1a73e8 !important; font-weight: 800 !important; letter-spacing: .08em; }
+.tf-app .tf-fc-page .tf-fc-section-title h2 { color: #111827 !important; font-weight: 800 !important; }
+.tf-app .tf-fc-page .tf-fc-help { color: #56606b !important; }
+.tf-app .tf-fc-page .tf-fc-field, .tf-app .tf-fc-page label { color: #1f2a35 !important; font-weight: 700; }
+.tf-app .tf-fc-page :is(input, select) { background: #fff !important; color: #111827 !important; border: 1px solid #d5dce5 !important; border-radius: 8px !important; min-height: 40px; }
+.tf-app .tf-fc-page .tf-fc-contract-summary > span, .tf-app .tf-fc-page .tf-fc-result-total > * { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 10px !important; }
+.tf-app .tf-fc-page .tf-fc-contract-summary small, .tf-app .tf-fc-page .tf-fc-result-total small { color: #5f6b78 !important; font-weight: 800 !important; letter-spacing: .06em; }
+.tf-app .tf-fc-page .tf-fc-contract-summary b, .tf-app .tf-fc-page .tf-fc-result-total b { color: #111827 !important; font-weight: 800 !important; }
+.tf-app .tf-fc-page .discount, .tf-app .tf-fc-page .discount :is(b, strong) { color: #1d6b43 !important; }
+.tf-app .tf-fc-page .pay, .tf-app .tf-fc-page .pay :is(b, strong) { color: #1a73e8 !important; }
+.tf-app .tf-fc-page .tf-fc-simple-table { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 10px !important; overflow: hidden; }
+.tf-app .tf-fc-page .tf-fc-simple-table :is(th) { background: #f1f4f8 !important; color: #3d4a57 !important; font-weight: 800 !important; }
+.tf-app .tf-fc-page .tf-fc-simple-table :is(td) { color: #1f2a35 !important; border-color: #edf0f4 !important; }
+.tf-app .tf-fc-page .tf-fc-order button, .tf-app .tf-fc-page .tf-fc-icon-action { background: #fff !important; border: 1px solid #d9dee5 !important; color: #2b3640 !important; border-radius: 8px !important; font-weight: 800 !important; }
+.tf-app .tf-fc-page .tf-fc-order button.active, .tf-app .tf-fc-page .tf-fc-order button[aria-pressed="true"] { background: #1a73e8 !important; border-color: #1a73e8 !important; color: #fff !important; }
+.tf-app .tf-fc-page .tf-fc-reference { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 10px !important; color: #1f2a35 !important; }
+.tf-app .tf-fc-page em { font-style: normal !important; }
