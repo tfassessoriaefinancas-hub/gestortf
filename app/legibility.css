@@ -728,3 +728,15 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 @media (max-width: 700px) { #tf-client-operations dl { grid-template-columns: 1fr 1fr !important; } #tf-client-operations .tf-operation-card-head { flex-direction: column !important; } }
 #tf-client-operations .tf-operation-card-head > span:first-child { display: grid !important; gap: 3px !important; min-width: 0; }
 #tf-client-operations .tf-operation-card-head > span:first-child b { display: block; }
+
+/* Carteira: caixa de Filtros clara e legível (sem fundo escuro nem letra branca) */
+.tf-app .tf-carteira .cw-pop { background: #fff !important; border: 1px solid #e3e8ef !important; box-shadow: 0 20px 48px -12px #1c243440 !important; backdrop-filter: none !important; color: #1f2a35 !important; }
+.tf-app .tf-carteira .cw-pop :is(.cw-field-title, .cw-grid label, .cw-checks label) { color: #1f2a35 !important; font-weight: 700 !important; }
+.tf-app .tf-carteira .cw-pop .cw-field-title { font-size: 13px !important; text-transform: uppercase; letter-spacing: .04em; color: #5f6b78 !important; }
+.tf-app .tf-carteira .cw-pop .cw-chips button { background: #fff !important; border: 1px solid #d9dee5 !important; color: #2b3640 !important; border-radius: 5px !important; font-weight: 700 !important; }
+.tf-app .tf-carteira .cw-pop .cw-chips button.active { background: #7d97ad !important; border-color: #6c879d !important; color: #fff !important; }
+.tf-app .tf-carteira .cw-pop select { background: #fff !important; color: #1f2a35 !important; border: 1px solid #d5dce5 !important; border-radius: 8px !important; min-height: 38px; padding: 0 10px; }
+.tf-app .tf-carteira .cw-pop select option { background: #fff !important; color: #1f2a35 !important; }
+.tf-app .tf-carteira .cw-pop input[type="checkbox"] { accent-color: #7d97ad; width: 16px; height: 16px; }
+.tf-app .tf-carteira .cw-pop footer { border-top: 1px solid #edf0f4 !important; }
+.tf-app .tf-carteira .cw-pop footer button:not(.tf-primary) { background: #fff !important; border: 1px solid #d9dee5 !important; color: #2b3640 !important; }
