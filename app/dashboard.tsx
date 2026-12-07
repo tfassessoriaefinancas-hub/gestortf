@@ -1891,7 +1891,8 @@ function Kanban({
   useEffect(()=>{const ids=visibleDeals.map(deal=>deal.id);let stored:number[]=[];try{stored=JSON.parse(localStorage.getItem(`tf_kanban_order_${kanbanOwner}`)||"[]")}catch{}setDealOrder([...stored.filter(id=>ids.includes(id)),...ids.filter(id=>!stored.includes(id))])},[kanbanOwner,deals]);
   const reorderDeals=(sourceId:number,targetId:number)=>{setDealOrder(current=>{const next=current.filter(id=>id!==sourceId),targetIndex=next.indexOf(targetId);next.splice(targetIndex<0?next.length:targetIndex,0,sourceId);localStorage.setItem(`tf_kanban_order_${kanbanOwner}`,JSON.stringify(next));return next})};
   const pendingReturns = visibleDeals.filter((d)=>d.returnAt&&d.returnStatus!=="concluido");
-  const todayReturns = pendingReturns.filter((d)=>d.returnAt!<=nowIso);
+  const returnWindowStart = (()=>{const day=new Date(`${nowIso.slice(0,10)}T12:00:00`);day.setDate(day.getDate()-2);return `${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`;})();
+  const todayReturns = pendingReturns.filter((d)=>d.returnAt!<=nowIso&&d.returnAt!.slice(0,10)>=returnWindowStart);
   const pendingReturnCount=todayReturns.length;
   useEffect(()=>{
     if(!pendingReturnCount)return;
@@ -2458,7 +2459,7 @@ function Kanban({
         {closureError&&<p className="tf-form-error" role="alert">{closureError}</p>}
         <div className="tf-modal-actions"><button type="button" className="tf-secondary" disabled={closing} onClick={()=>setClosingDeal(null)}>Voltar</button><button className="tf-primary" disabled={closing}>{closing?'Salvando…':'Encerrar e guardar histórico'}</button></div>
       </form></div>}
-      {returnDeal&&<div className="tf-modal-back"><form className="tf-modal tf-return-modal" onSubmit={saveReturn}>
+      {returnDeal&&<div className="tf-modal-back tf-modal-on-top"><form className="tf-modal tf-return-modal" onSubmit={saveReturn}>
         <button type="button" className="tf-modal-close" onClick={()=>setReturnDeal(null)}>×</button>
         <small>ACOMPANHAMENTO DO CLIENTE</small><h2>Agendar retorno</h2><p>{returnDeal.name} · {returnDeal.product}</p>
         <label>Telefone / WhatsApp<input inputMode="tel" maxLength={15} value={returnForm.phone} onChange={e=>setReturnForm(x=>({...x,phone:maskPhone(e.target.value)}))} required/></label>
@@ -2467,7 +2468,7 @@ function Kanban({
         <label>O que foi conversado<textarea value={returnForm.returnNotes} onChange={e=>setReturnForm(x=>({...x,returnNotes:e.target.value}))} placeholder="Registre as observações da conversa" required/></label>
         <button className="tf-primary">Salvar retorno</button>
       </form></div>}
-      {historyDeal&&<div className="tf-modal-back"><div className="tf-modal tf-history-modal">
+      {historyDeal&&<div className="tf-modal-back tf-modal-on-top"><div className="tf-modal tf-history-modal">
         <button type="button" className="tf-modal-close" onClick={()=>setHistoryDeal(null)}>×</button>
         <small>HISTÓRICO DO CLIENTE</small><h2>{historyDeal.name}</h2><p>CPF {formatCpf(historyDeal.cpf)} · {historyDeal.product}</p>
         <div className="tf-history-list">{(historyDeal.history||[]).slice().reverse().map((h,i)=><article key={i}><i><History/></i><div><b>{h.type==='retorno_concluido'?'Retorno concluído':'Retorno agendado'}</b><small>{new Date(h.at).toLocaleString('pt-BR')}</small><p>{h.conversation||h.reason||'Sem observações'}</p>{h.returnAt&&<em>Próximo contato: {new Date(h.returnAt).toLocaleString('pt-BR')}</em>}</div></article>)}{!(historyDeal.history||[]).length&&<p className="tf-no-history">Nenhum registro de conversa ainda.</p>}</div>
@@ -2475,7 +2476,7 @@ function Kanban({
       {showReturns&&<div className="tf-modal-back"><div className="tf-modal tf-modal-wide tf-returns-modal">
         <button type="button" className="tf-modal-close" onClick={()=>setShowReturns(false)}>×</button>
         <small>RETORNOS DO DIA E ATRASADOS</small><h2>Clientes para atender</h2>
-        <div className="tf-returns-list">{todayReturns.map(d=><article key={d.id} className={d.returnAt!<nowIso?'overdue':''}><header><div><b>{d.name}</b><small>{formatPhone(d.phone)} · CPF {formatCpf(d.cpf)} · {d.product}</small></div><em>{d.returnAt!<nowIso?'ATRASADO':'HOJE'} · {new Date(d.returnAt!).toLocaleString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</em></header><p><b>Última conversa:</b> {d.lastConversation||d.returnNotes||'Sem observações'}</p><p><b>Motivo:</b> {d.returnReason}</p><div className="tf-resume-flow"><label>Reiniciar o atendimento em<select value={resumeStages[d.id]||'atendimento'} onChange={e=>setResumeStages(s=>({...s,[d.id]:e.target.value}))}>{columns.filter(([stage])=>stage!=='finalizado').map(([stage,name])=><option key={stage} value={stage}>{name}</option>)}</select></label><button className="tf-primary" onClick={()=>resumeFlow(d)}>Reiniciar fluxo</button></div><footer><button disabled={!digits(d.phone)} onClick={()=>window.open(`https://wa.me/55${digits(d.phone)}`,'_blank')}><MessageCircle/> WhatsApp</button><button disabled={!digits(d.phone)} onClick={()=>{window.location.href=`tel:${digits(d.phone)}`}}><Phone/> Ligar</button><button onClick={()=>setHistoryDeal(d)}><History/> Histórico</button><a href={calendarUrl(d)} target="_blank" rel="noreferrer"><CalendarDays/> Google Agenda</a><button onClick={()=>completeReturn(d)}><CheckCircle2/> Concluir sem retornar</button><button onClick={()=>openReturn(d)}><Clock3/> Reagendar</button></footer></article>)}</div>
+        <div className="tf-returns-list">{todayReturns.map(d=><article key={d.id} className={d.returnAt!<nowIso?'overdue':''}><header><div><b>{d.name}</b><small>{formatPhone(d.phone)} · CPF {formatCpf(d.cpf)} · {d.product}</small></div><em>{d.returnAt!<nowIso?'ATRASADO':'HOJE'} · {new Date(d.returnAt!).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</em></header><p><b>Última conversa:</b> {d.lastConversation||d.returnNotes||'Sem observações'}</p><p><b>Motivo:</b> {d.returnReason}</p><div className="tf-resume-flow"><label>Reiniciar o atendimento em<select value={resumeStages[d.id]||'atendimento'} onChange={e=>setResumeStages(s=>({...s,[d.id]:e.target.value}))}>{columns.filter(([stage])=>stage!=='finalizado').map(([stage,name])=><option key={stage} value={stage}>{name}</option>)}</select></label><button className="tf-primary" onClick={()=>resumeFlow(d)}>Reiniciar fluxo</button></div><footer><button disabled={!digits(d.phone)} onClick={()=>window.open(`https://wa.me/55${digits(d.phone)}`,'_blank')}><MessageCircle/> WhatsApp</button><button disabled={!digits(d.phone)} onClick={()=>{window.location.href=`tel:${digits(d.phone)}`}}><Phone/> Ligar</button><button onClick={()=>setHistoryDeal(d)}><History/> Histórico</button><a href={calendarUrl(d)} target="_blank" rel="noreferrer"><CalendarDays/> Google Agenda</a><button onClick={()=>completeReturn(d)}><CheckCircle2/> Concluir sem retornar</button><button onClick={()=>openReturn(d)}><Clock3/> Reagendar</button></footer></article>)}</div>
       </div></div>}
       {confirmAction && (
         <div

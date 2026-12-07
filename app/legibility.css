@@ -619,3 +619,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app.tf-clean :is(.tf-primary, .cw-cats button.active, .tf-partner-additional button:not(.tf-remove-additional)):hover,
 .tf-app.theme-classic .tf-primary:hover { background: #6c879d !important; }
 .tf-app.tf-clean .tf-primary :is(svg, span, b) { color: #fff !important; }
+
+/* 37. Reagendar e Histórico abertos a partir da lista de retornos ficam por cima dela */
+.tf-modal-back.tf-modal-on-top { z-index: 120 !important; }
