@@ -752,3 +752,4 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app .tf-carteira .cw-pop .cw-checks label { display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; margin: 0 !important; font-size: 14px !important; font-weight: 600 !important; text-transform: none !important; color: #1f2a35 !important; }
 .tf-app .tf-carteira .cw-pop footer { display: flex !important; justify-content: space-between !important; gap: 10px; margin-top: 18px !important; padding-top: 14px !important; }
 @media (max-width: 620px) { .tf-app .tf-carteira .cw-pop { position: fixed !important; left: 3vw !important; right: 3vw !important; top: 80px !important; width: auto !important; } .tf-app .tf-carteira .cw-pop .cw-grid { grid-template-columns: 1fr !important; } }
+.tf-app .tf-carteira .cw-pop .cw-checks { justify-content: flex-start !important; }
