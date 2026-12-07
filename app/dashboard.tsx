@@ -381,15 +381,16 @@ const serviceCatalog: Array<{name:string;icon:LucideIcon;tone:string;subtopics:s
   {name:"Proteção Auto",icon:ShieldCheck,tone:"cyan",subtopics:["Assistência 24 horas","Proteção veicular","Rastreamento","Roubo, furto e colisão"]},
   {name:"Seguros",icon:Umbrella,tone:"teal",subtopics:["Seguro auto","Seguro empresarial","Seguro residencial","Seguro de vida","Seguro garantia","Seguro prestamista"]},
 ].sort((a,b)=>serviceOrder.indexOf(a.name)-serviceOrder.indexOf(b.name));
+// Cores vivas e profissionais para o gráfico de pizza do Painel de Gestão.
 const distributionColors: Record<string, string> = {
-  rose: "#b87870",
-  gold: "#c9a35e",
-  blue: "#7189a9",
-  violet: "#9d79b9",
-  cyan: "#6fa9b7",
-  green: "#6da07f",
-  orange: "#d19a53",
-  teal: "#4f9b91",
+  rose: "#e5484d",
+  gold: "#f5a524",
+  blue: "#1a73e8",
+  violet: "#7c5cff",
+  cyan: "#12b5cb",
+  green: "#2e9e5b",
+  orange: "#fb8c00",
+  teal: "#0e9f8f",
 };
 const donutSlicePath = (start: number, end: number) => {
   const cx = 160,
@@ -1412,15 +1413,15 @@ function Home({
                 <defs>
                   {Object.entries(distributionColors).map(([tone, color]) => (
                     <linearGradient key={tone} id={`tf-gradient-${tone}`} x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor={color} />
-                      <stop offset="0.48" stopColor={color} stopOpacity="0.96" />
-                      <stop offset="1" stopColor="#171713" stopOpacity="0.78" />
+                      <stop offset="0" stopColor={color} stopOpacity="0.82" />
+                      <stop offset="0.55" stopColor={color} />
+                      <stop offset="1" stopColor={color} />
                     </linearGradient>
                   ))}
                   <radialGradient id="tf-chart-core" cx="38%" cy="28%" r="78%">
-                    <stop offset="0" stopColor="#2b2519" />
-                    <stop offset="0.52" stopColor="#11120f" />
-                    <stop offset="1" stopColor="#050605" />
+                    <stop offset="0" stopColor="#ffffff" />
+                    <stop offset="0.7" stopColor="#ffffff" />
+                    <stop offset="1" stopColor="#f1f4f8" />
                   </radialGradient>
                 </defs>
                 <ellipse className="tf-pie-shadow" cx="160" cy="260" rx="104" ry="13" />
@@ -1473,8 +1474,8 @@ function Home({
                     onClick={() => setSelectedDistribution(selectedDistribution === item.name ? null : item.name)}
                     aria-pressed={selectedDistribution === item.name}
                   >
-                    <span>{item.name}<small>{brl(item.value)} · {item.count} contrato{item.count === 1 ? "" : "s"}</small></span>
-                    <b>{item.percent}%</b>
+                    <span>{item.name}<small>{brl(item.value)} · {item.count} contrato{item.count === 1 ? "" : "s"}</small><i className="tf-pie-bar"><i style={{ width: `${item.percent}%`, background: distributionColors[item.tone] || "#1a73e8" }} /></i></span>
+                    <b style={{ color: distributionColors[item.tone] || "#1a73e8" }}>{item.percent}%</b>
                   </button>
                 </li>
               ))}

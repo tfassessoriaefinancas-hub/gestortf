@@ -907,3 +907,43 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app.tf-clean .tf-kanban .tf-card-bank-corner.on-brand { padding: 4px; border-radius: 7px; box-sizing: border-box; }
 .tf-app.tf-clean .tf-kanban .tf-card-body.has-bank-corner .tf-card-heading { padding-right: 34px; }
 .tf-app.tf-clean .tf-kanban .tf-card-bank-name { display: inline-flex; align-items: center; min-width: 0; padding: 4px 9px; border: 1px solid #d9dee5; border-radius: 5px; background: #fff; color: #1f2a35 !important; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Painel de Gestão repaginado: cartões brancos, números em destaque e gráfico de pizza vivo e profissional */
+.tf-app .tf-command-hero { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 16px !important; box-shadow: none !important; }
+.tf-app .tf-command-hero :is(h1) { color: #111827 !important; }
+.tf-app .tf-command-hero :is(p, small) { color: #56606b !important; }
+.tf-app .tf-kpi-strip { gap: 12px !important; }
+.tf-app .tf-kpi-strip > article { background: #fff !important; border: 1px solid #e3e8ef !important; border-top: 4px solid #1a73e8 !important; border-radius: 12px !important; box-shadow: none !important; }
+.tf-app .tf-kpi-strip > article:nth-child(2) { border-top-color: #2e9e5b !important; }
+.tf-app .tf-kpi-strip > article:nth-child(3) { border-top-color: #f5a524 !important; }
+.tf-app .tf-kpi-strip > article:nth-child(4) { border-top-color: #7c5cff !important; }
+.tf-app .tf-kpi-strip > article:nth-child(5) { border-top-color: #12b5cb !important; }
+.tf-app .tf-kpi-strip > article button { background: transparent !important; }
+.tf-app .tf-kpi-strip > article small { color: #5f6b78 !important; font-weight: 800 !important; letter-spacing: .06em; }
+.tf-app .tf-kpi-strip > article strong { color: #111827 !important; font-weight: 800 !important; font-variant-numeric: tabular-nums; }
+.tf-app .tf-kpi-strip > article span { color: #56606b !important; }
+.tf-app .tf-kpi-strip > article em { color: #1a73e8 !important; font-style: normal; font-weight: 800; }
+.tf-app :is(.tf-month-comparison, .tf-operation-board, .tf-result-card, .tf-quick-panel) { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 16px !important; box-shadow: none !important; }
+.tf-app :is(.tf-month-comparison, .tf-operation-board, .tf-result-card, .tf-quick-panel) h2 { color: #111827 !important; }
+.tf-app :is(.tf-month-comparison, .tf-operation-board, .tf-result-card, .tf-quick-panel) header small { color: #1a73e8 !important; font-weight: 800 !important; letter-spacing: .08em; }
+.tf-app .tf-result-card header button, .tf-app .tf-operation-board header button { background: #fff !important; border: 1px solid #d9dee5 !important; border-radius: 8px !important; color: #1a73e8 !important; font-weight: 800 !important; }
+.tf-app .tf-premium-donut { position: relative; background: transparent !important; }
+.tf-app .tf-pie-svg path { stroke: #fff; stroke-width: 2.5; transition: transform .2s ease, filter .2s ease; transform-origin: 160px 135px; cursor: pointer; }
+.tf-app .tf-pie-svg path.active { transform: scale(1.045); filter: drop-shadow(0 6px 10px rgba(17, 24, 39, .22)); }
+.tf-app .tf-pie-svg .tf-pie-depth path { filter: brightness(.78); stroke: none; transform: translateY(7px); }
+.tf-app .tf-pie-svg .tf-pie-shadow { fill: rgba(17, 24, 39, .12) !important; }
+.tf-app .tf-pie-svg .tf-pie-core { filter: drop-shadow(0 2px 6px rgba(17, 24, 39, .12)); }
+.tf-app .tf-pie-svg .tf-pie-percent { fill: #fff !important; font-size: 13px !important; font-weight: 800 !important; paint-order: stroke; stroke: rgba(0, 0, 0, .18); stroke-width: 2px; text-anchor: middle; dominant-baseline: middle; }
+.tf-app .tf-main .tf-pie-center small { color: #5f6b78 !important; font-size: 10px !important; font-weight: 800 !important; letter-spacing: .06em; text-transform: uppercase; }
+.tf-app .tf-main .tf-pie-center strong { color: #111827 !important; font-weight: 800 !important; }
+.tf-app .tf-main .tf-pie-center b { color: #2e9e5b !important; font-weight: 800 !important; }
+.tf-app .tf-main .tf-pie-center span { color: #5f6b78 !important; font-size: 9.5px !important; font-weight: 700; }
+.tf-app .tf-result-card ul { display: grid !important; gap: 6px !important; }
+.tf-app .tf-result-card ul li { background: #fff !important; border: 1px solid #edf0f4 !important; border-radius: 10px !important; }
+.tf-app .tf-result-card ul li.selected { border-color: #1a73e8 !important; box-shadow: 0 0 0 2px #1a73e81f; }
+.tf-app .tf-result-card ul li button { background: transparent !important; color: #1f2a35 !important; }
+.tf-app .tf-result-card ul li button span { color: #1f2a35 !important; font-weight: 800 !important; }
+.tf-app .tf-result-card ul li button small { display: block; color: #56606b !important; font-weight: 600 !important; }
+.tf-app .tf-result-card ul li button b { font-size: 15px !important; font-weight: 800 !important; }
+.tf-app .tf-pie-bar { display: block; height: 5px; margin-top: 6px; border-radius: 999px; background: #eef1f4; overflow: hidden; }
+.tf-app .tf-pie-bar > i { display: block; height: 100%; border-radius: 999px; }
