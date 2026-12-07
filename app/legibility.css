@@ -884,3 +884,10 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 #tf-activity-list > article > footer button.danger { color: #b3413a !important; border-color: #f0c9c4 !important; }
 #tf-activity-list > article > footer .done { display: inline-flex; align-items: center; padding: 0 12px; min-height: 34px; border-radius: 6px; background: #2e8b4e; color: #fff !important; font-weight: 800; font-size: 13px; }
 @media (max-width: 700px) { #tf-activity-summary { grid-template-columns: 1fr !important; } #tf-activity-list > article { grid-template-columns: 40px minmax(0, 1fr) !important; grid-template-areas: "icon body" "icon time" "foot foot" !important; } #tf-activity-list > article > time { align-items: flex-start; text-align: left; } }
+/* Banco sempre ao lado (logo + nome na mesma linha), sem aumentar a caixa */
+.tf-app .tf-op-bank { display: inline-flex !important; flex-wrap: nowrap !important; align-items: center !important; gap: 6px !important; max-width: 100%; white-space: nowrap; vertical-align: middle; }
+.tf-app .tf-op-bank > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-app .tf-op-bank img { flex: none; }
+.tf-app.tf-clean .tf-kanban .tf-card-product-row { flex-wrap: nowrap !important; min-width: 0; }
+.tf-app.tf-clean .tf-kanban .tf-card-product-row .tf-card-product { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip { flex: 0 1 auto; min-width: 0; }
