@@ -987,3 +987,24 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 #tf-client-sheet .tf-history-list :is(h3, p) { color: #1f2a35 !important; }
 #tf-client-sheet .tf-history-list small { color: #5f6b78 !important; }
 @media (max-width: 700px) { #tf-client-sheet .tf-identity { grid-template-columns: 1fr 1fr !important; } #tf-client-sheet .tf-summary { grid-template-columns: 1fr !important; } }
+
+/* Financeiro, Comissões e Relatórios no mesmo padrão: sem itálico, situação em etiqueta CAIXA ALTA, banco com logo + nome */
+.tf-app .tf-main :is(.tf-commission, .tf-finance-comparison, .tf-report-groups, .tf-op-table, .tf-partner-settlement) em { font-style: normal !important; }
+.tf-app .tf-main .tf-commission > div { align-items: center !important; }
+.tf-app .tf-main .tf-commission > div > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tf-app .tf-main .tf-commission > div > span b { color: #111827 !important; font-weight: 800 !important; }
+.tf-app .tf-main .tf-commission > div > span small { color: #56606b !important; font-size: 12px !important; }
+.tf-app .tf-main .tf-commission > div > span strong { color: #1d6b43 !important; font-weight: 800 !important; }
+.tf-app .tf-main em.tf-op-status { display: inline-flex !important; align-items: center; justify-content: center; width: auto !important; min-width: 96px !important; height: auto !important; padding: 5px 10px !important; border: 0 !important; border-radius: 5px !important; color: #fff !important; font-size: 11px !important; font-weight: 800 !important; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; align-self: center; }
+.tf-app .tf-main em.tf-op-status.good { background: #2e8b4e !important; }
+.tf-app .tf-main em.tf-op-status.wait { background: #c27c0e !important; }
+.tf-app .tf-main em.tf-op-status.bad { background: #c0392b !important; }
+.tf-app .tf-main .tf-bank-line { display: inline-flex !important; align-items: center; flex-wrap: wrap; gap: 6px; }
+.tf-app .tf-main .tf-bank-line .tf-op-bank { font-weight: 700; color: #1f2a35 !important; }
+.tf-app .tf-main .tf-bank-line .tf-op-bank img { width: 18px; height: 18px; object-fit: contain; }
+.tf-app .tf-main .tf-bank-line .tf-op-bank img.on-brand, .tf-app .tf-partner-cell .tf-op-bank img.on-brand { padding: 3px; border-radius: 4px; box-sizing: border-box; }
+.tf-app .tf-partner-cell .tf-op-bank img { width: 18px; height: 18px; object-fit: contain; }
+.tf-app .tf-finance-comparison article header em, .tf-app .tf-main .tf-finance-comparison em { padding: 4px 9px !important; border-radius: 5px !important; background: #eef1f4 !important; color: #3d4a57 !important; font-size: 11px !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .05em; }
+.tf-app .tf-carteira .cw-bank-logo { display: inline-flex !important; align-items: center; gap: 5px; }
+.tf-app .tf-carteira .cw-bank-logo img { width: 18px; height: 18px; object-fit: contain; flex: none; }
+.tf-app .tf-carteira .cw-bank-logo img.on-brand { padding: 3px; border-radius: 4px; box-sizing: border-box; }

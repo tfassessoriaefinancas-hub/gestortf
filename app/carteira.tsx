@@ -7,6 +7,16 @@ import {
 } from "../lib/carteira";
 import { formatMoney } from "../lib/money";
 import "./carteira.css";
+import { bankInfo, normBank } from "../lib/banks";
+
+// Banco com a logomarca ao lado do nome (mesmo padrão do resto do sistema).
+const CW_LOGOS = new Set(["001","003","004","033","041","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
+const CW_WHITE = new Set(["077","237","290","318","336","341","422","707"]);
+function CarteiraBank({ value }: { value: string }) {
+  const info = bankInfo(value);
+  const name = info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, "");
+  return <span className="cw-bank cw-bank-logo" title={value}>{info && CW_LOGOS.has(info.code) && <img src={`/bank-logos/${info.code}.svg`} alt="" width={18} height={18} className={CW_WHITE.has(info.code) ? "on-brand" : ""} style={CW_WHITE.has(info.code) ? { background: info.color } : undefined} />}{name}</span>;
+}
 
 // Uma cor para cada serviço (abas da Carteira).
 const CAT_COLORS = ["#2f6fb2", "#1b8a7c", "#c27c0e", "#6d5bd0", "#a5281b", "#2e8b4e", "#0e7490", "#b4537a", "#5a6b7d", "#8a5a00", "#3f51b5", "#00897b"];
@@ -365,7 +375,7 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
         return <li key={i} className={`sit-${o.sit}${opMatches && !opMatches(o) ? " is-dim" : ""}${head ? " has-year" : ""}`} data-year={head ? y : undefined}>
           <time>{o.date ? <><b>{o.date.slice(8, 10)}</b>{MESES[Number(o.date.slice(5, 7)) - 1]}</> : "—"}</time>
           <i aria-hidden="true" />
-          <div className="cw-op-main"><p className="cw-op-title"><strong>{o.tipo || "Operação"}</strong>{o.bank && <span className="cw-bank">{o.bank}</span>}<span className="cw-op-cat">{CARTEIRA_SHORT[o.cat as keyof typeof CARTEIRA_SHORT] || o.cat}</span></p>
+          <div className="cw-op-main"><p className="cw-op-title"><strong>{o.tipo || "Operação"}</strong>{o.bank && <CarteiraBank value={o.bank} />}<span className="cw-op-cat">{CARTEIRA_SHORT[o.cat as keyof typeof CARTEIRA_SHORT] || o.cat}</span></p>
             {original && <p className="cw-op-original">{original}</p>}
             <p className="cw-op-meta"><span className={`cw-sit sit-${o.sit}`}>{o.status && o.sit !== "sem" ? o.status : "Sem situação"}</span>{o.producer && <span>Corretor {o.producer}</span>}{o.promoter && <span>Promotora {o.promoter}</span>}</p></div>
           <div className="cw-op-value">{o.value ? <b>{brl(o.value)}</b> : null}<small>{terms}</small></div>

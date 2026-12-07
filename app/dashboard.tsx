@@ -2670,7 +2670,7 @@ function PartnerOperationRow({row,client,partner,onUpdated}:{row:Operation;clien
       finally{setSaving(false);}
     });
   };
-  return <div className="tf-partner-operation-row"><div className="tf-partner-cell" data-label="Cliente / CPF"><span title={client?.name||'Cliente'}>{client?.name||'Cliente'}</span><small>{formatCpf(client?.cpf||'')}</small></div><div className="tf-partner-cell" data-label="Banco / produto"><span title={row.bank}>{row.bank}</span><small title={row.product}>{row.product}</small></div><div className="tf-partner-cell tf-partner-financed" data-label="Financiado / pagamento"><b>{brl(row.value)}</b><small>{row.paidDate?fmt(row.paidDate):'—'}</small></div><b data-label="Comissão bruta">{brl(calculation.gross)}</b><label data-label="ILA % / desconto"><input aria-label={`ILA de ${client?.name||'cliente'}`} inputMode="decimal" value={ilaRate} onBlur={save} onChange={event=>{setIlaRate(event.target.value.replace(/[^\d,.]/g,''));setSaved(false)}}/><small>{brl(calculation.ilaValue)}</small></label><b data-label="Após ILA">{brl(calculation.afterIla)}</b><label data-label="Nota % / desconto"><input aria-label={`Taxa da nota de ${client?.name||'cliente'}`} inputMode="decimal" value={invoiceRate} onBlur={save} onChange={event=>{setInvoiceRate(event.target.value.replace(/[^\d,.]/g,''));setSaved(false)}}/><small>{brl(calculation.invoiceFee)}</small></label><b data-label="Crédito líquido">{brl(calculation.net)}</b><div className="tf-partner-notes"><label data-label="Veículo"><input type="text" title={vehicleName} aria-label={`Veículo de ${client?.name||'cliente'}`} placeholder="Nome do veículo" value={vehicleName} onChange={event=>{setVehicleName(event.target.value);setSaved(false)}} onBlur={save}/></label><label data-label="Observação" className="tf-partner-observation"><input type="text" title={observation} aria-label={`Observação de ${client?.name||'cliente'}`} placeholder="Observação" value={observation} onChange={event=>{setObservation(event.target.value);setSaved(false)}} onBlur={save}/></label><small role="status">{error|| (saving?'Salvando…':saved?'Salvo ✓':'')}</small></div></div>;
+  return <div className="tf-partner-operation-row"><div className="tf-partner-cell" data-label="Cliente / CPF"><span title={client?.name||'Cliente'}>{client?.name||'Cliente'}</span><small>{formatCpf(client?.cpf||'')}</small></div><div className="tf-partner-cell" data-label="Banco / produto"><span title={row.bank}>{row.bank?<OperationBank value={row.bank}/>:"—"}</span><small title={row.product}>{row.product}</small></div><div className="tf-partner-cell tf-partner-financed" data-label="Financiado / pagamento"><b>{brl(row.value)}</b><small>{row.paidDate?fmt(row.paidDate):'—'}</small></div><b data-label="Comissão bruta">{brl(calculation.gross)}</b><label data-label="ILA % / desconto"><input aria-label={`ILA de ${client?.name||'cliente'}`} inputMode="decimal" value={ilaRate} onBlur={save} onChange={event=>{setIlaRate(event.target.value.replace(/[^\d,.]/g,''));setSaved(false)}}/><small>{brl(calculation.ilaValue)}</small></label><b data-label="Após ILA">{brl(calculation.afterIla)}</b><label data-label="Nota % / desconto"><input aria-label={`Taxa da nota de ${client?.name||'cliente'}`} inputMode="decimal" value={invoiceRate} onBlur={save} onChange={event=>{setInvoiceRate(event.target.value.replace(/[^\d,.]/g,''));setSaved(false)}}/><small>{brl(calculation.invoiceFee)}</small></label><b data-label="Crédito líquido">{brl(calculation.net)}</b><div className="tf-partner-notes"><label data-label="Veículo"><input type="text" title={vehicleName} aria-label={`Veículo de ${client?.name||'cliente'}`} placeholder="Nome do veículo" value={vehicleName} onChange={event=>{setVehicleName(event.target.value);setSaved(false)}} onBlur={save}/></label><label data-label="Observação" className="tf-partner-observation"><input type="text" title={observation} aria-label={`Observação de ${client?.name||'cliente'}`} placeholder="Observação" value={observation} onChange={event=>{setObservation(event.target.value);setSaved(false)}} onBlur={save}/></label><small role="status">{error|| (saving?'Salvando…':saved?'Salvo ✓':'')}</small></div></div>;
 }
 function PartnerSettlement({partner,gross,period,rows,previousRows,clientsData,onUpdated}:{partner:PartnerRecord;gross:number;period:string;rows:Operation[];previousRows:Operation[];clientsData:Client[];onUpdated:(partner:PartnerRecord)=>void}){
   const saved=partner.settlements?.find(item=>item.period===period),status=saved?.status||'em_aberto';
@@ -2776,8 +2776,8 @@ function Commissions({
             <div key={o.id}>
               <span>
                 <b>{clientsData.find((c) => c.id === o.clientId)?.name}</b>
-                <small>
-                  {o.bank} · {o.product}
+                <small className="tf-bank-line">
+                  {o.bank?<OperationBank value={o.bank}/>:"Banco não informado"}<span>· {o.product}</span>
                 </small>
               </span>
               <span>
@@ -2788,7 +2788,7 @@ function Commissions({
                 <small>Comissão</small>
                 <strong>{brl(o.commission)}</strong>
               </span>
-              <em className={o.commissionPaid ? "done" : "pending"}>
+              <em className={`tf-op-status ${o.commissionPaid ? "good" : "wait"}`}>
                 {o.commissionPaid ? "Recebida" : "A receber"}
               </em>
             </div>
@@ -2856,7 +2856,7 @@ function Finance({ rows }: { rows:Operation[] }) {
           </article>;
         })}</div>
       </section>
-      <section className="tf-panel"><PanelTitle over={monthName(selectedMonth).toUpperCase()} title="Comissões registradas"/><div className="tf-commission">{selectedRows.map(o=><div key={o.id}><span><b>{o.product}</b><small>{o.bank} · {fmt(o.date)}</small></span><span><small>Operação</small>{brl(o.value)}</span><span><small>Comissão</small><strong>{brl(o.commission)}</strong></span><em className={o.commissionPaid?"done":"pending"}>{o.commissionPaid?"Paga":"A receber"}</em></div>)}{!selectedRows.length&&<div className="tf-table-empty"><h2>Nenhum lançamento em {monthName(selectedMonth)}</h2><p>Os novos registros aparecerão aqui automaticamente.</p></div>}</div>
+      <section className="tf-panel"><PanelTitle over={monthName(selectedMonth).toUpperCase()} title="Comissões registradas"/><div className="tf-commission">{selectedRows.map(o=><div key={o.id}><span><b>{o.product}</b><small className="tf-bank-line">{o.bank?<OperationBank value={o.bank}/>:"Banco não informado"}<span>· {fmt(o.date)}</span></small></span><span><small>Operação</small>{brl(o.value)}</span><span><small>Comissão</small><strong>{brl(o.commission)}</strong></span><em className={`tf-op-status ${o.commissionPaid?"good":"wait"}`}>{o.commissionPaid?"Paga":"A receber"}</em></div>)}{!selectedRows.length&&<div className="tf-table-empty"><h2>Nenhum lançamento em {monthName(selectedMonth)}</h2><p>Os novos registros aparecerão aqui automaticamente.</p></div>}</div>
       </section>
     </>
   );
@@ -3110,8 +3110,8 @@ function ReportsFiltered({
                 <b>
                   {clientsData.find((c) => c.id === o.clientId)?.name || "Cliente"}
                 </b>
-                <small>
-                  {o.product} · {o.bank}
+                <small className="tf-bank-line">
+                  <span>{o.product} ·</span>{o.bank?<OperationBank value={o.bank}/>:"Banco não informado"}
                 </small>
               </span>
               <span>
@@ -3119,7 +3119,7 @@ function ReportsFiltered({
                 <small>Comissão {brl(o.commission)}</small>
               </span>
               <strong>{brl(o.value)}</strong>
-              <em className="done">{o.status}</em>
+              <em className={`tf-op-status ${operationStatusTone(o.status)}`}>{/finalizado|pago|conclu/i.test(o.status||"")?"Finalizado":o.status||"Sem situação"}</em>
             </div>
           ))}
           {!rows.length && (
