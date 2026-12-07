@@ -2499,8 +2499,8 @@ function Kanban({
             </h2>
             <p>
               {confirmAction.permanent
-                ? `O atendimento de ${confirmAction.deal.name} será removido do Atendimento e não poderá ser recuperado.`
-                : `O atendimento de ${confirmAction.deal.name} será cancelado e retirado do Atendimento ativo.`}
+                ? <>O atendimento de <b>{confirmAction.deal.name}</b> será removido do Atendimento e não poderá ser recuperado.</>
+                : <>O atendimento de <b>{confirmAction.deal.name}</b> será cancelado e retirado do Atendimento ativo.</>}
             </p>
             <div className="tf-action-confirm-buttons">
               <button type="button" className="tf-secondary" onClick={() => setConfirmAction(null)}>
