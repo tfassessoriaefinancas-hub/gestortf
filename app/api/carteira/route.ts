@@ -8,6 +8,8 @@ const json = (data: unknown, status = 200) => Response.json(data, { status, head
 const CONTACT_PREFIX = 'carteira_contato:';
 const TEMPLATES_KEY = 'carteira_mensagens';
 const AUDIOS_KEY = 'carteira_audios';
+const EXTRA_CATS_KEY = 'carteira_categorias_extras';
+export type ExtraCategory = { nome: string; palavras: string };
 const RESULTS = ['', 'interessado', 'fechou', 'naoquer'];
 export type CarteiraContact = { ok: boolean; at: number | null; res: string; note: string; by: string; updatedAt: number };
 const parse = <T,>(value: string | null | undefined, fallback: T): T => { try { return value ? JSON.parse(value) as T : fallback; } catch { return fallback; } };
@@ -24,7 +26,7 @@ export async function GET() {
   const rows = await env.DB.prepare('SELECT key,value FROM app_settings WHERE key LIKE ?').bind(`${CONTACT_PREFIX}%`).all<{ key: string; value: string }>();
   const contacts: Record<string, CarteiraContact> = {};
   for (const row of rows.results) contacts[row.key.slice(CONTACT_PREFIX.length)] = parse(row.value, {} as CarteiraContact);
-  const settings = await env.DB.prepare('SELECT key,value FROM app_settings WHERE key IN (?,?)').bind(TEMPLATES_KEY, AUDIOS_KEY).all<{ key: string; value: string }>();
+  const settings = await env.DB.prepare('SELECT key,value FROM app_settings WHERE key IN (?,?,?)').bind(TEMPLATES_KEY, AUDIOS_KEY, EXTRA_CATS_KEY).all<{ key: string; value: string }>();
   const setting = Object.fromEntries(settings.results.map(row => [row.key, row.value]));
   const openDeals = hasTfPermission(user, 'atendimento')
     ? (await env.DB.prepare("SELECT client_id,stage FROM deals WHERE owner_id IN (?,?) AND client_id IS NOT NULL AND stage NOT IN ('cancelado','finalizado') AND status NOT IN ('excluido','concluido')").bind(user.ownerKeys[0], user.ownerKeys[1]).all<{ client_id: number; stage: string }>()).results
@@ -33,6 +35,7 @@ export async function GET() {
     contacts,
     templates: parse<CarteiraTemplate[] | null>(setting[TEMPLATES_KEY], null) || DEFAULT_CARTEIRA_TEMPLATES,
     audios: parse(setting[AUDIOS_KEY], [] as unknown[]),
+    extraCats: parse<ExtraCategory[]>(setting[EXTRA_CATS_KEY], []),
     inKanban: Object.fromEntries(openDeals.map(row => [String(row.client_id), row.stage])),
     canAttend: hasTfPermission(user, 'atendimento'),
   });
@@ -69,7 +72,16 @@ export async function PATCH(request: Request) {
 export async function PUT(request: Request) {
   const user = await getTfAccess();
   if (!user || user.role !== 'admin') return json({ error: 'Somente o administrador altera as mensagens.' }, 401);
-  const body = await request.json().catch(() => ({})) as { templates?: unknown; reset?: boolean };
+  const body = await request.json().catch(() => ({})) as { templates?: unknown; reset?: boolean; extraCats?: unknown };
+  if (body.extraCats !== undefined) {
+    if (!Array.isArray(body.extraCats) || body.extraCats.length > 40) return json({ error: 'Lista de serviços inválida.' }, 400);
+    const seen = new Set<string>();
+    const extraCats: ExtraCategory[] = body.extraCats.map(item => item as Record<string, unknown>)
+      .map(t => ({ nome: String(t.nome || '').trim().slice(0, 40), palavras: String(t.palavras || '').trim().slice(0, 300) }))
+      .filter(t => t.nome && !seen.has(t.nome.toLowerCase()) && seen.add(t.nome.toLowerCase()));
+    await upsert(EXTRA_CATS_KEY, JSON.stringify(extraCats));
+    return json({ extraCats });
+  }
   if (body.reset) {
     await env.DB.prepare('DELETE FROM app_settings WHERE key=?').bind(TEMPLATES_KEY).run();
     return json({ templates: DEFAULT_CARTEIRA_TEMPLATES });

@@ -8,6 +8,9 @@ import {
 import { formatMoney } from "../lib/money";
 import "./carteira.css";
 
+// Uma cor para cada serviço (abas da Carteira).
+const CAT_COLORS = ["#2f6fb2", "#1b8a7c", "#c27c0e", "#6d5bd0", "#a5281b", "#2e8b4e", "#0e7490", "#b4537a", "#5a6b7d", "#8a5a00", "#3f51b5", "#00897b"];
+
 type ClientLike = { id: number; dbId?: number; name: string; cpf: string; birth: string; phone: string; benefit?: string };
 type OperationLike = { clientId: number; product: string; operationType: string; bank: string; value: number; installment: number; term: number; date: string; status: string; producer: string; promoter: string; origin: string };
 type Contact = { ok: boolean; at: number | null; res: string; note: string; by?: string; updatedAt?: number };
@@ -30,13 +33,14 @@ function useCarteiraData() {
   const [audios, setAudios] = useState<AudioItem[]>([]);
   const [inKanban, setInKanban] = useState<Record<string, string>>({});
   const [canAttend, setCanAttend] = useState(false);
+  const [extraCats, setExtraCats] = useState<{ nome: string; palavras: string }[]>([]);
   const [error, setError] = useState("");
   const load = useCallback(() => fetch("/api/carteira", { cache: "no-store" })
     .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Não foi possível carregar a Carteira."); return data; })
-    .then(data => { setContacts(data.contacts || {}); setTemplates(data.templates || DEFAULT_CARTEIRA_TEMPLATES); setAudios(data.audios || []); setInKanban(data.inKanban || {}); setCanAttend(Boolean(data.canAttend)); setError(""); })
+    .then(data => { setContacts(data.contacts || {}); setTemplates(data.templates || DEFAULT_CARTEIRA_TEMPLATES); setAudios(data.audios || []); setInKanban(data.inKanban || {}); setCanAttend(Boolean(data.canAttend)); setExtraCats(Array.isArray(data.extraCats) ? data.extraCats : []); setError(""); })
     .catch(e => setError(e instanceof Error ? e.message : "Não foi possível carregar a Carteira.")), []);
   useEffect(() => { void load(); }, [load]);
-  return { contacts, setContacts, templates, setTemplates, audios, setAudios, inKanban, setInKanban, canAttend, error, reload: load };
+  return { contacts, setContacts, templates, setTemplates, audios, setAudios, inKanban, setInKanban, canAttend, extraCats, setExtraCats, error, reload: load };
 }
 
 type HistStatus = { importedAt: number; by: string; clients: number; operations: number } | null;
@@ -71,6 +75,13 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
   const [query, setQuery] = useState("");
   const [f, setF] = useState<Filters>(emptyFilters);
   const [popover, setPopover] = useState(false);
+  const [newCat, setNewCat] = useState<{ nome: string; palavras: string } | null>(null);
+  const saveExtraCats = async (next: { nome: string; palavras: string }[]) => {
+    const response = await fetch("/api/carteira", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ extraCats: next }) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) { alert(result.error || "Não foi possível salvar o serviço."); return false; }
+    data.setExtraCats(result.extraCats || next); return true;
+  };
   const [order, setOrder] = useState("nome");
   const [paging, setPaging] = useState({ sig: "", n: 120 });
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -82,7 +93,9 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
   const rows = useMemo<Row[]>(() => {
     const byClient = new Map<number, Op[]>();
     for (const o of [...operations, ...hist.ops]) {
-      const cat = carteiraCategory(o.product, o.operationType, o.bank);
+      const opText = normalizeText(`${o.product} ${o.operationType || ""}`);
+      const extra = data.extraCats.find(c => (c.palavras || c.nome).split(",").map(w => normalizeText(w)).filter(Boolean).some(w => opText.includes(w)));
+      const cat = extra ? extra.nome : carteiraCategory(o.product, o.operationType, o.bank);
       const date = o.date && !o.date.startsWith("1900") ? o.date.slice(0, 10) : "";
       const op: Op = { cat, tipo: cat === "INSS" ? inssType(o.product) : o.product, product: o.product, bank: o.bank === "Não informado" ? "" : o.bank, value: o.value, installment: o.installment, term: o.term, date, status: o.status, sit: situation(o.status), producer: o.producer === "TF" ? "" : o.producer, promoter: o.promoter, origin: o.origin };
       const list = byClient.get(o.clientId); if (list) list.push(op); else byClient.set(o.clientId, [op]);
@@ -100,7 +113,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
         busca: `${normalizeText(client.name)} ${client.cpf.replace(/\D/g, "")} ${tels.join(" ")} ${String(client.benefit || "").replace(/\D/g, "")}`,
       };
     });
-  }, [clients, operations, hist.ops, hist.phones]);
+  }, [clients, operations, hist.ops, hist.phones, data.extraCats]);
 
   const counts = useMemo(() => {
     const m = (fn: (r: Row) => Iterable<string>) => { const map = new Map<string, number>(); rows.forEach(r => { for (const v of fn(r)) map.set(v, (map.get(v) || 0) + 1); }); return map; };
@@ -198,10 +211,20 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
       </div>
     </div>
 
+    {newCat && <div className="tf-modal-back" onMouseDown={e => { if (e.currentTarget === e.target) setNewCat(null); }}><form className="tf-modal cw-newcat" onSubmit={async e => { e.preventDefault(); const nome = newCat.nome.trim(); if (!nome) return; if (await saveExtraCats([...data.extraCats.filter(c => c.nome.toLowerCase() !== nome.toLowerCase()), { nome, palavras: newCat.palavras.trim() || nome }])) { setNewCat(null); setF(p => ({ ...p, cat: nome })); } }}>
+      <button type="button" className="tf-modal-close" onClick={() => setNewCat(null)}>×</button>
+      <small>CARTEIRA</small><h2>Incluir serviço</h2>
+      <p>O novo serviço vira uma aba da Carteira. Os clientes entram nela quando o produto da operação tiver uma das palavras abaixo.</p>
+      <label>Nome do serviço<input autoFocus value={newCat.nome} onChange={e => setNewCat(c => c && ({ ...c, nome: e.target.value }))} placeholder="Ex.: Empréstimo CLT" /></label>
+      <label>Palavras que identificam o serviço (separe por vírgula)<input value={newCat.palavras} onChange={e => setNewCat(c => c && ({ ...c, palavras: e.target.value }))} placeholder="Ex.: CLT, crédito do trabalhador" /></label>
+      {data.extraCats.length > 0 && <div className="cw-newcat-list"><small>SERVIÇOS INCLUÍDOS</small>{data.extraCats.map(c => <span key={c.nome}><b>{c.nome.toLocaleUpperCase("pt-BR")}</b><em>{c.palavras}</em><button type="button" onClick={() => { if (window.confirm(`Remover o serviço ${c.nome}?`)) void saveExtraCats(data.extraCats.filter(x => x.nome !== c.nome)); }}>Remover</button></span>)}</div>}
+      <div className="tf-modal-actions"><button type="button" className="tf-secondary" onClick={() => setNewCat(null)}>Cancelar</button><button className="tf-primary" disabled={!newCat.nome.trim()}>Incluir serviço</button></div>
+    </form></div>}
     <div className="tf-filters cw-bar">
       <div className="cw-cats" role="tablist" aria-label="Categorias">
-        <button type="button" role="tab" aria-selected={!f.cat} className={!f.cat ? "active" : ""} onClick={() => setF(p => ({ ...p, cat: "" }))}>Todos</button>
-        {CARTEIRA_CATEGORIES.map(cat => <button key={cat} type="button" role="tab" aria-selected={f.cat === cat} className={f.cat === cat ? "active" : ""} onClick={() => setF(p => ({ ...p, cat, tipos: cat === "INSS" || !cat ? p.tipos : new Set() }))}>{CARTEIRA_SHORT[cat]}</button>)}
+        <button type="button" role="tab" aria-selected={!f.cat} className={`cw-cat-tab ${!f.cat ? "active" : ""}`} style={{ "--cw-cat": "#3d4a57" } as React.CSSProperties} onClick={() => setF(p => ({ ...p, cat: "" }))}>TODOS</button>
+        {[...CARTEIRA_CATEGORIES, ...data.extraCats.map(c => c.nome)].map((cat, index) => <button key={cat} type="button" role="tab" aria-selected={f.cat === cat} className={`cw-cat-tab ${f.cat === cat ? "active" : ""}`} style={{ "--cw-cat": CAT_COLORS[index % CAT_COLORS.length] } as React.CSSProperties} onClick={() => setF(p => ({ ...p, cat, tipos: cat === "INSS" || !cat ? p.tipos : new Set() }))}>{(CARTEIRA_SHORT[cat as keyof typeof CARTEIRA_SHORT] || cat).toLocaleUpperCase("pt-BR")}</button>)}
+        {isAdmin && <button type="button" className="cw-cat-add" onClick={() => setNewCat({ nome: "", palavras: "" })} title="Incluir um serviço / tipo de operação">＋ INCLUIR SERVIÇO</button>}
       </div>
       <div className="cw-pop-wrap">
         <button type="button" className="cw-filter-btn" aria-expanded={popover} onClick={() => setPopover(v => !v)}><SlidersHorizontal aria-hidden="true" /> Filtros{pills.length ? <b>{pills.length}</b> : null}</button>
@@ -275,7 +298,7 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
   const [message, setMessage] = useState(() => { const t = templates.find(x => x.id === templateId); return t ? fillTemplate(t.txt, { nome: row.nome, banco: bank, corretor }) : ""; });
   const chooseTemplate = (id: string) => { setTemplateId(id); const t = templates.find(x => x.id === id); setMessage(t ? fillTemplate(t.txt, { nome: row.nome, banco: bank, corretor }) : ""); };
   const [note, setNote] = useState(contact?.note || "");
-  const cats = CARTEIRA_CATEGORIES.filter(k => row.cats.has(k));
+  const cats = [...CARTEIRA_CATEGORIES.filter(k => row.cats.has(k)), ...[...row.cats].filter(k => !(CARTEIRA_CATEGORIES as readonly string[]).includes(k))];
   const ops = row.ops.filter(o => !hcat || o.cat === hcat);
   const paid = row.ops.filter(o => o.sit === "pago").length;
   const copy = async (text: string, label: string) => { try { await navigator.clipboard.writeText(text); flash(label); } catch { flash("Não foi possível copiar. Selecione e copie manualmente."); } };
@@ -321,7 +344,7 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
       <div className="cw-side">
         <section className="cw-box"><header><h3>Resumo</h3></header>
           <div className="cw-kpis"><div><b>{row.ops.length}</b><small>{row.ops.length === 1 ? "operação registrada" : "operações registradas"}</small></div><div><b>{paid}</b><small>{paid === 1 ? "contrato pago" : "contratos pagos"}</small></div></div>
-          <dl className="cw-facts"><dt>Última operação</dt><dd>{row.ult ? fmtDate(row.ult) : "sem data"}</dd><dt>Categorias</dt><dd>{cats.map(k => CARTEIRA_SHORT[k]).join(", ") || "sem operações"}</dd><dt>Bancos</dt><dd>{[...row.bancos].join(", ") || "não informado"}</dd></dl>
+          <dl className="cw-facts"><dt>Última operação</dt><dd>{row.ult ? fmtDate(row.ult) : "sem data"}</dd><dt>Categorias</dt><dd>{cats.map(k => CARTEIRA_SHORT[k as keyof typeof CARTEIRA_SHORT] || k).join(", ") || "sem operações"}</dd><dt>Bancos</dt><dd>{[...row.bancos].join(", ") || "não informado"}</dd></dl>
         </section>
         <section className="cw-box"><header><h3>Anotações</h3></header>
           <textarea className="cw-note" value={note} placeholder="Ex.: ligar dia 10, quer simular portabilidade" onChange={e => setNote(e.target.value)} onBlur={() => { if (note !== (contact?.note || "")) void onPatch({ note }).then(saved => saved && flash("Anotação salva.")); }} />
@@ -332,7 +355,7 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
 
     <section className="cw-box cw-history">
       <header><h3>Histórico de operações</h3><small>{row.ops.length} no total</small></header>
-      {cats.length > 1 && <div className="cw-chips"><button type="button" className={!hcat ? "active" : ""} onClick={() => setHcat("")}>Todas</button>{cats.map(k => <button key={k} type="button" className={hcat === k ? "active" : ""} onClick={() => setHcat(k)}>{CARTEIRA_SHORT[k]} ({row.ops.filter(o => o.cat === k).length})</button>)}</div>}
+      {cats.length > 1 && <div className="cw-chips"><button type="button" className={!hcat ? "active" : ""} onClick={() => setHcat("")}>Todas</button>{cats.map(k => <button key={k} type="button" className={hcat === k ? "active" : ""} onClick={() => setHcat(k)}>{(CARTEIRA_SHORT[k as keyof typeof CARTEIRA_SHORT] || k)} ({row.ops.filter(o => o.cat === k).length})</button>)}</div>}
       {!ops.length && <p className="cw-hint">Nenhuma operação registrada para este cliente.</p>}
       <ol className="cw-timeline">{ops.map((o, i) => {
         const yearOf = (op?: Op) => op ? (op.date ? op.date.slice(0, 4) : "Sem data") : null;

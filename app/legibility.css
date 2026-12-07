@@ -832,3 +832,16 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 /* Kanban: card só com CPF e telefone, lado a lado */
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts.tf-card-facts-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-2 .tf-card-phone { grid-column: auto !important; }
+
+/* Carteira: abas de serviço em CAIXA ALTA, uma cor para cada, e botão para incluir serviço */
+.tf-app .tf-carteira .cw-cats { gap: 6px !important; }
+.tf-app .tf-carteira .cw-cats .cw-cat-tab { background: #fff !important; border: 1.5px solid color-mix(in srgb, var(--cw-cat) 45%, #fff) !important; color: var(--cw-cat) !important; border-radius: 6px !important; font-weight: 800 !important; letter-spacing: .04em; font-size: 12.5px !important; text-transform: uppercase; white-space: nowrap; }
+.tf-app .tf-carteira .cw-cats .cw-cat-tab.active { background: var(--cw-cat) !important; border-color: var(--cw-cat) !important; color: #fff !important; }
+.tf-app .tf-carteira .cw-cats .cw-cat-add { background: #fff !important; border: 1.5px dashed #9aa6b2 !important; color: #3d4a57 !important; border-radius: 6px !important; font-weight: 800 !important; font-size: 12.5px !important; white-space: nowrap; }
+.tf-app .cw-newcat label { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; color: #1f2a35 !important; font-weight: 700; }
+.tf-app .cw-newcat input { min-height: 40px; padding: 0 12px; background: #fff !important; color: #1f2a35 !important; border: 1px solid #d5dce5 !important; border-radius: 8px; }
+.tf-app .cw-newcat-list { display: grid; gap: 6px; margin-top: 14px; }
+.tf-app .cw-newcat-list small { color: #5f6b78; font-weight: 800; letter-spacing: .06em; }
+.tf-app .cw-newcat-list span { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #e3e8ef; border-radius: 8px; background: #fff; }
+.tf-app .cw-newcat-list em { flex: 1; color: #56606b; font-style: normal; font-size: 12.5px; }
+.tf-app .cw-newcat-list button { background: #fff; border: 1px solid #f0c9c4; color: #b3413a; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
