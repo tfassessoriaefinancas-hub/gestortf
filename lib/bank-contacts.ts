@@ -149,4 +149,34 @@ export const BANK_CONTACTS: Record<string, BankContactCard> = {
     { label: 'SAC', phone: '0800 721 5394' },
     { label: 'Ouvidoria', phone: '0800 722 6022' },
   ] },
+  '613': { site: 'https://www.omni.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central de atendimento (capitais)', phone: '4004 3500', hours: 'seg. a sáb., 8h às 20h' },
+    { label: 'Central de atendimento (demais regiões)', phone: '0800 701 3500', hours: 'seg. a sáb., 8h às 20h' },
+    { label: 'Cobrança e negociação', phone: '0800 701 0471', hours: 'seg. a sáb., 8h às 20h' },
+    { label: 'SAC', phone: '0800 727 0885', hours: 'todos os dias, 8h às 20h' },
+    { label: 'Ouvidoria', phone: '0800 701 0412', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '290': { site: 'https://pagbank.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Atendimento (capitais)', phone: '4003 1775' },
+    { label: 'Atendimento (demais localidades)', phone: '0800 728 2174' },
+    { label: 'SAC', phone: '0800 728 2027', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 728 2167', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '393': { site: 'https://www.vwfs.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Serviços a clientes (capitais)', phone: '4003 6636' },
+    { label: 'Serviços a clientes (demais regiões)', phone: '0800 770 1936' },
+    { label: 'SAC', phone: '0800 770 1926', hours: 'seg. a sex., 8h às 20h; sáb., 8h às 14h' },
+    { label: 'Ouvidoria', phone: '0800 701 2834', hours: 'seg. a sex., 8h às 17h' },
+  ] },
+  '323': { site: 'https://www.mercadopago.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'SAC (gere o código de atendimento no app antes)', phone: '0800 637 7246' },
+  ] },
+  '208': { site: 'https://www.btgpactual.com', checkedAt: 'dez/2026', contacts: [
+    { label: 'SAC', phone: '0800 772 2827' },
+    { label: 'Ouvidoria', phone: '0800 722 0048' },
+  ] },
+  '380': { site: 'https://picpay.com', checkedAt: 'dez/2026', contacts: [
+    { label: 'Atendimento', phone: '0800 025 8000' },
+    { label: 'Ouvidoria', phone: '0800 025 2000', hours: 'dias úteis, 9h às 18h' },
+  ] },
 };
