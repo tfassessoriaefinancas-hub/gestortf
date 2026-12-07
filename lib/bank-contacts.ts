@@ -66,7 +66,8 @@ export const BANK_CONTACTS: Record<string, BankContactCard> = {
   '623': { site: 'https://www.bancopan.com.br', checkedAt: 'dez/2026', contacts: [
     { label: 'Financiamento e consignado (capitais)', phone: '4002 1687' },
     { label: 'Financiamento e consignado (demais localidades)', phone: '0800 775 8686' },
-    { label: 'Ouvidoria', phone: '0800 776 9595' },
+    { label: 'SAC', phone: '0800 776 8000', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 776 9595', hours: 'seg. a sex., 9h às 18h' },
   ] },
   '318': { site: 'https://www.bancobmg.com.br/atendimento/telefones', checkedAt: 'dez/2026', contacts: [
     { label: 'Central de relacionamento', phone: '0800 770 1790', hours: '24h' },
@@ -94,5 +95,35 @@ export const BANK_CONTACTS: Record<string, BankContactCard> = {
   '070': { site: 'https://novo.brb.com.br', checkedAt: 'dez/2026', contacts: [
     { label: 'SAC', phone: '0800 648 6161', hours: '24h' },
     { label: 'Ouvidoria', phone: '0800 642 1105', hours: 'dias úteis, 8h às 18h' },
+  ] },
+  '422': { site: 'https://www.safra.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'SAC', phone: '0800 772 5755', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 770 1236', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '077': { site: 'https://inter.co', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central (capitais)', phone: '3003 4070', hours: '24h' },
+    { label: 'Central (demais localidades)', phone: '0800 940 0007', hours: '24h' },
+    { label: 'SAC', phone: '0800 940 9999', hours: '24h' },
+    { label: 'Ouvidoria', phone: '0800 940 7772', hours: 'seg. a sex., 9h às 18h' },
+  ] },
+  '260': { site: 'https://nubank.com.br/contatos', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central (capitais)', phone: '4020 0185' },
+    { label: 'Central (demais localidades)', phone: '0800 591 2117' },
+    { label: 'Ouvidoria', phone: '0800 887 0463', hours: 'dias úteis, 8h às 18h' },
+  ] },
+  '748': { site: 'https://www.sicredi.com.br/site/atendimento/telefones/', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central (todas as regiões)', phone: '0800 724 4770' },
+    { label: 'SAC', phone: '0800 724 7220' },
+    { label: 'Ouvidoria', phone: '0800 646 2519' },
+  ] },
+  '756': { site: 'https://www.sicoob.com.br', checkedAt: 'dez/2026', contacts: [
+    { label: 'Central (capitais)', phone: '4000 1111' },
+    { label: 'Central (demais localidades)', phone: '0800 642 0000' },
+    { label: 'SAC', phone: '0800 724 4420', hours: '24h' },
+  ] },
+  '643': { site: 'https://www.pine.com', checkedAt: 'dez/2026', contacts: [
+    { label: 'SAC consignado (empréstimo e saque-aniversário)', phone: '0800 772 5283' },
+    { label: 'SAC cartão consignado / benefício', phone: '0800 772 5271' },
+    { label: 'Ouvidoria', phone: '0800 725 7463', hours: 'seg. a sex., 9h às 18h' },
   ] },
 };
