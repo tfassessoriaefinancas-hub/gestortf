@@ -4,7 +4,7 @@ export type BankCatalogEntry = {
   color: string;
   phone?: string;
   service?: string;
-  officialUrl: string;
+  officialUrl?: string;
 };
 
 // Codes are the official Brazilian COMPE bank codes. Contact details are kept
@@ -31,12 +31,85 @@ export const bankCatalog: BankCatalogEntry[] = [
   { code: '707', name: 'Banco Daycoval', color: '#1e5ca8', officialUrl: 'https://www.daycoval.com.br/atendimento' },
   { code: '748', name: 'Sicredi', color: '#168344', officialUrl: 'https://www.sicredi.com.br/site/atendimento/' },
   { code: '756', name: 'Sicoob', color: '#008c45', officialUrl: 'https://www.sicoob.com.br/web/sicoob/atendimento' },
+  { code: '012', name: 'Banco Inbursa', color: '#1d3c78' },
+  { code: '021', name: 'Banestes', color: '#0a5aa8' },
+  { code: '025', name: 'Banco Alfa', color: '#1a4f8b' },
+  { code: '029', name: 'Itaú Consignado', color: '#ec7000' },
+  { code: '037', name: 'Banpará', color: '#0b5ea8' },
+  { code: '047', name: 'Banese', color: '#0e5d9e' },
+  { code: '063', name: 'Bradescard', color: '#b41d3a' },
+  { code: '065', name: 'Banco AndBank', color: '#1b3f6b' },
+  { code: '069', name: 'Banco Crefisa', color: '#1d58a5' },
+  { code: '074', name: 'Banco J. Safra', color: '#a50000' },
+  { code: '079', name: 'PicPay Bank', color: '#11c76f' },
+  { code: '082', name: 'Banco Topázio', color: '#1d4e89' },
+  { code: '105', name: 'Lecca Financeira', color: '#2a5c8a' },
+  { code: '107', name: 'Banco Bocom BBM', color: '#1a3d6d' },
+  { code: '108', name: 'Portocred', color: '#0b4f9c' },
+  { code: '121', name: 'Agibank', color: '#00a3e0' },
+  { code: '149', name: 'Facta Financeira', color: '#0b5ea8' },
+  { code: '189', name: 'HS Financeira', color: '#1e5ca8' },
+  { code: '208', name: 'BTG Pactual', color: '#0d2240' },
+  { code: '212', name: 'Banco Original', color: '#00a651' },
+  { code: '213', name: 'Banco Arbi', color: '#1d4e89' },
+  { code: '217', name: 'Banco John Deere', color: '#367c2b' },
+  { code: '218', name: 'Banco BS2', color: '#1d1d1b' },
+  { code: '224', name: 'Banco Fibra', color: '#1d4e89' },
+  { code: '246', name: 'Banco ABC Brasil', color: '#0d3b66' },
+  { code: '250', name: 'BMG Consignado', color: '#df1683' },
+  { code: '254', name: 'Paraná Banco', color: '#0b5ea8' },
+  { code: '269', name: 'Banco HSBC', color: '#db0011' },
+  { code: '276', name: 'Banco Senff', color: '#1d58a5' },
+  { code: '323', name: 'Mercado Pago', color: '#00b1ea' },
+  { code: '329', name: 'QI Sociedade de Crédito', color: '#2d2d2d' },
+  { code: '330', name: 'Banco Bari', color: '#e3530f' },
+  { code: '335', name: 'Banco Digio', color: '#1d58a5' },
+  { code: '342', name: 'Creditas', color: '#00b37e' },
+  { code: '358', name: 'Midway Financeira', color: '#e30613' },
+  { code: '359', name: 'Zema Financeira', color: '#e30613' },
+  { code: '374', name: 'Realize Financeira', color: '#1d58a5' },
+  { code: '380', name: 'PicPay', color: '#11c76f' },
+  { code: '381', name: 'Banco Mercedes-Benz', color: '#2d2d2d' },
+  { code: '387', name: 'Banco Toyota', color: '#eb0a1e' },
+  { code: '390', name: 'Banco GM', color: '#1d58a5' },
+  { code: '393', name: 'Banco Volkswagen', color: '#001e50' },
+  { code: '394', name: 'Bradesco Financiamentos', color: '#b41d3a' },
+  { code: '399', name: 'Kirton Bank', color: '#b41d3a' },
+  { code: '426', name: 'Neon Financeira', color: '#00a6ff' },
+  { code: '428', name: 'Credsystem', color: '#1d58a5' },
+  { code: '429', name: 'Crediare', color: '#e30613' },
+  { code: '457', name: 'UY3 Sociedade de Crédito', color: '#2d2d2d' },
+  { code: '465', name: 'Capital Consig', color: '#0b5ea8' },
+  { code: '475', name: 'Banco Yamaha Motor', color: '#1d1d8f' },
+  { code: '479', name: 'Banco ItauBank', color: '#ec7000' },
+  { code: '600', name: 'Banco Luso Brasileiro', color: '#1d4e89' },
+  { code: '604', name: 'Banco Industrial do Brasil', color: '#1d4e89' },
+  { code: '611', name: 'Banco Paulista', color: '#1d4e89' },
+  { code: '612', name: 'Banco Guanabara', color: '#1d4e89' },
+  { code: '613', name: 'Omni Banco', color: '#e30613' },
+  { code: '626', name: 'C6 Consignado', color: '#111111' },
+  { code: '633', name: 'Banco Rendimento', color: '#1d4e89' },
+  { code: '634', name: 'Tribanco', color: '#e30613' },
+  { code: '637', name: 'Banco Sofisa', color: '#1d4e89' },
+  { code: '643', name: 'Banco Pine', color: '#0b5ea8' },
+  { code: '654', name: 'Banco Digimais', color: '#1d58a5' },
+  { code: '739', name: 'Banco Cetelem', color: '#00915a' },
+  { code: '741', name: 'Banco Ribeirão Preto', color: '#1d4e89' },
+  { code: '743', name: 'Banco Semear', color: '#00915a' },
+  { code: '746', name: 'Banco Modal', color: '#1d1d1b' },
+  { code: '747', name: 'Rabobank', color: '#ff6600' },
+  { code: '795', name: 'Banco Traton (Volkswagen Caminhões)', color: '#001e50' },
+  { code: '085', name: 'Ailos', color: '#00915a' },
+  { code: '133', name: 'Cresol', color: '#00915a' },
+  { code: '136', name: 'Unicred', color: '#00915a' },
 ].sort((a, b) => Number(a.code) - Number(b.code));
 
 export const bankNames = bankCatalog.map((bank) => bank.name);
 
 export function bankInfo(value?: string | null) {
   const name = String(value || '').trim().toLocaleLowerCase('pt-BR');
+  const code = name.match(/^(\d{3})\b/)?.[1];
+  if (code) { const byCode = bankCatalog.find((bank) => bank.code === code); if (byCode) return byCode; }
   return bankCatalog.find((bank) => bank.name.toLocaleLowerCase('pt-BR') === name)
     || bankCatalog.find((bank) => name.includes(bank.name.toLocaleLowerCase('pt-BR')) || bank.name.toLocaleLowerCase('pt-BR').includes(name));
 }

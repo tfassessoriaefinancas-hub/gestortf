@@ -238,7 +238,7 @@ function BankIdentity({ value, compact = false }: { value?: string | null; compa
 }
 function CardBankChip({ value }: { value: string }) {
   const info = bankInfo(value);
-  const label = (info?.name || value.replace(/^\d+\s*—\s*/, "")).replace(/^Banco\s+/i, "").replace(/\s+S\.?A\.?$/i, "");
+  const label = (/^\d{3}\b/.test(value.trim()) && info ? info.name : value.replace(/^\d+\s*—\s*/, "")).replace(/^Banco\s+/i, "").replace(/\s+S\.?A\.?$/i, "");
   return <span className="tf-card-bank-chip" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={18} height={18} decoding="async" className={["237","336","422"].includes(info.code)?"on-brand":""} style={["237","336","422"].includes(info.code)?{background:info.color}:undefined} /> : info ? <i style={{ background: info.color }}>{info.code}</i> : null}<span>{label}</span></span>;
 }
 function CurrencyInput({ value, defaultValue, onChange, ...props }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange"> & { value?: string | number; defaultValue?: string | number; onChange?: (value: string) => void }) {
@@ -460,9 +460,14 @@ const operationValueForDetails=(details:Record<string,string>)=>{
 };
 const commissionValueForDetails=(details:Record<string,string>)=>details.commissionAmount?.trim() ? parseMoneyBr(details.commissionAmount) : operationValueForDetails(details)*(Number(String(details.commissionCustomRate||details.commissionRate||0).replace(",","."))/100);
 const additionalBankNames = [
-  "Banco do Brasil","Banco da Amazônia","Banco do Nordeste","Banestes","Santander","Banrisul","Banese","BRB","Banco Inter","Caixa Econômica Federal","Agibank","BTG Pactual","Banco Original","Bradesco","Nubank","PagBank","Banco BMG","Mercado Pago","QI Sociedade de Crédito","Banco Bari","C6 Bank","Itaú","PicPay","Banco Mercantil","Banco Safra","Omni Banco","Banco PAN","Banco Sofisa","Banco BV","Banco Daycoval","Citibank","Sicredi","Sicoob","Banco Ágil","Creditas","Facta Financeira","Lotus","Volkswagen Financial Services",
-  "Allianz","Azul Seguros","Bradesco Seguros","HDI Seguros","Itaú Seguros","MAPFRE","Mitsui Sumitomo","Porto Seguro","Sompo Seguros","Suhai Seguradora","Tokio Marine","Zurich","Evogard",
-  "Ademicon","Âncora Consórcios","BB Consórcios","Bradesco Consórcios","Caixa Consórcio","Canopus","Embracon","Honda Consórcios","Itaú Consórcios","Magalu Consórcios","MAPFRE Consórcios","Nacional Gazin","Porto Seguro Consórcio","Rodobens","Santander Consórcio","Servopa","Sicoob Consórcios","Sicredi Consórcios","Unifisa","Volkswagen Consórcio","Yamaha Consórcio",
+  // Financeiras de montadoras sem número de banco (COMPE) próprio
+  "Banco Honda","Banco RCI Brasil (Renault/Nissan)","Banco Stellantis (Fiat/Jeep/Peugeot/Citroën)","Banco CNH Industrial","Banco Volvo","Banco Hyundai Capital","Banco Caterpillar","BMW Financeira",
+  // Seguradoras e associações de proteção veicular (não têm número de banco)
+  "Allianz","Azul Seguros","Bradesco Seguros","HDI Seguros","Itaú Seguros","MAPFRE","Mitsui Sumitomo","Porto Seguro","Sompo Seguros","Suhai Seguradora","Tokio Marine","Zurich","Evogard","Youse","Liberty Seguros","Yelum Seguros","Sabemi",
+  // Administradoras de consórcio (não têm número de banco)
+  "Ademicon","Âncora Consórcios","Banrisul Consórcios","BB Consórcios","Bradesco Consórcios","Caixa Consórcio","Canopus","Consórcio Chevrolet","Consórcio Nacional Fiat","Consórcio Toyota","Disal Consórcio","Embracon","Groscon","Honda Consórcios","HS Consórcios","Itaú Consórcios","Magalu Consórcios","MAPFRE Consórcios","Mycon","Nacional Gazin","Porto Seguro Consórcio","Primo Rossi","Racon Consórcios","Rodobens","Santander Consórcio","Servopa","Sicoob Consórcios","Sicredi Consórcios","Unifisa","Volkswagen Consórcio","Yamaha Consórcio",
+  // Outras
+  "Lotus",
 ];
 const numberedBankOptions=[...bankCatalog].sort((a,b)=>Number(a.code)-Number(b.code)).map(bank=>`${bank.code} — ${bank.name}`);
 const finalBankOptions=[...numberedBankOptions,...additionalBankNames.filter(name=>!bankCatalog.some(bank=>bank.name.localeCompare(name,'pt-BR',{sensitivity:'base'})===0)).sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}))];
@@ -2892,11 +2897,11 @@ function Banks() {
           <header className="tf-bank-catalog-heading"><span><small>INSTITUIÇÕES</small><b>Bancos e plataformas</b></span><small>Centrais mantidas em fonte oficial</small></header>
           {visibleBanks.map((bank) => (
             <article key={bank.code} data-bank={bank.code}>
-              <i className="tf-bank-logo"><img src={`/bank-logos/${bank.code}.svg`} alt={`Logomarca ${bank.name}`} width={50} height={46} loading="lazy"/></i>
+              <i className="tf-bank-logo">{BANK_LOGO_CODES.has(bank.code)?<img src={`/bank-logos/${bank.code}.svg`} alt={`Logomarca ${bank.name}`} width={50} height={46} loading="lazy"/>:<b style={{color:bank.color}}>{bank.code}</b>}</i>
               <span>
                 <b>{bank.name}</b>
               </span>
-              <a href={bank.officialUrl} target="_blank" rel="noreferrer" aria-label={`Abrir atendimento oficial de ${bank.name}`}><ExternalLink /></a>
+              {bank.officialUrl&&<a href={bank.officialUrl} target="_blank" rel="noreferrer" aria-label={`Abrir atendimento oficial de ${bank.name}`}><ExternalLink /></a>}
             </article>
           ))}
           {!visibleBanks.length&&<div className="tf-table-empty"><Search/><h2>Nenhum banco encontrado</h2><p>Tente pesquisar por outro nome, código ou serviço.</p></div>}
