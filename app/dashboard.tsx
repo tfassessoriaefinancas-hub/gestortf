@@ -240,8 +240,10 @@ function BankIdentity({ value, compact = false }: { value?: string | null; compa
 }
 function CardBankChip({ value }: { value: string }) {
   const info = bankInfo(value);
-  const label = (info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, "")).replace(/^Banco\s+/i, "").replace(/\s+S\.?A\.?$/i, "");
-  return <span className="tf-card-bank-chip" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={18} height={18} decoding="async" className={WHITE_LOGO_CODES.has(info.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(info.code)?{background:info.color}:undefined} /> : info ? <i style={{ background: info.color }}>{info.code}</i> : null}<span>{label}</span></span>;
+  const label = (info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, ""));
+  // Com logomarca: só o símbolo do banco (o nome aparece ao passar o mouse). Sem logomarca: o nome numa etiqueta discreta.
+  if (info && BANK_LOGO_CODES.has(info.code)) return <span className="tf-card-bank-chip logo-only" title={label} aria-label={`Banco ${label}`}><img src={`/bank-logos/${info.code}.svg`} alt={label} width={24} height={24} decoding="async" className={WHITE_LOGO_CODES.has(info.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(info.code)?{background:info.color}:undefined} /></span>;
+  return <span className="tf-card-bank-chip text-only" title={value}><span>{label}</span></span>;
 }
 const operationStatusTone=(status?:string)=>/desist|cancel|recus|negad|reprov|perdid/i.test(status||"")?"bad":/finalizado|pago|conclu|averbad|ativo|liberad/i.test(status||"")?"good":"wait";
 function OperationBank({ value }: { value: string }) {

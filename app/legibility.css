@@ -895,3 +895,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-2 .tf-card-detail { display: flex !important; flex-direction: column !important; gap: 2px !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-2 .tf-card-detail > b { color: var(--stage-ink, #1f4f86) !important; font-size: 10.5px !important; font-weight: 800 !important; letter-spacing: .08em; text-transform: uppercase; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-2 .tf-card-detail > span { color: #111827 !important; font-size: 13.5px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; }
+/* Banco no card do Kanban: só o símbolo, maior e nítido; sem símbolo, nome numa etiqueta discreta */
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip.logo-only { padding: 0 !important; border: 0 !important; background: transparent !important; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip.logo-only img { width: 24px !important; height: 24px !important; object-fit: contain; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip.logo-only img.on-brand { padding: 4px; border-radius: 6px; box-sizing: border-box; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip.text-only { padding: 3px 8px !important; border: 1px solid #e3e8ef !important; border-radius: 5px !important; background: #fff !important; }
+.tf-app.tf-clean .tf-kanban .tf-card-bank-chip.text-only span { color: #3d4a57 !important; font-size: 11px !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .04em; }
