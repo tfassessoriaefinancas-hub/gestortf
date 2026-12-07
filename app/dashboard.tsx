@@ -1598,12 +1598,12 @@ function OpTable({ rows, clientsData, openClient }: { rows: Operation[]; clients
             <small>{o.product}</small>
           </span>
           <span>
-            <b>{o.bank}</b>
+            {o.bank?<OperationBank value={o.bank}/>:<b>Banco não informado</b>}
             <small>{fmt(o.date)}</small>
           </span>
-          <strong>{brl(o.value)}</strong>
-          <em className={o.status === "Em análise" ? "pending" : "done"}>
-            {/finalizado|pago|conclu/i.test(o.status) ? "Finalizado" : o.status}
+          <strong className="tf-op-value">{brl(o.value)}</strong>
+          <em className={`tf-op-status ${operationStatusTone(o.status)}`}>
+            {/finalizado|pago|conclu/i.test(o.status||"") ? "Finalizado" : o.status||"Sem situação"}
           </em>
           {openClient&&<i>›</i>}
         </button>
@@ -1706,7 +1706,7 @@ function Production({ rows, clientsData, initialPeriod=currentCrmMonth(), openCl
           )}
         />
       </section>
-      <section className="tf-production-compare tf-panel"><PanelTitle over="COMPARATIVO MENSAL" title={`${comparisonLabel(previousComparisonMonth)} x ${comparisonLabel(comparisonMonth)}`}/><div>{[{label:comparisonLabel(previousComparisonMonth),rows:previousRows},{label:comparisonLabel(comparisonMonth),rows:currentRows}].map(period=><article key={period.label}><span><b>{period.label}</b><small>{period.rows.length} operações</small></span><strong>{brl(period.rows.reduce((s,o)=>s+o.value,0))}</strong><em><small>COMISSÕES</small><b>{brl(period.rows.reduce((s,o)=>s+o.commission,0))}</b></em></article>)}</div></section>
+      <section className="tf-production-compare tf-panel"><PanelTitle over="COMPARATIVO MENSAL" title="Mês anterior e mês atual"/><div>{(()=>{const prevTotal=previousRows.reduce((s,o)=>s+o.value,0),curTotal=currentRows.reduce((s,o)=>s+o.value,0),variation=prevTotal>0?((curTotal-prevTotal)/prevTotal)*100:null;return [{key:"prev",tag:"MÊS ANTERIOR",label:comparisonLabel(previousComparisonMonth),rows:previousRows},{key:"cur",tag:"MÊS ATUAL",label:comparisonLabel(comparisonMonth),rows:currentRows}].map(period=><article key={period.key} className={`tf-compare-${period.key}`}><span><small className="tf-compare-tag">{period.tag}</small><b>{period.label.replace(/ de (\d{4})$/," $1")}</b><small>{period.rows.length} {period.rows.length===1?"operação":"operações"}</small></span><strong>{brl(period.rows.reduce((s,o)=>s+o.value,0))}</strong>{period.key==="cur"&&variation!==null&&<i className={`tf-compare-variation ${variation>=0?"up":"down"}`}>{variation>=0?"▲":"▼"} {Math.abs(variation).toLocaleString("pt-BR",{maximumFractionDigits:1})}% em relação ao mês anterior</i>}<em><small>COMISSÕES</small><b>{brl(period.rows.reduce((s,o)=>s+o.commission,0))}</b></em></article>);})()}</div></section>
       <section className="tf-panel">
         <div className="tf-production-controls">
           <label>Consultar por<select value={periodMode} onChange={e=>{const mode=e.target.value;setPeriodMode(mode);setSearch("");setPeriodValue(mode==="year"?currentCrmDate().slice(0,4):mode==="day"?currentCrmDate():mode==="month"?currentCrmMonth():"")}}><option value="month">Mês</option><option value="day">Dia</option><option value="year">Ano</option><option value="proposal">Proposta</option><option value="client">Cliente</option><option value="product">Produto</option></select></label>

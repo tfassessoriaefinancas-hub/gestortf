@@ -804,3 +804,27 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app .tf-post-sale-variables button, .tf-app .tf-post-sale-template header button { background: #fff !important; border: 1px solid #d9dee5 !important; color: #2b3640 !important; border-radius: 6px !important; }
 .tf-app .tf-banks .tf-bank-logo img.on-brand { padding: 8px; border-radius: 12px; box-sizing: border-box; }
 .tf-app :is(.tf-card-bank-chip, .tf-op-bank, .tf-post-sale-bank) img { image-rendering: auto; }
+
+/* Produção repaginada: comparativo claro, valores em destaque, situação padronizada e banco com logomarca */
+.tf-app .tf-production-compare .tf-panel-title h2 { text-transform: none !important; }
+.tf-app .tf-production-compare > div { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+.tf-app .tf-production-compare > div > article { background: #fff !important; border: 1px solid #e3e8ef !important; border-top: 4px solid #b8c4cf !important; border-radius: 12px !important; padding: 16px 18px !important; box-shadow: none !important; display: flex !important; flex-direction: column; gap: 6px; }
+.tf-app .tf-production-compare > div > article.tf-compare-cur { border-top-color: #7d97ad !important; }
+.tf-app .tf-production-compare article > span { display: flex !important; flex-direction: column; gap: 2px; }
+.tf-app .tf-production-compare .tf-compare-tag { color: #5f6b78 !important; font-size: 10.5px !important; font-weight: 800 !important; letter-spacing: .08em; }
+.tf-app .tf-production-compare article > span b { color: #111827 !important; font-size: 17px !important; font-weight: 800 !important; text-transform: capitalize; }
+.tf-app .tf-production-compare article > strong { color: #1d6b43 !important; font-size: 26px !important; font-weight: 800 !important; font-variant-numeric: tabular-nums; }
+.tf-app .tf-production-compare article.tf-compare-prev > strong { color: #3d4a57 !important; }
+.tf-app .tf-compare-variation { width: fit-content; padding: 4px 9px; border-radius: 5px; font-style: normal; font-size: 12px; font-weight: 800; }
+.tf-app .tf-compare-variation.up { background: #e6f4eb; color: #1d6b43; }
+.tf-app .tf-compare-variation.down { background: #fdecea; color: #a5281b; }
+.tf-app .tf-main .tf-op-row .tf-op-value { color: #1d6b43 !important; font-weight: 800 !important; font-variant-numeric: tabular-nums; }
+.tf-app .tf-main .tf-op-row .tf-op-bank { display: inline-flex; align-items: center; gap: 6px; color: #1f2a35 !important; font-weight: 700; font-size: 13.5px; }
+.tf-app .tf-main .tf-op-row .tf-op-bank img { width: 20px; height: 20px; object-fit: contain; flex: none; }
+.tf-app .tf-main .tf-op-row .tf-op-bank img.on-brand { padding: 3px; border-radius: 4px; box-sizing: border-box; }
+.tf-app .tf-main .tf-op-row .tf-op-bank span { color: #1f2a35 !important; }
+.tf-app .tf-main .tf-op-row em.tf-op-status { width: auto !important; min-width: 96px !important; height: auto !important; padding: 5px 10px !important; border-radius: 5px !important; border: 0 !important; color: #fff !important; font-size: 11px !important; font-weight: 800 !important; letter-spacing: .04em; text-transform: uppercase; }
+.tf-app .tf-main .tf-op-row em.tf-op-status.good { background: #2e8b4e !important; }
+.tf-app .tf-main .tf-op-row em.tf-op-status.bad { background: #c0392b !important; }
+.tf-app .tf-main .tf-op-row em.tf-op-status.wait { background: #c27c0e !important; }
+@media (max-width: 700px) { .tf-app .tf-production-compare > div { grid-template-columns: 1fr !important; } }
