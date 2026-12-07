@@ -2381,7 +2381,7 @@ function Kanban({
       )}
       {active && (
         <div className="tf-modal-back">
-          <form className="tf-modal tf-modal-wide" onSubmit={finalize}>
+          <form id="tf-finalize-form" className="tf-modal tf-modal-wide" onSubmit={finalize}>
             <button
               type="button"
               className="tf-modal-close"
@@ -2389,19 +2389,7 @@ function Kanban({
             >
               ×
             </button>
-            <div className="tf-finalize-alert" role="alert">
-              <span>!</span>
-              <div>
-                <b>Operação concluída</b>
-                <small>
-                  Finalize o cadastro para enviar este atendimento à etapa
-                  “Finalizado”.
-                </small>
-              </div>
-            </div>
-            <small>FINALIZAÇÃO DO CADASTRO</small>
             <h2 className="tf-finalize-title">FINALIZAÇÃO DO CADASTRO</h2>
-            <span className="tf-finalize-status"><CheckCircle2/> Finalizado</span>
             <h3>Informe nome e CPF</h3>
             <p>
               Os demais dados são opcionais e podem ser preenchidos ou atualizados depois.
@@ -2438,7 +2426,7 @@ function Kanban({
               <label className="tf-form-full">Observações do pós-venda<textarea value={details.postSaleNotes||""} onChange={e=>setDetails(x=>({...x,postSaleNotes:e.target.value}))} placeholder="Registre orientações, retorno ou acompanhamento necessário."/></label>
             </div>}
             <div className="tf-final-sections">
-              <section className="tf-final-section">
+              <section className="tf-final-tone-1 tf-final-section">
                 <header><small>01</small><h3>Dados do cliente</h3></header>
                 <div className="tf-form-grid">
                   <label>Nome<input required value={details.name||""} onChange={e=>setDetails(x=>({...x,name:e.target.value.toLocaleUpperCase("pt-BR")}))}/></label>
@@ -2448,7 +2436,7 @@ function Kanban({
                   <label>Data de nascimento<input inputMode="numeric" maxLength={10} value={details.birthDate||""} onChange={e=>setDetails(x=>({...x,birthDate:maskDate(e.target.value)}))} placeholder="DD/MM/AAAA"/></label>
                 </div>
               </section>
-              <section className="tf-final-section">
+              <section className="tf-final-tone-2 tf-final-section">
                 <header><small>02</small><h3>Dados da operação</h3></header>
                 <div className="tf-form-grid">
                   <SmartChoice sortByLength label="Tipo de contrato" required={false} value={details.contractType||""} options={Array.from(new Set([...contractTypeOptionsFor(details.agreement||""),...productOptions]))} onChange={value=>setDetails(current=>withContractType(current,value))} helper="O convênio é preenchido automaticamente."/>
@@ -2467,7 +2455,7 @@ function Kanban({
                   <SmartChoice sortByLength label="Parceiro / origem" required={false} value={details.origin||""} options={managedOptions("production",["TF","GG Veículos",...partnerNames])} catalogKind="production" catalogOptions={catalogOptions} onCatalogChange={onCatalogChange} onChange={value=>setDetails(current=>({...current,origin:value}))} helper="Não se aplica quando não houver parceiro."/>
                 </div>
               </section>
-              <section className="tf-final-section">
+              <section className="tf-final-tone-3 tf-final-section">
                 <header><small>03</small><h3>Financeiro</h3></header>
                 <div className="tf-form-grid">
                   <label>Percentual da comissão (%)<select disabled={Boolean(details.commissionAmount)} value={details.commissionRate||""} onChange={e=>setDetails(x=>({...x,commissionRate:e.target.value}))}><option value="">Selecionar percentual</option>{[0,1,2,3,4,5,6].map(rate=><option key={rate} value={String(rate)}>R{rate} · {rate}%</option>)}</select><output>Comissão calculada: {brl(commissionValueForDetails(details))}</output></label>
@@ -2482,7 +2470,7 @@ function Kanban({
                   <label>POSSUI NOTA FISCAL?<select value={details.invoiceRequired||""} onChange={e=>setDetails(x=>({...x,invoiceRequired:e.target.value}))}><option value="">Selecionar</option><option>Sim</option><option>Não</option></select><small className="tf-field-note">A nota será anexada posteriormente no módulo de Notas fiscais.</small></label>
                 </div>
               </section>
-              <section className="tf-final-section tf-final-status">
+              <section className="tf-final-tone-4 tf-final-section tf-final-status">
                 <header><small>04</small><h3>Conclusão</h3></header>
                 <div className="tf-form-grid">
                   <label>Situação do contrato<select value={details.contractStatus||""} onChange={e=>setDetails(x=>({...x,contractStatus:e.target.value}))}><option value="">Selecionar</option><option>Finalizado</option>{details.contractStatus==="Concluído"&&<option>Concluído</option>}<option>Pendência</option></select></label>
@@ -2495,7 +2483,7 @@ function Kanban({
               <label><input type="checkbox" checked={details.negotiationWithdrawn === "Sim"} onChange={event=>setDetails(current=>({...current,negotiationWithdrawn:event.target.checked?"Sim":"Não"}))}/><span>Cliente desistiu da negociação</span></label>
               {details.negotiationWithdrawn === "Sim" && <p>Ao confirmar, o atendimento sai do Kanban e o cliente permanece cadastrado com seu histórico. Esta negociação não será contabilizada como venda concluída.</p>}
             </div>
-            <div className="tf-final-actions"><button type="button" className="tf-secondary" onClick={queueAdditionalOperation} disabled={finalizing || details.negotiationWithdrawn === "Sim"}><Plus/> Salvar esta e adicionar outra operação</button><button className="tf-primary" formNoValidate={details.negotiationWithdrawn === "Sim"} disabled={finalizing}>{finalizing ? "Salvando cadastro…" : details.negotiationWithdrawn === "Sim" ? "Salvar cliente e registrar desistência" : additionalOperations.length?"Finalizar todas as operações":"Concluir cadastro e finalizar"}</button></div>
+            <div className="tf-final-actions"><button type="button" className="tf-secondary tf-final-docs" onClick={()=>setDocumentsDeal(active)}><Paperclip/> Anexar documentos do cliente</button><button type="button" className="tf-secondary" onClick={queueAdditionalOperation} disabled={finalizing || details.negotiationWithdrawn === "Sim"}><Plus/> Salvar esta e adicionar outra operação</button><button className="tf-primary" formNoValidate={details.negotiationWithdrawn === "Sim"} disabled={finalizing}>{finalizing ? "Salvando cadastro…" : details.negotiationWithdrawn === "Sim" ? "Salvar cliente e registrar desistência" : additionalOperations.length?"Finalizar todas as operações":"Concluir cadastro e finalizar"}</button></div>
           </form>
         </div>
       )}

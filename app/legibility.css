@@ -1136,3 +1136,34 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-bank-detail .tf-bank-contacts small { display: block; color: #5f6b78 !important; font-size: 12px; }
 .tf-bank-detail .tf-bank-contacts strong { color: #1a73e8 !important; font-size: 15px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tf-bank-detail .tf-bank-note { margin: 12px 0 0 !important; color: #5f6b78 !important; font-size: 12.5px !important; }
+
+/* Início: Produção do mês em cartão branco com destaque verde (sem a caixa verde cheia) */
+.tf-app.tf-clean .tf-clean-kpis button.is-money { background: #fff !important; border: 1px solid #e3e8ef !important; border-top: 4px solid #2e9e5b !important; box-shadow: none !important; }
+.tf-app.tf-clean .tf-clean-kpis button.is-money strong { color: #1d6b43 !important; }
+.tf-app.tf-clean .tf-clean-kpis button.is-money > span { color: #3c4043 !important; font-weight: 700; }
+.tf-app.tf-clean .tf-clean-kpis button.is-money .tf-clean-kpi-badge { background: transparent !important; border: 0 !important; color: #5f6b78 !important; padding: 0 !important; font-size: 11px !important; font-weight: 800 !important; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Botão fechar (×) de todas as janelas: só o X, sem fundo colorido */
+.tf-modal-close, .tf-app .tf-modal-close, .tf-modal-back .tf-modal-close { background: transparent !important; border: 0 !important; box-shadow: none !important; color: #5f6b78 !important; font-size: 24px !important; line-height: 1 !important; }
+.tf-modal-close:hover, .tf-app .tf-modal-close:hover { color: #111827 !important; background: transparent !important; }
+
+/* Finalização do cadastro: seções com cores diferentes, botão concluir verde */
+#tf-finalize-form { background: #fff !important; color: #1f2a35 !important; }
+#tf-finalize-form .tf-finalize-title { color: #111827 !important; font-size: 22px !important; font-weight: 800 !important; letter-spacing: .02em; }
+#tf-finalize-form h3 { color: #1f2a35 !important; }
+#tf-finalize-form p { color: #56606b !important; }
+#tf-finalize-form .tf-final-section { --sec: #1a73e8; background: #fff !important; border: 1px solid #e3e8ef !important; border-left: 5px solid var(--sec) !important; border-radius: 12px !important; padding: 14px 16px !important; }
+#tf-finalize-form .tf-final-tone-2 { --sec: #7c5cff; }
+#tf-finalize-form .tf-final-tone-3 { --sec: #2e9e5b; }
+#tf-finalize-form .tf-final-tone-4 { --sec: #c27c0e; }
+#tf-finalize-form .tf-final-section > header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--sec) 10%, #fff) !important; }
+#tf-finalize-form .tf-final-section > header small { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sec) !important; color: #fff !important; font-weight: 800; font-size: 12px; }
+#tf-finalize-form .tf-final-section > header h3 { margin: 0 !important; color: var(--sec) !important; font-size: 15px !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .05em; }
+#tf-finalize-form label { color: #1f2a35 !important; font-weight: 700; }
+#tf-finalize-form :is(input, select, textarea) { background: #fff !important; color: #111827 !important; border: 1px solid #d5dce5 !important; border-radius: 8px !important; }
+#tf-finalize-form .tf-final-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+#tf-finalize-form .tf-final-actions .tf-primary { background: #2e9e5b !important; border: 1px solid #278a4f !important; color: #fff !important; font-weight: 800 !important; }
+#tf-finalize-form .tf-final-actions .tf-primary:hover { background: #278a4f !important; }
+#tf-finalize-form .tf-final-actions .tf-secondary { background: #fff !important; border: 1px solid #d9dee5 !important; color: #2b3640 !important; font-weight: 800 !important; }
+#tf-finalize-form .tf-final-actions .tf-final-docs { margin-right: auto; color: #1a73e8 !important; }
+#tf-finalize-form .tf-final-actions svg { width: 16px; height: 16px; }
