@@ -891,3 +891,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app.tf-clean .tf-kanban .tf-card-product-row { flex-wrap: nowrap !important; min-width: 0; }
 .tf-app.tf-clean .tf-kanban .tf-card-product-row .tf-card-product { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tf-app.tf-clean .tf-kanban .tf-card-bank-chip { flex: 0 1 auto; min-width: 0; }
+/* Kanban: rótulos CPF e TELEFONE destacados (cor da etapa, caixa alta) e valores em escuro */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-2 .tf-card-detail { display: flex !important; flex-direction: column !important; gap: 2px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-2 .tf-card-detail > b { color: var(--stage-ink, #1f4f86) !important; font-size: 10.5px !important; font-weight: 800 !important; letter-spacing: .08em; text-transform: uppercase; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-2 .tf-card-detail > span { color: #111827 !important; font-size: 13.5px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; }
