@@ -828,3 +828,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-app .tf-main .tf-op-row em.tf-op-status.bad { background: #c0392b !important; }
 .tf-app .tf-main .tf-op-row em.tf-op-status.wait { background: #c27c0e !important; }
 @media (max-width: 700px) { .tf-app .tf-production-compare > div { grid-template-columns: 1fr !important; } }
+
+/* Kanban: card só com CPF e telefone, lado a lado */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts.tf-card-facts-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-facts-2 .tf-card-phone { grid-column: auto !important; }

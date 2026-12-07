@@ -2217,9 +2217,8 @@ function Kanban({
                       <DealProgress step={i} total={columns.length} stage={name} ringOnly/>
                       <div className="tf-card-identity"><strong>{d.name}</strong></div>
                     </div>
-                    <div className="tf-card-facts tf-card-facts-3">
+                    <div className="tf-card-facts tf-card-facts-2">
                       <small className="tf-card-detail"><b>CPF</b><span>{digits(d.cpf)?formatCpf(d.cpf):'—'}</span></small>
-                      <small className="tf-card-detail"><b>Nascimento</b><span>{formatDateBr(d.birthDate)||'—'}</span></small>
                       <span className="tf-card-phone tf-card-detail"><b>Telefone</b><span>{formatPhone(d.phone)||'—'}</span></span>
                     </div>
                     <div className="tf-card-product-row"><span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>{d.bank&&<CardBankChip value={d.bank}/>}</div>
