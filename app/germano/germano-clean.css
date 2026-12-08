@@ -1,0 +1,70 @@
+/* Portal do parceiro (Germano / GG Veículos) no modelo novo: tema branco igual ao painel de Parceiros do Gestão TF. Só tela; a impressão segue print-report.css. */
+@media screen {
+  html body .tf-germano-portal { background: #f6f7f9 !important; color: #1f2a35 !important; padding: 24px !important; }
+  html body .tf-germano-portal :is(.tf-germano-top, .tf-germano-report) { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 16px !important; box-shadow: 0 1px 3px #1c24340f !important; backdrop-filter: none !important; color: #1f2a35 !important; }
+
+  /* Topo */
+  html body .tf-germano-portal .tf-germano-top small { color: #8a6a3c !important; }
+  html body .tf-germano-portal .tf-germano-top h1 { color: #111827 !important; }
+  html body .tf-germano-portal .tf-germano-top p { color: #5f6b78 !important; }
+  html body .tf-germano-portal .tf-germano-top a { color: #3f5b74 !important; font-weight: 700 !important; }
+  html body .tf-germano-portal .tf-germano-top label { color: #374151 !important; }
+  html body .tf-germano-portal select { background: #fff !important; color: #111827 !important; border: 1px solid #d0d5dd !important; border-radius: 8px !important; }
+  html body .tf-germano-portal .tf-germano-top > button { background: #fff !important; color: #111827 !important; border: 1px solid #d0d5dd !important; border-radius: 8px !important; }
+  html body .tf-germano-portal .tf-germano-brand img { filter: none !important; }
+
+  /* Cabeçalho do relatório */
+  html body .tf-germano-portal .tf-germano-report-heading { border-bottom: 1px solid #e3e8ef !important; }
+  html body .tf-germano-portal .tf-germano-report-heading small,
+  html body .tf-germano-portal .tf-germano-section-title small,
+  html body .tf-germano-portal .tf-germano-comparison > header small { color: #8a6a3c !important; }
+  html body .tf-germano-portal :is(.tf-germano-report-heading h2, .tf-germano-section-title h3, .tf-germano-comparison > header h3) { color: #111827 !important; }
+  html body .tf-germano-portal .tf-germano-report-heading p { color: #5f6b78 !important; }
+  html body .tf-germano-portal .tf-germano-report-heading button,
+  html body .tf-germano-portal .tf-germano-report > footer button { background: #7d93a8 !important; color: #fff !important; border: 0 !important; border-radius: 10px !important; box-shadow: 0 6px 14px -8px #3f5b7499 !important; }
+  html body .tf-germano-portal .tf-germano-section-title > b { background: #fff !important; border: 1px solid #e3e8ef !important; color: #374151 !important; }
+
+  /* Tabela de clientes */
+  html body .tf-germano-portal .tf-germano-table { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 12px !important; }
+  html body .tf-germano-portal .tf-germano-table thead th { background: #f3f5f8 !important; color: #374151 !important; border-color: #e3e8ef !important; }
+  html body .tf-germano-portal .tf-germano-table td { background: #fff !important; color: #1f2a35 !important; border-color: #eef1f5 !important; }
+  html body .tf-germano-portal .tf-germano-table td:first-child { font-weight: 800 !important; color: #111827 !important; }
+  html body .tf-germano-portal .tf-germano-table td.partner-value { color: #1d6b43 !important; font-weight: 800 !important; }
+  html body .tf-germano-portal .tf-germano-source th { border: 0 !important; border-left: 0 !important; border-radius: 8px !important; color: #fff !important; text-transform: uppercase; letter-spacing: .04em; font-weight: 800 !important; box-shadow: none !important; }
+  html body .tf-germano-portal .tf-germano-source th small { color: #fff !important; opacity: .95 !important; }
+  html body .tf-germano-portal .tf-germano-source:not(.gg) th { background: linear-gradient(135deg, #b8863b 0%, #d6aa5c 45%, #b07a30 100%) !important; }
+  html body .tf-germano-portal .tf-germano-source.gg th { background: linear-gradient(135deg, #a5281b 0%, #c0392b 55%, #8e1f15 100%) !important; }
+  html body .tf-germano-portal .tf-germano-source-empty td { color: #6b7280 !important; background: #fff !important; }
+  html body .tf-germano-portal .tf-germano-adjustment.positive td { background: #edf8f0 !important; color: #245a34 !important; }
+  html body .tf-germano-portal .tf-germano-adjustment.negative td { background: #fbefef !important; color: #813232 !important; }
+
+  /* Caixas de totais e fechamento */
+  html body .tf-germano-portal :is(.tf-germano-client-totals > span, .tf-germano-cards article, .tf-germano-months article, .tf-germano-months aside) { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 10px !important; box-shadow: none !important; backdrop-filter: none !important; }
+  html body .tf-germano-portal :is(.tf-germano-client-totals, .tf-germano-cards, .tf-germano-months) small { color: #5f6b78 !important; font-weight: 800 !important; letter-spacing: .06em; }
+  html body .tf-germano-portal :is(.tf-germano-client-totals, .tf-germano-cards, .tf-germano-months) :is(strong) { color: #111827 !important; }
+  html body .tf-germano-portal .tf-germano-months span { color: #5f6b78 !important; }
+  html body .tf-germano-portal .tf-germano-months article.current { border-color: #d6aa5c !important; background: #fffbf3 !important; }
+  html body .tf-germano-portal .tf-germano-months article.current strong { color: #8a5a1c !important; }
+
+  html body .tf-germano-portal :is(.tf-germano-client-totals > span.gg, .tf-germano-cards article.gg) { background: linear-gradient(135deg, #9b2c3a, #6e1824) !important; border: 0 !important; box-shadow: 0 8px 18px -8px #6e182499 !important; }
+  html body .tf-germano-portal :is(.tf-germano-client-totals > span.partner, .tf-germano-cards article.partner, .tf-germano-cards article.gross) { background: linear-gradient(135deg, #3cc27a, #23a05e) !important; border: 0 !important; box-shadow: 0 8px 18px -8px #12663a99 !important; }
+  html body .tf-germano-portal :is(.tf-germano-client-totals > span.gg, .tf-germano-cards article.gg, .tf-germano-client-totals > span.partner, .tf-germano-cards article.partner, .tf-germano-cards article.gross) :is(small, strong) { color: #fff !important; }
+
+  /* Comparativo e gráfico */
+  html body .tf-germano-portal :is(.tf-germano-comparison, .tf-germano-financial) { background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 14px !important; box-shadow: none !important; backdrop-filter: none !important; }
+  html body .tf-germano-portal .tf-germano-chart { background: #fbfcfd !important; border: 1px solid #eef1f5 !important; border-radius: 12px !important; color: #374151 !important; }
+  html body .tf-germano-portal .tf-germano-chart .grid { stroke: #e5e9ef !important; }
+  html body .tf-germano-portal .tf-germano-chart text { fill: #6b7280 !important; }
+  html body .tf-germano-portal .tf-germano-chart .line.previous { stroke: #9aa4b2 !important; }
+  html body .tf-germano-portal .tf-germano-chart > div, html body .tf-germano-portal .tf-germano-chart > div * { color: #374151 !important; }
+  html body .tf-germano-portal .tf-germano-comparison > header > b.down { background: #fbefef !important; color: #9b2c3a !important; border-color: #f1c9ce !important; }
+  html body .tf-germano-portal .tf-germano-comparison > header > b.up { background: #edf8f0 !important; color: #1d6b43 !important; border-color: #bfe3cb !important; }
+
+  /* Análise e rodapé */
+  html body .tf-germano-portal .tf-germano-analysis { background: #f8fafc !important; border: 1px solid #e3e8ef !important; box-shadow: none !important; backdrop-filter: none !important; }
+  html body .tf-germano-portal .tf-germano-analysis b { color: #111827 !important; }
+  html body .tf-germano-portal .tf-germano-analysis p { color: #374151 !important; }
+  html body .tf-germano-portal .tf-germano-analysis > span.positive { background: #edf8f0 !important; color: #1d6b43 !important; border-color: #bfe3cb !important; }
+  html body .tf-germano-portal .tf-germano-analysis > span.attention { background: #fbefef !important; color: #9b2c3a !important; border-color: #f1c9ce !important; }
+  html body .tf-germano-portal .tf-germano-report > footer { border-top: 1px solid #e3e8ef !important; color: #6b7280 !important; }
+}

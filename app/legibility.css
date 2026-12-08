@@ -1193,3 +1193,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 .tf-corban-result > div { display: flex; gap: 8px; flex-wrap: wrap; }
 .tf-corban-result a { background: #1f9d55 !important; color: #fff !important; border-color: #1f9d55 !important; }
 .tf-corban-result header { display: grid; gap: 2px; }
+
+/* Faixas "TF Assessoria e Finanças" / "GG Veículos" no painel de Parceiros: nome sempre em branco e legível */
+html body .tf-app .tf-partner-metrics .tf-partner-source-group :is(b, small, span) { color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; text-shadow: 0 1px 2px #0000004d; opacity: 1 !important; }
