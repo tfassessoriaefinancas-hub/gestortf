@@ -270,3 +270,16 @@
     html body .tf-germano-portal .tf-germano-top { position: relative !important; top: 0 !important; }
   }
 }
+
+/* Repasses em telas estreitas: nada corta, logo menor. */
+@media screen {
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article, html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article > div { min-width: 0 !important; }
+  @media (max-width: 900px) { html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split { grid-template-columns: minmax(0, 1fr) !important; } }
+  @media (max-width: 420px) {
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article { gap: 12px !important; padding: 16px 14px !important; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split .logo { width: 54px !important; height: 54px !important; padding: 6px !important; border-radius: 14px !important; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split small { font-size: 9.5px !important; letter-spacing: .6px !important; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split strong { font-size: 22px !important; }
+  }
+}
