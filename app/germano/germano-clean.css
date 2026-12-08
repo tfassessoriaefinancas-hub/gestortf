@@ -139,7 +139,7 @@
 /* Gráfico comparativo redesenhado (dez/2026): mês atual em dourado TF, mês anterior em azul-acinzentado tracejado, tooltip branco. */
 @media screen {
   html body .tf-germano-portal .tf-gg-chart { position: relative !important; overflow: visible !important; padding: 18px 18px 12px !important; background: #fff !important; border: 1px solid #eceff3 !important; border-radius: 14px !important; box-shadow: none !important; }
-  html body .tf-germano-portal .tf-gg-chart > svg { display: block !important; width: 100% !important; height: auto !important; max-height: 360px !important; overflow: visible !important; touch-action: pan-y; }
+  html body .tf-germano-portal .tf-gg-chart > svg { display: block !important; width: 100% !important; height: auto !important; max-height: none !important; overflow: visible !important; touch-action: pan-y; }
   html body .tf-germano-portal .tf-gg-chart .gg-grid { stroke: #eef1f5 !important; stroke-width: 1 !important; }
   html body .tf-germano-portal .tf-gg-chart text { fill: #8b95a3 !important; font-size: 11px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
   html body .tf-germano-portal .tf-gg-chart text.gg-y { text-anchor: end !important; }
@@ -166,7 +166,7 @@
   html body .tf-germano-portal .tf-gg-chart i.previous { border-top: 2px dashed #8fa3b8 !important; }
   @media (max-width: 600px) {
     html body .tf-germano-portal .tf-gg-chart { padding: 12px 6px 10px !important; }
-    html body .tf-germano-portal .tf-gg-chart text { font-size: 13px !important; }
+    html body .tf-germano-portal .tf-gg-chart text { font-size: 11px !important; }
     html body .tf-germano-portal .tf-gg-chart > div:last-child { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; padding-left: 10px; }
   }
 }

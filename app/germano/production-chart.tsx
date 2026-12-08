@@ -1,11 +1,11 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMoney as brl } from '../../lib/money';
 
 type ChartOperation={date:string;value:number};
 type Props={period:string;prior:string;currentLabel:string;previousLabel:string;current:ChartOperation[];previous:ChartOperation[];currentTotal:number;previousTotal:number};
 
-const W=760,H=300,L=86,R=26,T=22,B=42,PW=W-L-R,PH=H-T-B;
+const H=320,R=26,T=22,B=42,PH=H-T-B;
 const daysIn=(period:string)=>{const [y,m]=period.split('-').map(Number);return new Date(Date.UTC(y,m,0)).getUTCDate()};
 const todayIn=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return {period:parts.slice(0,7),day:Number(parts.slice(8,10))}};
 const compact=(reais:number)=>{if(reais>=1_000_000)return `R$ ${(reais/1_000_000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mi`;if(reais>=1000)return `R$ ${(reais/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})} mil`;return `R$ ${reais.toLocaleString('pt-BR',{maximumFractionDigits:0})}`};
@@ -25,6 +25,10 @@ function smooth(points:{x:number;y:number}[]){
 
 export default function ProductionChart({period,prior,currentLabel,previousLabel,current,previous,currentTotal,previousTotal}:Props){
   const [hover,setHover]=useState<number|null>(null);
+  const [W,setW]=useState(900);
+  const box=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const el=box.current;if(!el)return;const measure=()=>setW(Math.max(320,Math.round(el.clientWidth-36)));measure();const observer=new ResizeObserver(measure);observer.observe(el);return ()=>observer.disconnect()},[]);
+  const L=W<520?66:86,PW=W-L-R;
   const chart=useMemo(()=>{
     const today=todayIn(),span=Math.max(daysIn(period),daysIn(prior));
     const currentEnd=today.period===period?Math.min(today.day,daysIn(period)):daysIn(period),previousEnd=daysIn(prior);
@@ -38,14 +42,14 @@ export default function ProductionChart({period,prior,currentLabel,previousLabel
     const ticks=[0,.25,.5,.75,1].map(f=>({value:max*f,y:y(max*f)}));
     const xTicks=[...new Set([1,5,10,15,20,25,span])].filter(day=>day<=span&&(day===span||span-day>=3));
     return {span,cur,prev,curPts,prevPts,curLine:smooth(curPts),prevLine:smooth(prevPts),curArea:area(curPts),ticks,xTicks,x};
-  },[period,prior,current,previous]);
+  },[period,prior,current,previous,L,PW]);
 
   const pick=(event:React.PointerEvent<SVGRectElement>)=>{const box=event.currentTarget.ownerSVGElement!.getBoundingClientRect(),vx=(event.clientX-box.left)/box.width*W,day=Math.round((vx-L)/PW*(chart.span-1))+1;setHover(Math.min(chart.span,Math.max(1,day)))};
   const hx=hover?chart.x(hover):0,curVal=hover&&hover<=chart.cur.length?chart.cur[hover-1]:null,prevVal=hover&&hover<=chart.prev.length?chart.prev[hover-1]:null;
   const lastCur=chart.curPts.at(-1),lastPrev=chart.prevPts.at(-1);
 
-  return <div className="tf-germano-chart tf-gg-chart">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Produção acumulada: ${currentLabel} ${brl(currentTotal)}; ${previousLabel} ${brl(previousTotal)}`} onPointerLeave={()=>setHover(null)}>
+  return <div className="tf-germano-chart tf-gg-chart" ref={box}>
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`Produção acumulada: ${currentLabel} ${brl(currentTotal)}; ${previousLabel} ${brl(previousTotal)}`} onPointerLeave={()=>setHover(null)}>
       <defs><linearGradient id="gg-chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c99a45" stopOpacity=".26"/><stop offset="1" stopColor="#c99a45" stopOpacity="0"/></linearGradient></defs>
       {chart.ticks.map(tick=><g key={tick.value}><line className="gg-grid" x1={L} x2={W-R} y1={tick.y} y2={tick.y}/><text className="gg-y" x={L-12} y={tick.y+4}>{compact(tick.value)}</text></g>)}
       {chart.xTicks.map(day=><text key={day} className="gg-x" x={chart.x(day)} y={H-14}>{String(day).padStart(2,'0')}</text>)}
