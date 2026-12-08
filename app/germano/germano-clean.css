@@ -68,3 +68,11 @@
   html body .tf-germano-portal .tf-germano-analysis > span.attention { background: #fbefef !important; color: #9b2c3a !important; border-color: #f1c9ce !important; }
   html body .tf-germano-portal .tf-germano-report > footer { border-top: 1px solid #e3e8ef !important; color: #6b7280 !important; }
 }
+@media screen {
+  html body .tf-germano-portal .tf-germano-cards article.consultancy { background: #edf8f0 !important; border: 1px solid #bfe3cb !important; }
+  html body .tf-germano-portal .tf-germano-cards article.consultancy :is(small, strong) { color: #1d6b43 !important; }
+  html body .tf-germano-portal .tf-germano-adjustment.consultancy td { background: #edf8f0 !important; color: #1d6b43 !important; }
+}
+@media print {
+  .tf-germano-adjustment.consultancy td { background: #edf8f0 !important; color: #245a34 !important; }
+}

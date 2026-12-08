@@ -123,7 +123,9 @@ export function partnerAdditionalFinance(value: number, tfShare = 50) {
 }
 
 /** Monthly additions are split equally; deductions come from Thiago's repasse. */
-export function partnerSettlementFinance(baseNet: number, baseThiagoShare: number, basePartnerShare: number, additional = 0, deduction = 0) {
+export function partnerSettlementFinance(baseNet: number, baseThiagoShare: number, basePartnerShare: number, additional = 0, deduction = 0, consultancy = 0) {
+  // Consultoria Thiago: valor que entra 100% no repasse Thiago; não divide com o parceiro e não altera o crédito líquido.
+  const safeConsultancy = Math.round(Math.max(0, Number(consultancy) || 0) * 100) / 100;
   const safeBaseNet = Math.max(0, Number(baseNet) || 0);
   const safeBaseThiago = Math.max(0, Number(baseThiagoShare) || 0);
   const safeBasePartner = Math.max(0, Number(basePartnerShare) || 0);
@@ -142,7 +144,8 @@ export function partnerSettlementFinance(baseNet: number, baseThiagoShare: numbe
     deduction: requestedDeduction,
     appliedDeduction,
     creditNet: Math.max(0, safeBaseNet + safeAdditional - appliedDeduction),
-    thiagoShare: Math.round(Math.max(0, safeBaseThiago + additionalThiagoShare - appliedDeduction) * 100) / 100,
+    consultancy: safeConsultancy,
+    thiagoShare: Math.round((Math.max(0, safeBaseThiago + additionalThiagoShare - appliedDeduction) + safeConsultancy) * 100) / 100,
     partnerShare: Math.round(Math.max(0, safeBasePartner + additionalPartnerShare) * 100) / 100,
   };
 }

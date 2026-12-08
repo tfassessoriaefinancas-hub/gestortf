@@ -58,12 +58,22 @@ test('monthly additions are split equally and deductions come from Thiago', () =
   assert.equal(september.thiagoShare, 4854.21);
   assert.deepEqual(partnerSettlementFinance(2000, 1000, 1000, 500, 300), {
     baseNet: 2000, baseThiagoShare: 1000, basePartnerShare: 1000, additional: 500, additionalThiagoShare: 250, additionalPartnerShare: 250, deduction: 300,
-    appliedDeduction: 300, creditNet: 2200, thiagoShare: 950, partnerShare: 1250,
+    appliedDeduction: 300, creditNet: 2200, consultancy: 0, thiagoShare: 950, partnerShare: 1250,
   });
   assert.deepEqual(partnerSettlementFinance(2000, 1000, 1000, 0, 1400), {
     baseNet: 2000, baseThiagoShare: 1000, basePartnerShare: 1000, additional: 0, additionalThiagoShare: 0, additionalPartnerShare: 0, deduction: 1400,
-    appliedDeduction: 1000, creditNet: 1000, thiagoShare: 0, partnerShare: 1000,
+    appliedDeduction: 1000, creditNet: 1000, consultancy: 0, thiagoShare: 0, partnerShare: 1000,
   });
+});
+
+test('consultoria Thiago soma só no repasse Thiago', () => {
+  const result = partnerSettlementFinance(2000, 1000, 1000, 0, 0, 300);
+  assert.equal(result.consultancy, 300);
+  assert.equal(result.thiagoShare, 1300);
+  assert.equal(result.partnerShare, 1000);
+  assert.equal(result.creditNet, 2000);
+  const withDeduction = partnerSettlementFinance(2000, 1000, 1000, 0, 1400, 300);
+  assert.equal(withDeduction.thiagoShare, 300);
 });
 
 test('imported partner statements preserve exact cents', () => {
