@@ -16,8 +16,8 @@ export default function PartnerFlow({production,contracts,gross,ilaValue,afterIl
       <div className="step total"><small>Crédito líquido</small><strong>{brl(net)}</strong><em>Valor a dividir</em></div>
     </div>
     <div className="tf-gg-split">
-      <article className="gg"><img src="/gg-veiculos-logo.png" alt=""/><div><small>Repasse {partnerLabel}</small><strong>{brl(partnerShare)}</strong>{finance.sharedExpense>0&&<em>Já descontado {brl(finance.sharedExpensePartnerShare)} da despesa dividida</em>}</div></article>
-      <article className="tf"><img src="/tf-logo-no-bg.png" alt=""/><div><small>Repasse Thiago</small><strong>{brl(thiago)}</strong>{(finance.consultancy>0||finance.sharedExpense>0)&&<em>{[finance.consultancy>0?`Inclui ${brl(finance.consultancy)} de consultoria`:'',finance.sharedExpense>0?`já descontado ${brl(finance.sharedExpenseThiagoShare)} da despesa dividida`:''].filter(Boolean).join(' · ')}</em>}</div></article>
+      <article className="gg"><span className="logo"><img src="/gg-veiculos-logo-256.png" srcSet="/gg-veiculos-logo-128.png 128w, /gg-veiculos-logo-256.png 256w, /gg-veiculos-logo-hd.png 1096w" sizes="68px" alt="GG Veículos" width={256} height={213} decoding="async"/></span><div><small>Repasse {partnerLabel}</small><strong>{brl(partnerShare)}</strong>{finance.sharedExpense>0&&<p><em>− {brl(finance.sharedExpensePartnerShare)} despesa dividida</em></p>}</div></article>
+      <article className="tf"><span className="logo"><img src="/tf-emblem-256.png" srcSet="/tf-emblem-128.png 125w, /tf-emblem-256.png 249w, /tf-emblem.png 418w" sizes="72px" alt="TF Assessoria e Finanças" width={249} height={256} decoding="async"/></span><div><small>Repasse Thiago</small><strong>{brl(thiago)}</strong>{(finance.consultancy>0||finance.sharedExpense>0)&&<p>{finance.consultancy>0&&<em>+ {brl(finance.consultancy)} consultoria</em>}{finance.sharedExpense>0&&<em>− {brl(finance.sharedExpenseThiagoShare)} despesa dividida</em>}</p>}</div></article>
     </div>
   </div>;
 }

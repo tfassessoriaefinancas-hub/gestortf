@@ -2,7 +2,7 @@
 import PartnerFlow from './germano/partner-flow';
 import ProductionChart from './germano/production-chart';
 import './germano/germano-clean.css';
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { productionSources, hasGgCode } from "../lib/production-source";
 import { parseMoney as parseMoneyBr, formatMoney as brl, formatMoneyInput, moneyToStorage } from "../lib/money";
@@ -934,12 +934,14 @@ function Title({
   text,
   action,
   onAction,
+  extra,
 }: {
   over: string;
   title: string;
   text: string;
   action?: string;
   onAction?: () => void;
+  extra?: ReactNode;
 }) {
   return (
     <div className="tf-title">
@@ -948,7 +950,14 @@ function Title({
         <h1>{title}</h1>
         <p>{text}</p>
       </div>
-      {action && (
+      {extra ? <div className="tf-title-actions">
+        {extra}
+        {action && (
+          <button className="tf-primary" onClick={onAction}>
+            <Plus aria-hidden="true"/> {action}
+          </button>
+        )}
+      </div> : action && (
         <button className="tf-primary" onClick={onAction}>
           <Plus aria-hidden="true"/> {action}
         </button>
@@ -2715,13 +2724,13 @@ function Partners({rows,clientsData,partners,onPartnerCreated,onPartnerUpdated}:
   const savePartner=async(event:React.FormEvent)=>{event.preventDefault();const response=await fetch('/api/partners',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:partnerName})}),data=await response.json();if(response.ok){onPartnerCreated(data.partner);notifyCrmChanged();setPartnerName("");setAdding(false)}else alert(data.error||'Não foi possível cadastrar o parceiro.');};
   const storedPeriods=partners.flatMap(partner=>[...(partner.settlements||[]).map(item=>item.period),...(partner.bonuses||[]).map(item=>item.period)]),monthOptions=Array.from(new Set([...rows.map(row=>row.date.slice(0,7)).filter(value=>/^\d{4}-\d{2}$/.test(value)),...storedPeriods,currentCrmMonth(),selectedMonth])).sort((a,b)=>b.localeCompare(a)),monthLabel=(period:string)=>{const label=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(`${period}-01T00:00:00Z`));return label.charAt(0).toUpperCase()+label.slice(1)},previousMonth=(()=>{const [year,month]=selectedMonth.split('-').map(Number),date=new Date(Date.UTC(year,month-2,1));return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,'0')}`})();
   return <>
-    <Title over="REDE COMERCIAL" title="Parceiros" text="Produção, clientes e comissões de cada parceiro." action="Novo parceiro" onAction={()=>setAdding(true)}/>
-    <section className="tf-partner-month"><label>MÊS DO RELATÓRIO<select value={selectedMonth} onChange={event=>setSelectedMonth(event.target.value)}>{monthOptions.map(period=><option key={period} value={period}>{monthLabel(period)}</option>)}</select></label></section>
+    <div className="tf-partner-sticky"><Title over="REDE COMERCIAL" title="Parceiros" text="Produção, clientes e comissões de cada parceiro." action="Novo parceiro" onAction={()=>setAdding(true)} extra={<label className="tf-partner-month-inline">MÊS DO RELATÓRIO<select value={selectedMonth} onChange={event=>setSelectedMonth(event.target.value)}>{monthOptions.map(period=><option key={period} value={period}>{monthLabel(period)}</option>)}</select></label>}/></div>
+    
     <div className="tf-partner-list">{partners.map(partner=>{
       const name=partner.name,partnerRows=rows.filter(row=>row.partnerId===partner.id||row.origin?.localeCompare(name,"pt-BR",{sensitivity:"base"})===0),currentRows=partnerSourceGroups(partnerRows.filter(row=>row.date.startsWith(selectedMonth))).flatMap(group=>group.rows),previousRows=partnerRows.filter(row=>row.date.startsWith(previousMonth)).sort(byPartnerPaidDate),groups=partnerSourceGroups(currentRows);
       const clientIds=Array.from(new Set(currentRows.map(row=>row.clientId))),partnerClients=clientIds.map(id=>clientsData.find(client=>client.id===id)).filter(Boolean) as Client[],currentValue=currentRows.reduce((sum,row)=>sum+row.value,0),currentCommission=currentRows.reduce((sum,row)=>sum+row.grossCommission,0),initials=name.split(/\s+/).slice(0,2).map(word=>word[0]).join("").toUpperCase(),expanded=expandedPartner===partner.id;
       return <article className={`tf-partner-executive${expanded?' expanded':''}`} key={name}>
-        <header><span><i className={/GG Veículos/i.test(name)?"tf-partner-logo":""}>{/GG Veículos/i.test(name)?<img src="/gg-veiculos-logo-hd.png" alt="GG Veículos"/>:initials}</i><span><h2>{name}</h2><small>Parceiro comercial · {monthLabel(selectedMonth)}</small></span></span><button type="button" className="tf-partner-expand" aria-expanded={expanded} onClick={()=>setExpandedPartner(expanded?null:partner.id)}><span>{partnerClients.length} clientes · {brl(currentValue)}</span><ChevronRight/></button><div className="tf-partner-access-actions">{partner.id>0?<><button type="button" onClick={()=>copyPartnerLink(partner.id)}><Copy/> Copiar link do parceiro</button><a href={partnerAccessLink(partner.id)} target="_blank" rel="noreferrer"><ExternalLink/> Abrir portal</a></>:<small>Link disponível após o cadastro</small>}</div></header>
+        <header><span><i className={/GG Veículos/i.test(name)?"tf-partner-logo":""}>{/GG Veículos/i.test(name)?<img src="/gg-veiculos-logo-256.png" srcSet="/gg-veiculos-logo-128.png 128w, /gg-veiculos-logo-256.png 256w" sizes="64px" alt="GG Veículos" width={256} height={213}/>:initials}</i><span><h2>{name}</h2><small>Parceiro comercial · {monthLabel(selectedMonth)}</small></span></span><button type="button" className="tf-partner-expand" aria-expanded={expanded} onClick={()=>setExpandedPartner(expanded?null:partner.id)}><span>{partnerClients.length} clientes · {brl(currentValue)}</span><ChevronRight/></button><div className="tf-partner-access-actions">{partner.id>0?<><button type="button" onClick={()=>copyPartnerLink(partner.id)}><Copy/> Copiar link do parceiro</button><a href={partnerAccessLink(partner.id)} target="_blank" rel="noreferrer"><ExternalLink/> Abrir portal</a></>:<small>Link disponível após o cadastro</small>}</div></header>
         {expanded&&<><div className="tf-partner-body"><section className="tf-partner-metrics"><div><small>CLIENTES NO MÊS</small><strong>{partnerClients.length}</strong></div><div><small>VALOR FINANCIADO</small><strong>{brl(currentValue)}</strong></div><div><small>COMISSÃO BRUTA</small><strong>{brl(currentCommission)}</strong></div><div className="tf-partner-detail-table"><header><span>Cliente / CPF</span><span>Banco / produto</span><span>Financiado<small>Pagamento</small></span><span>Comissão bruta</span><span>ILA %</span><span>Após ILA</span><span>Nota %</span><span>Crédito líquido</span><span className="tf-partner-notes-heading"><span>Veículo</span><span>Observação</span></span></header>{groups.map(group=><Fragment key={group.key}><div className={`tf-partner-source-group ${group.key}`}><b>{group.label}</b><small>{group.rows.length} {group.rows.length===1?'cliente':'clientes'}</small></div>{group.rows.map(row=><PartnerOperationRow key={row.id} row={row} client={clientsData.find(item=>item.id===row.clientId)} partner={partner} onUpdated={onPartnerUpdated}/>) }{!group.rows.length&&<p className="tf-partner-source-empty">Nenhum cliente neste bloco.</p>}</Fragment>)}</div></section></div><PartnerSettlement partner={partner} gross={currentCommission} period={selectedMonth} rows={currentRows} previousRows={previousRows} clientsData={clientsData} onUpdated={onPartnerUpdated}/></>}
       </article>;
     })}</div>

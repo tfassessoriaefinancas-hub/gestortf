@@ -228,3 +228,45 @@
   html body .tf-app .tf-partner-settlement .tf-gg-flow .tf-gg-steps .total small, html body .tf-app .tf-partner-report .tf-gg-flow .tf-gg-steps .total small { color: #8a6a3c !important; }
   html body .tf-app :is(.tf-partner-settlement, .tf-partner-report) .tf-gg-flow { color: #111827; }
 }
+
+/* Repasses v3 (dez/2026): cartões coloridos mais elegantes, logos grandes e nítidas em selo branco, observações em etiquetas. */
+@media screen {
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split { gap: 16px !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article { position: relative !important; overflow: hidden !important; display: flex !important; align-items: center !important; gap: 22px !important; min-height: 132px !important; padding: 22px 26px !important; border: 0 !important; border-radius: 18px !important; box-shadow: 0 14px 30px -14px var(--gg-shadow), inset 0 1px 0 #ffffff2e !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article.gg { --gg-shadow: #7d1f2c99; background: radial-gradient(120% 140% at 100% 0%, #c23a4d 0%, #9b2236 42%, #6e1424 100%) !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article.tf { --gg-shadow: #1d8a5299; background: radial-gradient(120% 140% at 100% 0%, #3fc483 0%, #23a062 45%, #157a47 100%) !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article::after { content: ""; position: absolute; right: -60px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #ffffff1f, #ffffff00 70%); pointer-events: none; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split .logo { display: grid !important; place-items: center !important; flex: none !important; width: 88px !important; height: 88px !important; padding: 10px !important; border-radius: 20px !important; background: #fff !important; box-shadow: 0 8px 18px -8px #0000004d, 0 0 0 4px #ffffff26 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split .logo img { width: 100% !important; height: 100% !important; padding: 0 !important; border-radius: 0 !important; background: none !important; object-fit: contain !important; box-shadow: none !important; image-rendering: -webkit-optimize-contrast; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split .tf .logo { padding: 8px !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article > div { position: relative; z-index: 1; display: grid !important; gap: 6px !important; }
+  html body .tf-app :is(.tf-partner-settlement, .tf-partner-report) .tf-gg-split small, html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split small { color: #ffffffcc !important; font-size: 11px !important; font-weight: 800 !important; letter-spacing: 1.2px !important; text-transform: uppercase !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split strong { color: #fff !important; font-size: 34px !important; font-weight: 800 !important; letter-spacing: -.5px !important; line-height: 1.05 !important; text-shadow: 0 1px 2px #00000026; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split p { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; margin: 4px 0 0 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split p em { padding: 4px 10px !important; border-radius: 999px !important; background: #ffffff24 !important; color: #fff !important; font-size: 11px !important; font-weight: 700 !important; font-style: normal !important; white-space: nowrap; }
+  @media (max-width: 640px) {
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article { gap: 16px !important; min-height: 0 !important; padding: 18px !important; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split .logo { width: 68px !important; height: 68px !important; border-radius: 16px !important; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split strong { font-size: 27px !important; }
+  }
+}
+
+/* Topo fixo (dez/2026): em Parceiros, título + mês do relatório + Novo parceiro ficam presos no alto ao rolar; no portal do Germano, a barra do topo com o mês também. */
+@media screen {
+  html body .tf-app .tf-partner-sticky { position: sticky; top: 0; z-index: 30; margin: 0 -24px 18px; padding: 14px 24px 16px; background: #f4f6f9f2; border-bottom: 1px solid #e3e8ef; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  html body .tf-app .tf-partner-sticky .tf-title { margin: 0 !important; align-items: flex-end !important; }
+  html body .tf-app .tf-title > .tf-title-actions { flex: none !important; width: auto !important; display: flex !important; align-items: flex-end !important; gap: 12px !important; text-align: left !important; }
+  html body .tf-app .tf-partner-month-inline { display: grid; gap: 6px; min-width: 220px; color: #374151; font-size: 10px; font-weight: 850; letter-spacing: 1.1px; }
+  html body .tf-app .tf-partner-month-inline select { height: 42px; padding: 0 34px 0 13px; border: 1px solid #d0d5dd; border-radius: 10px; background-color: #fff; color: #111827; font-size: 12px; font-weight: 750; cursor: pointer; }
+  html body .tf-app .tf-title > .tf-title-actions .tf-primary { height: 42px !important; min-height: 42px !important; padding: 0 18px !important; font-size: 12px !important; white-space: nowrap !important; align-self: flex-end !important; }
+  html body .tf-partner-logo img { image-rendering: auto; }
+
+  html body .tf-germano-portal .tf-germano-top { position: sticky !important; top: 12px !important; z-index: 30 !important; box-shadow: 0 10px 24px -14px #1c243440 !important; }
+  @media (max-width: 700px) {
+    html body .tf-app .tf-partner-sticky { margin: 0 -12px 14px; padding: 10px 12px 12px; }
+    html body .tf-app .tf-partner-sticky .tf-title { flex-wrap: wrap; gap: 10px; }
+    html body .tf-app .tf-title > .tf-title-actions { width: 100% !important; }
+    html body .tf-app .tf-partner-month-inline { flex: 1; min-width: 0; }
+    html body .tf-germano-portal .tf-germano-top { position: relative !important; top: 0 !important; }
+  }
+}
