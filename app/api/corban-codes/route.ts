@@ -10,8 +10,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => ({})) as Record<string, unknown>;
   const kind = String(body.kind || 'teste') as CorbanCodeKind;
   if (!(kind in CORBAN_KINDS)) return json({ error: 'Escolha o tipo do código.' }, 400);
-  const email = String(body.email || '').trim().toLowerCase();
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Informe um e-mail válido ou deixe em branco.' }, 400);
+  // Sem e-mail: cada código serve para qualquer pessoa, uma única vez, e cria um sistema próprio.
+  const email = '';
   try {
     const result = await createCorbanCode(kind, email);
     return json({ ...result, kind, label: CORBAN_KINDS[kind], url: CORBAN_TEST_URL });

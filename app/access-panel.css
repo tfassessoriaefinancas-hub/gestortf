@@ -1,0 +1,122 @@
+/* Usuários e acessos + TF Corban · códigos.
+   Padrão do Gestão TF: fundo branco, dourado/bronze da logo, pastéis intercalados
+   (bege, azul, lilás, verde), botão principal azul-acinzentado, etiquetas retinhas.
+   O id dá prioridade sobre as camadas antigas de tema. */
+#tf-access-page { --ap-gold:#b0844a; --ap-bronze:#8a6634; --ap-ink:#1f2a36; --ap-muted:#5f6b78; --ap-line:#e6e9ee; --ap-soft:#f7f8fa; --ap-blue:#7f95ab; --ap-blue-dark:#6a8299; }
+
+/* Abas: controle segmentado claro, sem preto */
+#tf-access-page .tf-access-tabs { display:inline-flex !important; gap:4px !important; padding:4px !important; margin:0 0 18px !important; background:#f3efe7 !important; border:1px solid #eadfca !important; border-radius:10px !important; }
+#tf-access-page .tf-access-tabs button { background:transparent !important; color:#6b5a40 !important; border:0 !important; border-radius:7px !important; padding:9px 16px !important; font-size:12px !important; font-weight:800 !important; letter-spacing:.05em !important; box-shadow:none !important; }
+#tf-access-page .tf-access-tabs button:hover { background:#fffaf1 !important; }
+#tf-access-page .tf-access-tabs button.active { background:#fff !important; color:var(--ap-bronze) !important; box-shadow:0 1px 3px #8a663426, inset 0 -2px 0 var(--ap-gold) !important; }
+
+/* Cartões principais */
+#tf-access-page :is(.tf-access-list,.tf-access-form,.tf-corban-codes article,.tf-corban-form) { background:#fff !important; border:1px solid var(--ap-line) !important; border-radius:16px !important; box-shadow:0 6px 22px #1b27340a !important; backdrop-filter:none !important; color:var(--ap-ink) !important; }
+#tf-access-page .tf-access-layout { gap:18px !important; align-items:start !important; }
+#tf-access-page :is(.tf-access-list,.tf-access-form) { padding:22px !important; }
+#tf-access-page :is(.tf-access-list header small,.tf-access-form>small,.tf-corban-codes small) { color:var(--ap-bronze) !important; font-size:11px !important; font-weight:800 !important; letter-spacing:.09em !important; }
+#tf-access-page :is(.tf-access-list h2,.tf-access-form>h2,.tf-corban-codes h2) { color:var(--ap-ink) !important; font-size:21px !important; font-weight:700 !important; letter-spacing:-.3px !important; margin:4px 0 2px !important; }
+#tf-access-page :is(.tf-access-form>p,.tf-corban-codes p) { color:var(--ap-muted) !important; font-size:13px !important; line-height:1.5 !important; }
+
+/* Etiquetas retinhas */
+#tf-access-page .tf-access-list>header { border-bottom:1px solid var(--ap-line) !important; padding-bottom:14px !important; }
+#tf-access-page .tf-access-list>header>b, #tf-access-page .tf-access-list>article>em.tf-op-status { display:inline-flex !important; align-items:center !important; justify-content:center !important; min-width:0 !important; width:auto !important; height:auto !important; padding:4px 9px !important; border-radius:4px !important; font-size:10.5px !important; font-weight:800 !important; font-style:normal !important; letter-spacing:.06em !important; text-transform:uppercase !important; background:#e6f4ea !important; color:#23784a !important; border:1px solid #c9e6d2 !important; box-shadow:none !important; }
+#tf-access-page .tf-access-list>article>em.tf-op-status.wait { background:#fbf1de !important; color:#9a6512 !important; border-color:#f0dcb5 !important; }
+
+/* Linhas de usuários: pastéis intercalados */
+#tf-access-page .tf-access-list>article { display:grid !important; grid-template-columns:44px minmax(0,1fr) auto auto auto auto !important; align-items:center !important; gap:10px !important; margin-top:10px !important; padding:14px 16px !important; border:1px solid var(--row-line,#efe1c6) !important; border-radius:12px !important; background:var(--row-bg,#fbf6ec) !important; box-shadow:none !important; }
+#tf-access-page .tf-access-list>article:is(.member-tone-0,.member-tone-4) { --row-bg:#fbf6ec; --row-line:#efe1c6; }
+#tf-access-page .tf-access-list>article:is(.member-tone-1,.member-tone-5) { --row-bg:#eff5fb; --row-line:#d9e5f1; }
+#tf-access-page .tf-access-list>article.member-tone-2 { --row-bg:#f4f1fb; --row-line:#e2daf2; }
+#tf-access-page .tf-access-list>article.member-tone-3 { --row-bg:#eff7f1; --row-line:#d4e9db; }
+#tf-access-page .tf-access-list>article.inactive { opacity:.62 !important; }
+#tf-access-page .tf-access-list>article>i { display:grid !important; place-items:center !important; width:42px !important; height:42px !important; border-radius:50% !important; background:#fff !important; border:1.5px solid #dcc394 !important; color:var(--ap-gold) !important; font:700 14px/1 var(--font-display,Georgia),Georgia,serif !important; letter-spacing:.02em !important; box-shadow:0 2px 6px #8a663418 !important; }
+#tf-access-page .tf-access-list>article>div b { color:var(--ap-ink) !important; font-size:13.5px !important; font-weight:800 !important; }
+#tf-access-page .tf-access-list>article>div small { color:var(--ap-muted) !important; font-size:12.5px !important; margin:2px 0 !important; }
+#tf-access-page .tf-access-list>article>div p { color:#7a8591 !important; font-size:12px !important; margin:0 !important; }
+#tf-access-page .tf-access-list>article>button { height:34px !important; padding:0 12px !important; border-radius:8px !important; border:1px solid #d9dde3 !important; background:#fff !important; color:var(--ap-ink) !important; font-size:12.5px !important; font-weight:700 !important; box-shadow:none !important; }
+#tf-access-page .tf-access-list>article>button:hover { border-color:var(--ap-blue) !important; color:var(--ap-blue-dark) !important; }
+#tf-access-page .tf-access-list>article>button.danger { color:#b3352b !important; border-color:#efcfcb !important; }
+#tf-access-page .tf-access-list>article>button.danger:hover { background:#fdf1f0 !important; }
+#tf-access-page .tf-access-empty { color:var(--ap-muted) !important; font-size:13px !important; }
+
+/* Link para entrar: sem cinza, bege da marca */
+#tf-access-page .tf-access-share { display:grid !important; grid-template-columns:minmax(0,1fr) auto !important; gap:10px 12px !important; margin:16px 0 6px !important; padding:14px 16px !important; background:#fbf6ec !important; border:1px solid #ecdcbc !important; border-radius:12px !important; box-shadow:none !important; backdrop-filter:none !important; }
+#tf-access-page .tf-access-share b { color:var(--ap-bronze) !important; font-size:13px !important; font-weight:800 !important; }
+#tf-access-page .tf-access-share small { color:var(--ap-muted) !important; font-size:12px !important; line-height:1.45 !important; }
+#tf-access-page .tf-access-share code { align-self:center !important; padding:9px 11px !important; background:#fff !important; border:1px solid #ecdcbc !important; border-radius:8px !important; color:var(--ap-ink) !important; font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace !important; overflow:hidden !important; text-overflow:ellipsis !important; white-space:nowrap !important; }
+#tf-access-page .tf-access-share :is(button,a) { display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:6px !important; min-height:36px !important; padding:0 12px !important; border-radius:8px !important; background:#fff !important; border:1px solid #dcc394 !important; color:var(--ap-bronze) !important; font-size:12.5px !important; font-weight:800 !important; text-decoration:none !important; }
+#tf-access-page .tf-access-share a { grid-column:1/-1 !important; justify-self:start !important; }
+
+/* Formulário */
+#tf-access-page .tf-access-form>label { display:grid !important; gap:6px !important; margin:14px 0 0 !important; color:var(--ap-ink) !important; font-size:13px !important; font-weight:700 !important; }
+#tf-access-page .tf-access-form>label :is(input,select) { display:block !important; width:100% !important; height:42px !important; margin:0 !important; padding:0 12px !important; border:1px solid #dfe3e8 !important; border-radius:10px !important; background:#fff !important; color:var(--ap-ink) !important; font-size:14px !important; font-weight:500 !important; box-shadow:none !important; }
+#tf-access-page .tf-access-form>label :is(input,select):focus { outline:none !important; border-color:var(--ap-blue) !important; box-shadow:0 0 0 3px #7f95ab26 !important; }
+#tf-access-page .tf-access-form fieldset { margin:18px 0 6px !important; padding:12px !important; border:1px solid var(--ap-line) !important; border-radius:12px !important; background:#fff !important; display:grid !important; grid-template-columns:1fr 1fr !important; gap:6px !important; }
+#tf-access-page .tf-access-form legend { padding:0 6px !important; color:var(--ap-bronze) !important; font-size:11px !important; font-weight:800 !important; letter-spacing:.08em !important; text-transform:uppercase !important; }
+#tf-access-page .tf-access-form fieldset label { display:flex !important; align-items:flex-start !important; gap:9px !important; padding:9px 10px !important; border:1px solid #eef0f3 !important; border-radius:9px !important; background:var(--ap-soft) !important; color:var(--ap-ink) !important; font-size:13px !important; cursor:pointer !important; }
+#tf-access-page .tf-access-form fieldset label:has(input:checked) { background:#eff5fb !important; border-color:#d2e0ee !important; }
+#tf-access-page .tf-access-form fieldset label:first-of-type { grid-column:1/-1 !important; }
+#tf-access-page .tf-access-form fieldset input { accent-color:var(--ap-blue-dark) !important; width:16px !important; height:16px !important; margin-top:1px !important; }
+#tf-access-page .tf-access-form fieldset span b { font-weight:700 !important; color:var(--ap-ink) !important; }
+#tf-access-page .tf-access-form fieldset span small { color:var(--ap-muted) !important; font-size:11.5px !important; }
+#tf-access-page .tf-partner-access-note { margin-top:14px !important; padding:12px 14px !important; border-radius:12px !important; background:#f4f1fb !important; border:1px solid #e2daf2 !important; color:var(--ap-ink) !important; }
+#tf-access-page .tf-access-form>em { color:var(--ap-bronze) !important; font-size:13px !important; margin-top:12px !important; }
+#tf-access-page .tf-access-form>footer { display:flex !important; justify-content:flex-end !important; gap:8px !important; margin-top:16px !important; }
+#tf-access-page .tf-access-form>footer button:not(.tf-primary) { height:40px !important; padding:0 14px !important; border-radius:10px !important; border:1px solid #d9dde3 !important; background:#fff !important; color:var(--ap-ink) !important; font-weight:700 !important; }
+
+/* TF Corban · códigos */
+#tf-access-page .tf-corban-codes { display:grid !important; grid-template-columns:minmax(300px,.9fr) minmax(0,1.3fr) !important; gap:18px !important; max-width:none !important; align-items:start !important; }
+#tf-access-page :is(.tf-corban-side,.tf-corban-main) { display:grid !important; gap:18px !important; }
+#tf-access-page .tf-corban-codes article, #tf-access-page .tf-corban-form { padding:22px !important; display:grid !important; gap:10px !important; }
+#tf-access-page .tf-corban-url { display:grid !important; grid-template-columns:minmax(0,1fr) auto !important; gap:8px !important; padding:10px !important; background:#fbf6ec !important; border:1px solid #ecdcbc !important; border-radius:12px !important; }
+#tf-access-page .tf-corban-codes code { display:block !important; margin:0 !important; padding:10px 12px !important; background:#fff !important; border:1px solid #ecdcbc !important; border-radius:8px !important; color:var(--ap-ink) !important; font:600 12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace !important; word-break:break-all !important; white-space:pre-wrap !important; }
+#tf-access-page .tf-corban-url code { align-self:center !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; }
+#tf-access-page .tf-corban-form label { display:grid !important; gap:6px !important; color:var(--ap-ink) !important; font-size:13px !important; font-weight:700 !important; }
+#tf-access-page .tf-corban-form select { height:42px !important; padding:0 12px !important; border:1px solid #dfe3e8 !important; border-radius:10px !important; background:#fff !important; color:var(--ap-ink) !important; font-size:14px !important; font-weight:500 !important; }
+#tf-access-page .tf-corban-form footer { display:flex !important; justify-content:flex-start !important; }
+#tf-access-page .tf-corban-form footer .tf-primary { height:42px !important; padding:0 22px !important; border-radius:10px !important; }
+#tf-access-page .tf-corban-form em { color:#b3352b !important; font-style:normal !important; font-weight:700 !important; font-size:13px !important; }
+#tf-access-page .tf-corban-tip { display:flex !important; gap:10px !important; padding:11px 13px !important; background:#f4f1fb !important; border:1px solid #e2daf2 !important; border-radius:10px !important; color:#4b4466 !important; font-size:12.5px !important; line-height:1.45 !important; }
+#tf-access-page .tf-corban-tip svg { flex:none !important; width:18px !important; height:18px !important; color:#7a68b0 !important; }
+#tf-access-page .tf-corban-codes :is(button:not(.tf-primary),a) { display:inline-flex !important; align-items:center !important; gap:6px !important; height:38px !important; padding:0 13px !important; border-radius:9px !important; background:#fff !important; border:1px solid #d9dde3 !important; color:var(--ap-ink) !important; font-size:13px !important; font-weight:700 !important; text-decoration:none !important; cursor:pointer !important; box-shadow:none !important; width:auto !important; }
+#tf-access-page .tf-corban-url button { border-color:#dcc394 !important; color:var(--ap-bronze) !important; }
+#tf-access-page .tf-corban-codes svg { width:16px !important; height:16px !important; }
+#tf-access-page .tf-corban-result { background:linear-gradient(180deg,#eff5fb,#fff 46%) !important; border-color:#d9e5f1 !important; }
+#tf-access-page .tf-corban-result header { display:grid !important; gap:3px !important; }
+#tf-access-page .tf-corban-result header span { display:flex !important; align-items:center !important; gap:8px !important; flex-wrap:wrap !important; color:var(--ap-muted) !important; font-size:12.5px !important; }
+#tf-access-page .tf-corban-kind { padding:3px 8px !important; border-radius:4px !important; font-size:10.5px !important; font-weight:800 !important; font-style:normal !important; letter-spacing:.06em !important; text-transform:uppercase !important; background:#fbf1de !important; color:#9a6512 !important; border:1px solid #f0dcb5 !important; }
+#tf-access-page .tf-corban-kind:not(.teste) { background:#e6f4ea !important; color:#23784a !important; border-color:#c9e6d2 !important; }
+#tf-access-page .tf-corban-result>div { display:flex !important; gap:8px !important; flex-wrap:wrap !important; margin-top:4px !important; }
+#tf-access-page .tf-corban-codes button.tf-corban-main-action { background:var(--ap-blue) !important; border-color:var(--ap-blue) !important; color:#fff !important; }
+#tf-access-page .tf-corban-codes button.tf-corban-main-action:hover { background:var(--ap-blue-dark) !important; }
+#tf-access-page .tf-corban-codes .tf-corban-result a, #tf-access-page .tf-corban-codes .tf-corban-history li a { background:#e9f6ee !important; border-color:#bfe2cb !important; color:#1f7a45 !important; }
+#tf-access-page .tf-corban-empty { place-items:center !important; text-align:center !important; padding:42px 22px !important; color:var(--ap-muted) !important; background:#fbf6ec !important; border:1px dashed #e3cfa8 !important; box-shadow:none !important; }
+#tf-access-page .tf-corban-empty svg { width:30px !important; height:30px !important; color:var(--ap-gold) !important; }
+#tf-access-page .tf-corban-empty b { color:var(--ap-ink) !important; font-size:15px !important; }
+#tf-access-page .tf-corban-empty small { color:var(--ap-muted) !important; font-size:13px !important; letter-spacing:0 !important; font-weight:500 !important; }
+#tf-access-page .tf-corban-history ul { list-style:none !important; margin:0 !important; padding:0 !important; display:grid !important; gap:8px !important; }
+#tf-access-page .tf-corban-history li { display:grid !important; grid-template-columns:minmax(0,1fr) auto auto !important; align-items:center !important; gap:8px !important; padding:10px 12px !important; border-radius:10px !important; border:1px solid var(--hl,#efe1c6) !important; background:var(--hb,#fbf6ec) !important; }
+#tf-access-page .tf-corban-history li:nth-child(4n+2) { --hb:#eff5fb; --hl:#d9e5f1; }
+#tf-access-page .tf-corban-history li:nth-child(4n+3) { --hb:#f4f1fb; --hl:#e2daf2; }
+#tf-access-page .tf-corban-history li:nth-child(4n+4) { --hb:#eff7f1; --hl:#d4e9db; }
+#tf-access-page .tf-corban-history li span { display:grid !important; gap:2px !important; }
+#tf-access-page .tf-corban-history li b { color:var(--ap-ink) !important; font-size:13px !important; }
+#tf-access-page .tf-corban-history li small { color:var(--ap-muted) !important; font-size:12px !important; letter-spacing:0 !important; font-weight:500 !important; }
+#tf-access-page .tf-corban-codes .tf-corban-history li a { width:38px !important; padding:0 !important; justify-content:center !important; }
+
+@media (max-width: 1100px) {
+  #tf-access-page .tf-corban-codes { grid-template-columns:1fr !important; }
+  #tf-access-page .tf-access-list>article { display:flex !important; flex-wrap:wrap !important; align-items:center !important; }
+  #tf-access-page .tf-access-list>article>div { flex:1 1 calc(100% - 60px) !important; min-width:0 !important; }
+  #tf-access-page .tf-access-list>article>em.tf-op-status { margin-left:54px !important; }
+  #tf-access-page .tf-access-list>article>button { width:auto !important; grid-row:auto !important; }
+}
+@media (max-width: 700px) {
+  #tf-access-page .tf-access-tabs { display:flex !important; width:100% !important; }
+  #tf-access-page .tf-access-tabs button { flex:1 !important; padding:9px 8px !important; font-size:11px !important; }
+  #tf-access-page .tf-access-form fieldset { grid-template-columns:1fr !important; }
+  #tf-access-page .tf-access-list>article>em.tf-op-status { margin-left:0 !important; }
+  #tf-access-page .tf-access-list>article>button { flex:1 1 auto !important; }
+  #tf-access-page .tf-access-share, #tf-access-page .tf-corban-url { grid-template-columns:1fr !important; }
+}
