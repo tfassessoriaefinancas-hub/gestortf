@@ -131,3 +131,7 @@
   html body .tf-germano-portal .tf-germano-table-new td.thiago-value b { background: linear-gradient(135deg, #3cc27a, #23a05e) !important; }
   html body .tf-germano-portal .tf-germano-table-new .tf-germano-adjustment td.partner-value b { background: linear-gradient(135deg, #9b2c3a, #6e1824) !important; color: #fff !important; padding: 6px 10px; }
 }
+@media screen {
+  html body .tf-germano-portal .tf-germano-table-new td.adj-desc span { white-space: normal; color: #374151; font-weight: 600; }
+  html body .tf-germano-portal .tf-germano-table-new td.client b { white-space: nowrap; }
+}
