@@ -7,6 +7,7 @@ import {
 } from "../lib/carteira";
 import { formatMoney } from "../lib/money";
 import "./carteira.css";
+import "./carteira-history.css";
 import { bankInfo, normBank } from "../lib/banks";
 
 // Banco com a logomarca ao lado do nome (mesmo padrão do resto do sistema).
@@ -34,6 +35,19 @@ const RESULT_LABEL: Record<string, string> = { interessado: "Interessado", fecho
 const fmtCpf = (c: string) => (c && c.replace(/\D/g, "").length === 11 ? c.replace(/\D/g, "").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : c || "");
 const fmtDate = (d: string) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "");
 const brl = (v: number) => (v ? formatMoney(v) : "");
+// Nome do produto em letra normal ("Financiamento de veiculos"), mantendo siglas (FGTS, INSS, CDC...).
+const SIGLAS = new Set(["FGTS", "INSS", "CDC", "CLT", "LOAS", "SIAPE", "CGI", "BV", "PAN", "BMG", "C6", "PMA", "AGV", "CPF"]);
+const prettyName = (text: string) => text && text === text.toUpperCase() ? text.toLowerCase().split(" ").map((word, index) => SIGLAS.has(word.toUpperCase()) ? word.toUpperCase() : index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word).join(" ") : text;
+const catColor = (cat: string) => { const index = (CARTEIRA_CATEGORIES as readonly string[]).indexOf(cat); return CAT_COLORS[(index < 0 ? CARTEIRA_CATEGORIES.length : index) % CAT_COLORS.length]; };
+const groupByYear = (ops: Op[]) => { const groups = new Map<string, Op[]>(); for (const op of ops) { const year = op.date ? op.date.slice(0, 4) : "Sem data"; const list = groups.get(year); if (list) list.push(op); else groups.set(year, [op]); } return [...groups]; };
+// Situação curta e legível: "Pago em 11/11/2021" no lugar de "CONTRATO PAGO DIA 11/11/2021".
+const situationLabel = (op: Op) => {
+  const when = op.status.match(/\d{2}\/\d{2}\/\d{2,4}/)?.[0] || "";
+  if (op.sit === "pago") return when ? `Pago em ${when}` : "Pago";
+  if (op.sit === "nao") return "Não fechou";
+  if (op.sit === "andamento") return op.status ? op.status.charAt(0).toUpperCase() + op.status.slice(1).toLowerCase() : "Em andamento";
+  return "Sem situação";
+};
 const age = (d: string) => { if (!d) return ""; const b = new Date(`${d}T12:00:00`), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a > 0 && a < 120 ? `${a} anos` : ""; };
 const emptyFilters = (): Filters => ({ cat: "", tipos: new Set(), banco: "", cor: "", a1: "", a2: "", sit: "", ct: "", cel: false, niver: false });
 
@@ -59,20 +73,28 @@ function useHistory() {
   const [phones, setPhones] = useState<Record<string, string[]>>({});
   const [status, setStatus] = useState<HistStatus>(null);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // A base histórica vem em partes. Cada parte tenta de novo até 3 vezes; se alguma falhar,
+  // a tela avisa em vez de mostrar a Carteira com poucos clientes por categoria.
   const load = useCallback(async () => {
-    const all: OperationLike[] = []; let offset: number | null = 0, extra: Record<string, string[]> = {}, st: HistStatus = null;
+    const all: OperationLike[] = []; let offset: number | null = 0, extra: Record<string, string[]> = {}, st: HistStatus = null, ok = true;
     try {
       while (offset !== null) {
-        const response: Response = await fetch(`/api/carteira/historico?offset=${offset}`, { cache: "no-store" });
-        if (!response.ok) break;
-        const data: { operations?: OperationLike[]; phones?: Record<string, string[]>; status?: HistStatus; nextOffset?: number | null } = await response.json();
+        let data: { operations?: OperationLike[]; phones?: Record<string, string[]>; status?: HistStatus; nextOffset?: number | null } | null = null;
+        for (let attempt = 0; attempt < 3 && !data; attempt++) {
+          if (attempt) await new Promise(resolve => setTimeout(resolve, 1500 * attempt));
+          const response: Response | null = await fetch(`/api/carteira/historico?offset=${offset}`, { cache: "no-store" }).catch(() => null);
+          if (response?.ok) data = await response.json().catch(() => null);
+        }
+        if (!data) { ok = false; break; }
         all.push(...(data.operations || [])); if (offset === 0) { extra = data.phones || {}; st = data.status || null; }
         offset = data.nextOffset ?? null;
       }
-    } finally { setOps(all); setPhones(extra); setStatus(st); setLoaded(true); }
+    } catch { ok = false; } finally { setOps(all); setPhones(extra); setStatus(st); setFailed(!ok); setLoaded(true); }
   }, []);
   useEffect(() => { void load(); }, [load]);
-  return { ops, phones, status, loaded, reload: load };
+  const reload = useCallback(() => { setLoaded(false); setFailed(false); return load(); }, [load]);
+  return { ops, phones, status, loaded, failed, reload };
 }
 
 export default function Carteira({ clients, operations, isAdmin, openKanban, openClient, onDataChanged }: {
@@ -127,7 +149,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
 
   const counts = useMemo(() => {
     const m = (fn: (r: Row) => Iterable<string>) => { const map = new Map<string, number>(); rows.forEach(r => { for (const v of fn(r)) map.set(v, (map.get(v) || 0) + 1); }); return map; };
-    return { bancos: m(r => r.bancos), cors: m(r => r.cors), anos: [...new Set(rows.flatMap(r => r.ops.map(o => o.date.slice(0, 4)).filter(Boolean)))].sort() };
+    return { cats: m(r => r.cats), bancos: m(r => r.bancos), cors: m(r => r.cors), anos: [...new Set(rows.flatMap(r => r.ops.map(o => o.date.slice(0, 4)).filter(Boolean)))].sort() };
   }, [rows]);
 
   const opMatches = useCallback((o: Op) => {
@@ -233,7 +255,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
     <div className="tf-filters cw-bar">
       <div className="cw-cats" role="tablist" aria-label="Categorias">
         <button type="button" role="tab" aria-selected={!f.cat} className={`cw-cat-tab ${!f.cat ? "active" : ""}`} style={{ "--cw-cat": "#3d4a57" } as React.CSSProperties} onClick={() => setF(p => ({ ...p, cat: "" }))}>TODOS</button>
-        {[...CARTEIRA_CATEGORIES, ...data.extraCats.map(c => c.nome)].map((cat, index) => <button key={cat} type="button" role="tab" aria-selected={f.cat === cat} className={`cw-cat-tab ${f.cat === cat ? "active" : ""}`} style={{ "--cw-cat": CAT_COLORS[index % CAT_COLORS.length] } as React.CSSProperties} onClick={() => setF(p => ({ ...p, cat, tipos: cat === "INSS" || !cat ? p.tipos : new Set() }))}>{(CARTEIRA_SHORT[cat as keyof typeof CARTEIRA_SHORT] || cat).toLocaleUpperCase("pt-BR")}</button>)}
+        {[...CARTEIRA_CATEGORIES, ...data.extraCats.map(c => c.nome)].map((cat, index) => <button key={cat} type="button" role="tab" aria-selected={f.cat === cat} className={`cw-cat-tab ${f.cat === cat ? "active" : ""}`} style={{ "--cw-cat": CAT_COLORS[index % CAT_COLORS.length] } as React.CSSProperties} onClick={() => setF(p => ({ ...p, cat, tipos: cat === "INSS" || !cat ? p.tipos : new Set() }))}>{(CARTEIRA_SHORT[cat as keyof typeof CARTEIRA_SHORT] || cat).toLocaleUpperCase("pt-BR")}{hist.loaded && <small className="cw-cat-count">{(counts.cats.get(cat) || 0).toLocaleString("pt-BR")}</small>}</button>)}
         {isAdmin && <button type="button" className="cw-cat-add" onClick={() => setNewCat({ nome: "", palavras: "" })} title="Incluir um serviço / tipo de operação">＋ INCLUIR SERVIÇO</button>}
       </div>
       <div className="cw-pop-wrap">
@@ -255,7 +277,9 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
     </div>
     {pills.length > 0 && <div className="cw-pills">{pills.map(([label, remove]) => <span key={label}>{label}<button type="button" aria-label={`Remover filtro ${label}`} onClick={remove}><X aria-hidden="true" /></button></span>)}</div>}
     {data.error && <p className="cw-error" role="alert">{data.error}</p>}
-    {isAdmin && hist.loaded && !hist.status && <HistoryImport onDone={() => { void hist.reload(); onDataChanged(); }} flash={flash} />}
+    {!hist.loaded && <p className="cw-hist-loading" role="status"><span aria-hidden="true" />Carregando o histórico de operações dos clientes… As categorias ficam completas em alguns segundos.</p>}
+    {hist.loaded && hist.failed && <p className="cw-error" role="alert">Não deu para carregar todo o histórico de operações, por isso as categorias podem aparecer com menos clientes. <button type="button" onClick={() => void hist.reload()}>Tentar de novo</button></p>}
+    {isAdmin && hist.loaded && !hist.failed && !hist.status && <HistoryImport onDone={() => { void hist.reload(); onDataChanged(); }} flash={flash} />}
 
     <div className={`cw-layout${selected ? " has-selection" : ""}`}>
       <div className="tf-panel cw-list">
@@ -339,7 +363,7 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
     </header>
 
     <div className="cw-cols">
-      <section className="cw-box">
+      <section className="cw-box" id="cw-talk">
         <header><h3>Falar com o cliente</h3><div className="cw-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === "msg"} className={tab === "msg" ? "active" : ""} onClick={() => setTab("msg")}><MessageCircle aria-hidden="true" /> Mensagem</button><button type="button" role="tab" aria-selected={tab === "audio"} className={tab === "audio" ? "active" : ""} onClick={() => setTab("audio")}><Headphones aria-hidden="true" /> Áudio</button></div></header>
         {tab === "msg" ? <>
           <div className="cw-row"><select aria-label="Mensagem pronta" value={templateId} onChange={e => chooseTemplate(e.target.value)}>{grouped.map(g => <optgroup key={g.label} label={g.label}>{g.items.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}</optgroup>)}</select><button type="button" onClick={() => copy(message, "Texto copiado.")}>Copiar texto</button></div>
@@ -363,24 +387,31 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
       </div>
     </div>
 
-    <section className="cw-box cw-history">
-      <header><h3>Histórico de operações</h3><small>{row.ops.length} no total</small></header>
-      {cats.length > 1 && <div className="cw-chips"><button type="button" className={!hcat ? "active" : ""} onClick={() => setHcat("")}>Todas</button>{cats.map(k => <button key={k} type="button" className={hcat === k ? "active" : ""} onClick={() => setHcat(k)}>{(CARTEIRA_SHORT[k as keyof typeof CARTEIRA_SHORT] || k)} ({row.ops.filter(o => o.cat === k).length})</button>)}</div>}
-      {!ops.length && <p className="cw-hint">Nenhuma operação registrada para este cliente.</p>}
-      <ol className="cw-timeline">{ops.map((o, i) => {
-        const yearOf = (op?: Op) => op ? (op.date ? op.date.slice(0, 4) : "Sem data") : null;
-        const y = yearOf(o) as string; const head = y !== yearOf(ops[i - 1]);
-        const original = o.product && normalizeText(o.product) !== normalizeText(o.tipo) ? o.product : "";
-        const terms = o.installment && o.term ? `${brl(o.installment)} × ${o.term}` : o.installment ? `Parcela ${brl(o.installment)}` : o.term ? `${o.term} meses` : "";
-        return <li key={i} className={`sit-${o.sit}${opMatches && !opMatches(o) ? " is-dim" : ""}${head ? " has-year" : ""}`} data-year={head ? y : undefined}>
-          <time>{o.date ? <><b>{o.date.slice(8, 10)}</b>{MESES[Number(o.date.slice(5, 7)) - 1]}</> : "—"}</time>
-          <i aria-hidden="true" />
-          <div className="cw-op-main"><p className="cw-op-title"><strong>{o.tipo || "Operação"}</strong>{o.bank && <CarteiraBank value={o.bank} />}<span className="cw-op-cat">{CARTEIRA_SHORT[o.cat as keyof typeof CARTEIRA_SHORT] || o.cat}</span></p>
-            {original && <p className="cw-op-original">{original}</p>}
-            <p className="cw-op-meta"><span className={`cw-sit sit-${o.sit}`}>{o.status && o.sit !== "sem" ? o.status : "Sem situação"}</span>{o.producer && <span>Corretor {o.producer}</span>}{o.promoter && <span>Promotora {o.promoter}</span>}</p></div>
-          <div className="cw-op-value">{o.value ? <b>{brl(o.value)}</b> : null}<small>{terms}</small></div>
-        </li>;
-      })}</ol>
+    <section className="cw-box cw-history" id="cw-history">
+      <header><div><small>HISTÓRICO</small><h3>Operações do cliente</h3></div><span className="cw-hist-total">{row.ops.length} {row.ops.length === 1 ? "operação" : "operações"}</span></header>
+      {cats.length > 1 && <div className="cw-hist-filter">{[["", "Todas", row.ops.length] as const, ...cats.map(k => [k, CARTEIRA_SHORT[k as keyof typeof CARTEIRA_SHORT] || k, row.ops.filter(o => o.cat === k).length] as const)].map(([k, label, n]) => <button key={k || "todas"} type="button" className={hcat === k ? "active" : ""} onClick={() => setHcat(k)}>{label}<b>{n}</b></button>)}</div>}
+      {!ops.length && <p className="cw-hist-empty">Nenhuma operação registrada para este cliente.</p>}
+      {groupByYear(ops).map(([year, items]) => <div key={year} className="cw-hist-year">
+        <h4><span>{year}</span><small>{items.length} {items.length === 1 ? "operação" : "operações"}</small></h4>
+        <ol>{items.map((o, i) => {
+          const original = o.product && normalizeText(o.product) !== normalizeText(o.tipo) ? o.product : "";
+          // Planilhas antigas às vezes trocaram valor e parcela: a parcela nunca é maior que o valor do contrato.
+          const [value, installment] = o.value && o.installment > o.value ? [o.installment, o.value] : [o.value, o.installment];
+          return <li key={`${year}-${i}`} className={`sit-${o.sit}${opMatches && !opMatches(o) ? " is-dim" : ""}`} style={{ "--op-cat": catColor(o.cat) } as React.CSSProperties}>
+            <time dateTime={o.date || undefined}>{o.date ? <><b>{o.date.slice(8, 10)}</b><span>{MESES[Number(o.date.slice(5, 7)) - 1]}</span></> : <span>sem data</span>}</time>
+            <div className="cw-hist-main">
+              <p className="cw-hist-title"><strong>{prettyName(o.tipo) || "Operação"}</strong><em className="cw-hist-cat">{CARTEIRA_SHORT[o.cat as keyof typeof CARTEIRA_SHORT] || o.cat}</em></p>
+              {original && <p className="cw-hist-original">Lançado como “{original}”</p>}
+              <p className="cw-hist-meta">{o.bank && <CarteiraBank value={o.bank} />}{o.producer && <span><small>Corretor</small>{o.producer}</span>}{o.promoter && <span><small>Promotora</small>{o.promoter}</span>}</p>
+            </div>
+            <div className="cw-hist-side">
+              {value ? <b>{brl(value)}</b> : <b className="is-empty">—</b>}
+              {installment && o.term ? <small>{brl(installment)} × {o.term}</small> : installment ? <small>Parcela {brl(installment)}</small> : o.term ? <small>{o.term} meses</small> : null}
+              <span className={`cw-hist-sit sit-${o.sit}`} title={o.status || undefined}>{situationLabel(o)}</span>
+            </div>
+          </li>;
+        })}</ol>
+      </div>)}
     </section>
   </article>;
 }
