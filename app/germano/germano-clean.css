@@ -210,3 +210,14 @@
     html body .tf-germano-portal .tf-gg-split strong { font-size: 24px; }
   }
 }
+
+/* Repasses coloridos (pedido do Thiago): GG Veículos em vermelho, Thiago em verde, logos sobre fundo branco. */
+@media screen {
+  html body .tf-germano-portal .tf-gg-split article { border: 0 !important; color: #fff; box-shadow: 0 8px 22px #1c243420; }
+  html body .tf-germano-portal .tf-gg-split article.gg { background: linear-gradient(135deg, #a3263a, #73182a) !important; }
+  html body .tf-germano-portal .tf-gg-split article.tf { background: linear-gradient(135deg, #2fb06a, #1d8a52) !important; }
+  html body .tf-germano-portal .tf-gg-split img { width: 86px !important; height: 60px !important; padding: 6px 8px; border-radius: 12px; background: #fff; }
+  html body .tf-germano-portal .tf-gg-split small { color: #ffffffd9 !important; }
+  html body .tf-germano-portal .tf-gg-split strong, html body .tf-germano-portal .tf-gg-split .gg strong { color: #fff !important; }
+  html body .tf-germano-portal .tf-gg-split em { color: #ffffffcc !important; }
+}
