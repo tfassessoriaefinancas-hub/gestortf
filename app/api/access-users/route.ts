@@ -10,6 +10,8 @@ const normalizePermissions=(value:unknown):TfPermission[]=>{
   const source=Array.isArray(value)?value.map(String):[];
   const permissions=TF_PERMISSIONS.filter((permission)=>source.includes(permission));
   if(!permissions.includes('inicio'))permissions.unshift('inicio');
+  // Carteira geral precisa da área Clientes para abrir a Carteira.
+  if(permissions.includes('carteira')&&!permissions.includes('clientes'))permissions.push('clientes');
   return permissions;
 };
 const mapMember=(row:MemberRow)=>({
