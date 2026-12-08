@@ -6,6 +6,7 @@ import { startActiveRefresh } from '../../lib/active-refresh';
 
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import PartnerPrintReport from './print-report';
+import ProductionChart from './production-chart';
 import './germano-clean.css';
 import { printPartnerPdf } from '../../lib/print-partner-pdf';
 import { bankInfo, normBank } from '../../lib/banks';
@@ -35,14 +36,6 @@ function PartnershipBrand({compact=false}:{compact?:boolean}){
     <img className="tf-germano-tf-logo" src="/tf-logo-no-bg.png" alt="TF Assessoria e Finanças"/>
     <img className="tf-germano-gg-brand" src="/gg-veiculos-logo.png" alt="GG Veículos"/>
   </div>;
-}
-
-function ChartPoint({point,value,label,tone}:{point:Point;value:number;label:string;tone:'current'|'previous'}){
-  return <g className={`tf-germano-chart-point ${tone}`} tabIndex={0} aria-label={`${label}: ${brl(value)}`}>
-    <circle className="hit" cx={point.x} cy={point.y} r="14"><title>{label}: {brl(value)}</title></circle>
-    <circle className="marker" cx={point.x} cy={point.y} r="4"/>
-    <g className="tooltip" aria-hidden="true"><rect x={point.x-56} y={Math.max(5,point.y-35)} width="112" height="25" rx="7"/><text x={point.x} y={Math.max(21,point.y-18)}>{brl(value)}</text></g>
-  </g>;
 }
 
 export default function GermanoPortal(){
@@ -131,7 +124,7 @@ export default function GermanoPortal(){
       </section>
       <section className="tf-germano-comparison"><header><span><small>02 · GRÁFICO COMPARATIVO</small><h3>Produção total</h3></span><b className={report.difference>=0?'up':'down'}>{variationLabel}</b></header>
         <div className="tf-germano-months"><article><small>{monthName(report.prior)}</small><strong>{brl(report.previousProduction)}</strong><span>{report.previousContracts.length} contratos</span></article><article className="current"><small>{monthName(period)}</small><strong>{brl(report.production)}</strong><span>{report.contracts.length} contratos</span></article><aside><small>{report.difference>=0?'CRESCIMENTO':'REDUÇÃO'}</small><strong>{variationLabel}</strong><span>{report.difference>=0?'+':'−'} {brl(Math.abs(report.difference))}</span></aside></div>
-        <div className="tf-germano-chart"><svg viewBox="0 0 720 270" role="img" aria-label="Comparativo mensal de produção"><defs><linearGradient id="gg-current-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e7b94f" stopOpacity=".62"/><stop offset="1" stopColor="#e7b94f" stopOpacity="0"/></linearGradient><linearGradient id="gg-previous-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d7d9d6" stopOpacity=".34"/><stop offset="1" stopColor="#d7d9d6" stopOpacity="0"/></linearGradient></defs>{[50,93,136,179,222].map(y=><line key={y} className="grid" x1="48" x2="672" y1={y} y2={y}/>)}{report.days.map((day,index)=><g key={day}><line className="grid vertical" x1={report.currentPoints[index].x} x2={report.currentPoints[index].x} y1="50" y2="224"/><text x={report.currentPoints[index].x} y="250">{String(day).padStart(2,'0')}</text></g>)}<path className="area previous" d={report.area(report.previousPoints)}/><path className="area current" d={report.area(report.currentPoints)}/><path className="line previous" d={report.line(report.previousPoints)}/><path className="line current" d={report.line(report.currentPoints)}/>{report.days.map((day,index)=><ChartPoint key={`p-${day}`} point={report.previousPoints[index]} value={report.previousTrend[index]} label={`${monthName(report.prior)}, dia ${day}`} tone="previous"/>)}{report.days.map((day,index)=><ChartPoint key={`c-${day}`} point={report.currentPoints[index]} value={report.currentTrend[index]} label={`${monthName(period)}, dia ${day}`} tone="current"/>)}</svg><div><span><i className="current"/>{monthName(period)} <b>{brl(report.production)}</b></span><span><i className="previous"/>{monthName(report.prior)} <b>{brl(report.previousProduction)}</b></span></div></div>
+        <ProductionChart period={period} prior={report.prior} currentLabel={monthName(period)} previousLabel={monthName(report.prior)} current={report.rows} previous={report.previous} currentTotal={report.production} previousTotal={report.previousProduction}/>
       </section>
       <section className="tf-germano-financial"><header className="tf-germano-section-title"><span><small>03 · FECHAMENTO</small><h3>Resumo financeiro e repasses</h3></span><b>{monthName(period)}</b></header>
         <div className="tf-germano-cards"><article><small>VALOR FINANCIADO</small><strong>{brl(report.production)}</strong></article><article className="gross"><small>COMISSÃO BRUTA</small><strong>{brl(report.gross)}</strong></article><article className="ila"><small>ILA DESCONTADO</small><strong>{brl(report.ilaValue)}</strong></article><article><small>APÓS ILA</small><strong>{brl(report.afterIla)}</strong></article><article><small>TAXA DA NOTA</small><strong>{brl(report.invoiceFee)}</strong></article>{report.settlementFinance.additional>0&&<article><small>VALOR ADICIONAL</small><strong>+ {brl(report.settlementFinance.additional)}</strong></article>}{report.settlementFinance.appliedDeduction>0&&<article className="ila"><small>VALOR DEDUZIDO</small><strong>− {brl(report.settlementFinance.appliedDeduction)}</strong></article>}<article><small>CRÉDITO LÍQUIDO</small><strong>{brl(report.net)}</strong></article>{report.settlementFinance.sharedExpense>0&&<article className="ila"><small>DESPESA DIVIDIDA</small><strong>− {brl(report.settlementFinance.sharedExpense)}</strong></article>}{report.settlementFinance.consultancy>0&&<article className="consultancy"><small>CONSULTORIA THIAGO</small><strong>+ {brl(report.settlementFinance.consultancy)}</strong></article>}<article className="gg"><small>REPASSE GG VEÍCULOS</small><strong>{brl(report.partnerShare)}</strong></article><article className="partner"><small>REPASSE THIAGO</small><strong>{brl(report.thiago)}</strong></article></div>
