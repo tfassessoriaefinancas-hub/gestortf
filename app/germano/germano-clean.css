@@ -118,3 +118,16 @@
   html body .tf-germano-portal .tf-germano-table-new .tf-germano-adjustment td.partner-value b { background: none; color: #9b2c3a; padding: 0; }
   @media (max-width: 700px) { html body .tf-germano-portal .tf-germano-metrics { grid-template-columns: 1fr; } }
 }
+
+/* Ajustes: colunas compactas (sem buraco entre banco e financiado), observação visível e repasses em caixas do mesmo tamanho */
+@media screen {
+  html body .tf-germano-portal .tf-germano-table-new table { min-width: 1180px !important; table-layout: auto !important; }
+  html body .tf-germano-portal .tf-germano-table-new :is(th, td) { width: 1%; }
+  html body .tf-germano-portal .tf-germano-table-new :is(th, td):last-child { width: auto; }
+  html body .tf-germano-portal .tf-germano-table-new td.note span { max-width: none; white-space: normal; overflow: visible; min-width: 110px; }
+  html body .tf-germano-portal .tf-germano-table-new td.note:last-child span { min-width: 170px; }
+  html body .tf-germano-portal .tf-germano-table-new :is(td.partner-value, td.thiago-value) b { display: inline-block; box-sizing: border-box; min-width: 118px; padding: 6px 10px; border-radius: 7px; text-align: center; font-size: 13px; font-weight: 800; color: #fff !important; }
+  html body .tf-germano-portal .tf-germano-table-new td.partner-value b { background: linear-gradient(135deg, #9b2c3a, #6e1824) !important; }
+  html body .tf-germano-portal .tf-germano-table-new td.thiago-value b { background: linear-gradient(135deg, #3cc27a, #23a05e) !important; }
+  html body .tf-germano-portal .tf-germano-table-new .tf-germano-adjustment td.partner-value b { background: linear-gradient(135deg, #9b2c3a, #6e1824) !important; color: #fff !important; padding: 6px 10px; }
+}
