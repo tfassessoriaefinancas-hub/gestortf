@@ -283,3 +283,16 @@
     html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split strong { font-size: 22px !important; }
   }
 }
+
+/* Telas estreitas: logo do parceiro não some, mês e Novo parceiro quebram linha sem cortar. */
+@media screen {
+  html body .tf-app .tf-partner-logo { flex: none !important; }
+  @media (max-width: 700px) {
+    html body .tf-app .tf-title > .tf-title-actions { flex-wrap: wrap !important; }
+    html body .tf-app .tf-partner-month-inline { flex: 1 1 180px; }
+    html body .tf-app .tf-title > .tf-title-actions .tf-primary { flex: 1 1 140px; justify-content: center; }
+  }
+  @media (max-width: 380px) {
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split strong { font-size: 19px !important; }
+  }
+}
