@@ -1238,3 +1238,7 @@ html body .tf-app .tf-partner-settlement-values > span.tf-partner-consultancy-va
 }
 html body .tf-app .tf-partner-settlement-values > span.tf-partner-shared-expense-value { background: #fbefef !important; border: 1px solid #f1c9ce !important; }
 html body .tf-app .tf-partner-settlement-values > span.tf-partner-shared-expense-value :is(small, b) { color: #9b2c3a !important; -webkit-text-fill-color: #9b2c3a !important; }
+
+/* Títulos das caixas do acerto (Adicional, Dedução, Despesa, Consultoria) em negrito */
+html body .tf-app .tf-partner-adjustments .tf-partner-additional > header span > small { font-weight: 800 !important; font-size: 11px !important; letter-spacing: .06em !important; color: #1f2a35 !important; -webkit-text-fill-color: #1f2a35 !important; }
+html body .tf-app .tf-partner-adjustments .tf-partner-additional > header span > h4 { font-weight: 700 !important; }
