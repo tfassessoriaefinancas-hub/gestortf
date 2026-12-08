@@ -7,6 +7,7 @@ import { startActiveRefresh } from '../../lib/active-refresh';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import PartnerPrintReport from './print-report';
 import ProductionChart from './production-chart';
+import PartnerFlow from './partner-flow';
 import './germano-clean.css';
 import { printPartnerPdf } from '../../lib/print-partner-pdf';
 import { bankInfo, normBank } from '../../lib/banks';
@@ -127,21 +128,7 @@ export default function GermanoPortal(){
         <ProductionChart period={period} prior={report.prior} currentLabel={monthName(period)} previousLabel={monthName(report.prior)} current={report.rows} previous={report.previous} currentTotal={report.production} previousTotal={report.previousProduction}/>
       </section>
       <section className="tf-germano-financial"><header className="tf-germano-section-title"><span><small>03 · FECHAMENTO</small><h3>Resumo financeiro e repasses</h3></span><b>{monthName(period)}</b></header>
-        <div className="tf-gg-flow">
-          <div className="tf-gg-steps">
-            <div className="step"><small>Valor financiado</small><strong>{brl(report.production)}</strong><em>{report.contracts.length} {report.contracts.length===1?'contrato':'contratos'} no mês</em></div>
-            <div className="step gross"><small>Comissão bruta</small><strong>{brl(report.gross)}</strong><em>{report.production?`${(report.gross/report.production*100).toLocaleString('pt-BR',{maximumFractionDigits:2})}% do financiado`:'—'}</em></div>
-            <div className="step minus"><small>ILA descontado</small><strong>− {brl(report.ilaValue)}</strong><em>Após ILA: {brl(report.afterIla)}</em></div>
-            <div className="step minus"><small>Taxa da nota</small><strong>− {brl(report.invoiceFee)}</strong><em>Nota fiscal</em></div>
-            {report.settlementFinance.additional>0&&<div className="step plus"><small>Valor adicional</small><strong>+ {brl(report.settlementFinance.additional)}</strong><em>{report.settlement?.bonusDescription||'Bônus / campanha'}</em></div>}
-            {report.settlementFinance.appliedDeduction>0&&<div className="step minus"><small>Valor deduzido</small><strong>− {brl(report.settlementFinance.appliedDeduction)}</strong><em>{report.settlement?.deductionDescription||'Débito / antecipação'}</em></div>}
-            <div className="step total"><small>Crédito líquido</small><strong>{brl(report.net)}</strong><em>Valor a dividir</em></div>
-          </div>
-          <div className="tf-gg-split">
-            <article className="gg"><img src="/gg-veiculos-logo.png" alt=""/><div><small>Repasse GG Veículos</small><strong>{brl(report.partnerShare)}</strong>{report.settlementFinance.sharedExpense>0&&<em>Já descontado {brl(report.settlementFinance.sharedExpensePartnerShare)} da despesa dividida</em>}</div></article>
-            <article className="tf"><img src="/tf-logo-no-bg.png" alt=""/><div><small>Repasse Thiago</small><strong>{brl(report.thiago)}</strong>{(report.settlementFinance.consultancy>0||report.settlementFinance.sharedExpense>0)&&<em>{[report.settlementFinance.consultancy>0?`Inclui ${brl(report.settlementFinance.consultancy)} de consultoria`:'',report.settlementFinance.sharedExpense>0?`já descontado ${brl(report.settlementFinance.sharedExpenseThiagoShare)} da despesa dividida`:''].filter(Boolean).join(' · ')}</em>}</div></article>
-          </div>
-        </div>
+        <PartnerFlow production={report.production} contracts={report.contracts.length} gross={report.gross} ilaValue={report.ilaValue} afterIla={report.afterIla} invoiceFee={report.invoiceFee} net={report.net} partnerShare={report.partnerShare} thiago={report.thiago} finance={report.settlementFinance} bonusDescription={report.settlement?.bonusDescription} deductionDescription={report.settlement?.deductionDescription}/>
         <div className="tf-germano-cards"><article><small>VALOR FINANCIADO</small><strong>{brl(report.production)}</strong></article><article className="gross"><small>COMISSÃO BRUTA</small><strong>{brl(report.gross)}</strong></article><article className="ila"><small>ILA DESCONTADO</small><strong>{brl(report.ilaValue)}</strong></article><article><small>APÓS ILA</small><strong>{brl(report.afterIla)}</strong></article><article><small>TAXA DA NOTA</small><strong>{brl(report.invoiceFee)}</strong></article>{report.settlementFinance.additional>0&&<article><small>VALOR ADICIONAL</small><strong>+ {brl(report.settlementFinance.additional)}</strong></article>}{report.settlementFinance.appliedDeduction>0&&<article className="ila"><small>VALOR DEDUZIDO</small><strong>− {brl(report.settlementFinance.appliedDeduction)}</strong></article>}<article><small>CRÉDITO LÍQUIDO</small><strong>{brl(report.net)}</strong></article>{report.settlementFinance.sharedExpense>0&&<article className="ila"><small>DESPESA DIVIDIDA</small><strong>− {brl(report.settlementFinance.sharedExpense)}</strong></article>}{report.settlementFinance.consultancy>0&&<article className="consultancy"><small>CONSULTORIA THIAGO</small><strong>+ {brl(report.settlementFinance.consultancy)}</strong></article>}<article className="gg"><small>REPASSE GG VEÍCULOS</small><strong>{brl(report.partnerShare)}</strong></article><article className="partner"><small>REPASSE THIAGO</small><strong>{brl(report.thiago)}</strong></article></div>
         <article className="tf-germano-analysis"><span className={report.variation>=0?'positive':'attention'}>{report.result}</span><div><b>Fechamento do mês</b><p>{report.analysis}</p></div></article>
       </section>

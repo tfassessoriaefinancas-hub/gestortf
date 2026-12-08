@@ -138,36 +138,36 @@
 
 /* Gráfico comparativo redesenhado (dez/2026): mês atual em dourado TF, mês anterior em azul-acinzentado tracejado, tooltip branco. */
 @media screen {
-  html body .tf-germano-portal .tf-gg-chart { position: relative !important; overflow: visible !important; padding: 18px 18px 12px !important; background: #fff !important; border: 1px solid #eceff3 !important; border-radius: 14px !important; box-shadow: none !important; }
-  html body .tf-germano-portal .tf-gg-chart > svg { display: block !important; width: 100% !important; height: auto !important; max-height: none !important; overflow: visible !important; touch-action: pan-y; }
-  html body .tf-germano-portal .tf-gg-chart .gg-grid { stroke: #eef1f5 !important; stroke-width: 1 !important; }
-  html body .tf-germano-portal .tf-gg-chart text { fill: #8b95a3 !important; font-size: 11px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
-  html body .tf-germano-portal .tf-gg-chart text.gg-y { text-anchor: end !important; }
-  html body .tf-germano-portal .tf-gg-chart text.gg-x { text-anchor: middle !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-area { fill: url(#gg-chart-fill) !important; stroke: none !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-line { fill: none !important; stroke-linecap: round !important; stroke-linejoin: round !important; filter: none !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-line.current { stroke: #b8893f !important; stroke-width: 3 !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-line.previous { stroke: #8fa3b8 !important; stroke-width: 2.2 !important; stroke-dasharray: 6 6 !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-end { stroke: #fff !important; stroke-width: 2.5 !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-end.current, html body .tf-germano-portal .tf-gg-chart .gg-hover circle.current { fill: #b8893f !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-end.previous, html body .tf-germano-portal .tf-gg-chart .gg-hover circle.previous { fill: #8fa3b8 !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-hover line { stroke: #c9d1db !important; stroke-width: 1 !important; stroke-dasharray: 3 4 !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-hover circle { stroke: #fff !important; stroke-width: 2.5 !important; }
-  html body .tf-germano-portal .tf-gg-chart .gg-hit { fill: transparent !important; cursor: crosshair; }
-  html body .tf-germano-portal .tf-gg-chart > div.gg-tip { position: absolute !important; top: 14px !important; display: grid !important; gap: 5px !important; min-width: 190px !important; margin: 0 !important; padding: 10px 12px !important; background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 10px !important; box-shadow: 0 10px 28px #1c243418 !important; pointer-events: none !important; transform: translateX(14px); }
-  html body .tf-germano-portal .tf-gg-chart > div.gg-tip[data-side="left"] { transform: translateX(calc(-100% - 14px)); }
-  html body .tf-germano-portal .tf-gg-chart > div.gg-tip small { color: #8b95a3 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .3px; }
-  html body .tf-germano-portal .tf-gg-chart > div.gg-tip p { display: flex !important; align-items: center !important; gap: 7px !important; margin: 0 !important; color: #5f6b78 !important; font-size: 12px !important; }
-  html body .tf-germano-portal .tf-gg-chart > div.gg-tip p b { margin-left: auto !important; color: #111827 !important; font-variant-numeric: tabular-nums; }
-  html body .tf-germano-portal .tf-gg-chart > div:last-child { display: flex !important; justify-content: center !important; gap: 28px !important; margin: 8px 0 2px !important; }
-  html body .tf-germano-portal .tf-gg-chart > div:last-child span { display: flex !important; align-items: center !important; gap: 8px !important; color: #5f6b78 !important; font-size: 12px !important; }
-  html body .tf-germano-portal .tf-gg-chart > div:last-child b { color: #111827 !important; }
-  html body .tf-germano-portal .tf-gg-chart i { display: inline-block !important; flex: none !important; width: 16px !important; height: 0 !important; border-radius: 2px !important; background: none !important; border-top: 3px solid #b8893f !important; }
-  html body .tf-germano-portal .tf-gg-chart i.previous { border-top: 2px dashed #8fa3b8 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart { position: relative !important; overflow: visible !important; padding: 18px 18px 12px !important; background: #fff !important; border: 1px solid #eceff3 !important; border-radius: 14px !important; box-shadow: none !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > svg { display: block !important; width: 100% !important; height: auto !important; max-height: none !important; overflow: visible !important; touch-action: pan-y; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-grid { stroke: #eef1f5 !important; stroke-width: 1 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart text { fill: #8b95a3 !important; font-size: 11px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart text.gg-y { text-anchor: end !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart text.gg-x { text-anchor: middle !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-area { fill: url(#gg-chart-fill) !important; stroke: none !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-line { fill: none !important; stroke-linecap: round !important; stroke-linejoin: round !important; filter: none !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-line.current { stroke: #b8893f !important; stroke-width: 3 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-line.previous { stroke: #8fa3b8 !important; stroke-width: 2.2 !important; stroke-dasharray: 6 6 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-end { stroke: #fff !important; stroke-width: 2.5 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-end.current, html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-hover circle.current { fill: #b8893f !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-end.previous, html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-hover circle.previous { fill: #8fa3b8 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-hover line { stroke: #c9d1db !important; stroke-width: 1 !important; stroke-dasharray: 3 4 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-hover circle { stroke: #fff !important; stroke-width: 2.5 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart .gg-hit { fill: transparent !important; cursor: crosshair; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > div.gg-tip { position: absolute !important; top: 14px !important; display: grid !important; gap: 5px !important; min-width: 190px !important; margin: 0 !important; padding: 10px 12px !important; background: #fff !important; border: 1px solid #e3e8ef !important; border-radius: 10px !important; box-shadow: 0 10px 28px #1c243418 !important; pointer-events: none !important; transform: translateX(14px); }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > div.gg-tip[data-side="left"] { transform: translateX(calc(-100% - 14px)); }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > div.gg-tip small { color: #8b95a3 !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: .3px; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > div.gg-tip p { display: flex !important; align-items: center !important; gap: 7px !important; margin: 0 !important; color: #5f6b78 !important; font-size: 12px !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > div.gg-tip p b { margin-left: auto !important; color: #111827 !important; font-variant-numeric: tabular-nums; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > div:last-child { display: flex !important; justify-content: center !important; gap: 28px !important; margin: 8px 0 2px !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > div:last-child span { display: flex !important; align-items: center !important; gap: 8px !important; color: #5f6b78 !important; font-size: 12px !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > div:last-child b { color: #111827 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart i { display: inline-block !important; flex: none !important; width: 16px !important; height: 0 !important; border-radius: 2px !important; background: none !important; border-top: 3px solid #b8893f !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart i.previous { border-top: 2px dashed #8fa3b8 !important; }
   @media (max-width: 600px) {
-    html body .tf-germano-portal .tf-gg-chart { padding: 12px 6px 10px !important; }
-    html body .tf-germano-portal .tf-gg-chart text { font-size: 11px !important; }
-    html body .tf-germano-portal .tf-gg-chart > div:last-child { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; padding-left: 10px; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart { padding: 12px 6px 10px !important; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart text { font-size: 11px !important; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-chart > div:last-child { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; padding-left: 10px; }
   }
 }
 
@@ -175,49 +175,56 @@
 .tf-gg-flow { display: none; }
 @media screen {
   html body .tf-germano-portal .tf-germano-financial .tf-germano-cards { display: none !important; }
-  html body .tf-germano-portal .tf-gg-flow { display: grid; gap: 14px; margin: 16px 0 14px; }
-  html body .tf-germano-portal .tf-gg-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid #e3e8ef; border-radius: 14px; background: #fff; overflow: hidden; }
-  html body .tf-germano-portal .tf-gg-steps .step { position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 18px 16px 22px; border-left: 1px solid #eef1f5; }
-  html body .tf-germano-portal .tf-gg-steps .step:first-child { border-left: 0; padding-left: 18px; }
-  html body .tf-germano-portal .tf-gg-steps .step + .step::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-top: 1px solid #e3e8ef; border-right: 1px solid #e3e8ef; background: #fff; transform: rotate(45deg); }
-  html body .tf-germano-portal .tf-gg-steps small { color: #6b7280; font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
-  html body .tf-germano-portal .tf-gg-steps strong { color: #111827; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  html body .tf-germano-portal .tf-gg-steps em { color: #8b95a3; font-size: 11px; font-style: normal; }
-  html body .tf-germano-portal .tf-gg-steps .gross strong { color: #8a6a3c; }
-  html body .tf-germano-portal .tf-gg-steps .minus strong { color: #b4534b; }
-  html body .tf-germano-portal .tf-gg-steps .plus strong { color: #2f7d4f; }
-  html body .tf-germano-portal .tf-gg-steps .total { background: #fbf7ef; }
-  html body .tf-germano-portal .tf-gg-steps .total::before { background: #fbf7ef !important; }
-  html body .tf-germano-portal .tf-gg-steps .total small { color: #8a6a3c; }
-  html body .tf-germano-portal .tf-gg-steps .total strong { color: #8a6a3c; font-size: 21px; }
-  html body .tf-germano-portal .tf-gg-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  html body .tf-germano-portal .tf-gg-split article { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border: 1px solid #e3e8ef; border-left: 5px solid #b8893f; border-radius: 14px; background: #fff; }
-  html body .tf-germano-portal .tf-gg-split article.gg { border-left-color: #7d1f2c; }
-  html body .tf-germano-portal .tf-gg-split img { width: 74px; height: 50px; object-fit: contain; flex: none; }
-  html body .tf-germano-portal .tf-gg-split div { display: grid; gap: 4px; }
-  html body .tf-germano-portal .tf-gg-split small { color: #6b7280; font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
-  html body .tf-germano-portal .tf-gg-split strong { color: #8a6a3c; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  html body .tf-germano-portal .tf-gg-split .gg strong { color: #7d1f2c; }
-  html body .tf-germano-portal .tf-gg-split em { color: #8b95a3; font-size: 11px; font-style: normal; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-flow { display: grid; gap: 14px; margin: 16px 0 14px; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid #e3e8ef; border-radius: 14px; background: #fff; overflow: hidden; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .step { position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 18px 16px 22px; border-left: 1px solid #eef1f5; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .step:first-child { border-left: 0; padding-left: 18px; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .step + .step::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-top: 1px solid #e3e8ef; border-right: 1px solid #e3e8ef; background: #fff; transform: rotate(45deg); }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps small { color: #6b7280; font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps strong { color: #111827; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps em { color: #8b95a3; font-size: 11px; font-style: normal; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .gross strong { color: #8a6a3c; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .minus strong { color: #b4534b; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .plus strong { color: #2f7d4f; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .total { background: #fbf7ef; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .total::before { background: #fbf7ef !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .total small { color: #8a6a3c; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .total strong { color: #8a6a3c; font-size: 21px; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border: 1px solid #e3e8ef; border-left: 5px solid #b8893f; border-radius: 14px; background: #fff; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article.gg { border-left-color: #7d1f2c; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split img { width: 74px; height: 50px; object-fit: contain; flex: none; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split div { display: grid; gap: 4px; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split small { color: #6b7280; font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split strong { color: #8a6a3c; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split .gg strong { color: #7d1f2c; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split em { color: #8b95a3; font-size: 11px; font-style: normal; }
   @media (max-width: 1100px) {
-    html body .tf-germano-portal .tf-gg-steps { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
-    html body .tf-germano-portal .tf-gg-steps .step { padding-left: 18px; border-left: 0; border-top: 1px solid #eef1f5; }
-    html body .tf-germano-portal .tf-gg-steps .step::before { display: none; }
-    html body .tf-germano-portal .tf-gg-steps .total { grid-column: 1 / -1; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .step { padding-left: 18px; border-left: 0; border-top: 1px solid #eef1f5; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .step::before { display: none; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps .total { grid-column: 1 / -1; }
   }
   @media (max-width: 640px) {
-    html body .tf-germano-portal .tf-gg-steps, html body .tf-germano-portal .tf-gg-split { grid-template-columns: 1fr; }
-    html body .tf-germano-portal .tf-gg-split strong { font-size: 24px; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-steps, html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split { grid-template-columns: 1fr; }
+    html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split strong { font-size: 24px; }
   }
 }
 
 /* Repasses coloridos (pedido do Thiago): GG Veículos em vermelho, Thiago em verde, logos sobre fundo branco. */
 @media screen {
-  html body .tf-germano-portal .tf-gg-split article { border: 0 !important; color: #fff; box-shadow: 0 8px 22px #1c243420; }
-  html body .tf-germano-portal .tf-gg-split article.gg { background: linear-gradient(135deg, #a3263a, #73182a) !important; }
-  html body .tf-germano-portal .tf-gg-split article.tf { background: linear-gradient(135deg, #2fb06a, #1d8a52) !important; }
-  html body .tf-germano-portal .tf-gg-split img { width: 86px !important; height: 60px !important; padding: 6px 8px; border-radius: 12px; background: #fff; }
-  html body .tf-germano-portal .tf-gg-split small { color: #ffffffd9 !important; }
-  html body .tf-germano-portal .tf-gg-split strong, html body .tf-germano-portal .tf-gg-split .gg strong { color: #fff !important; }
-  html body .tf-germano-portal .tf-gg-split em { color: #ffffffcc !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article { border: 0 !important; color: #fff; box-shadow: 0 8px 22px #1c243420; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article.gg { background: linear-gradient(135deg, #a3263a, #73182a) !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split article.tf { background: linear-gradient(135deg, #2fb06a, #1d8a52) !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split img { width: 86px !important; height: 60px !important; padding: 6px 8px; border-radius: 12px; background: #fff; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split small { color: #ffffffd9 !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split strong, html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split .gg strong { color: #fff !important; }
+  html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split em { color: #ffffffcc !important; }
+}
+
+/* Mesmo resumo no painel de Parceiros do Thiago: vence as cores genéricas do painel. */
+@media screen {
+  html body .tf-app .tf-partner-settlement .tf-gg-flow .tf-gg-split small, html body .tf-app .tf-partner-report .tf-gg-flow .tf-gg-split small { color: #ffffffd9 !important; }
+  html body .tf-app .tf-partner-settlement .tf-gg-flow .tf-gg-steps .total small, html body .tf-app .tf-partner-report .tf-gg-flow .tf-gg-steps .total small { color: #8a6a3c !important; }
+  html body .tf-app :is(.tf-partner-settlement, .tf-partner-report) .tf-gg-flow { color: #111827; }
 }
