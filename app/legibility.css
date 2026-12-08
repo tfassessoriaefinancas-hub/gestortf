@@ -1200,3 +1200,22 @@ html body .tf-app .tf-partner-metrics .tf-partner-source-group :is(b, small, spa
 html body .tf-app .tf-partner-settlement-values > span:first-child { background: linear-gradient(135deg, #3cc27a, #23a05e) !important; border: 0 !important; box-shadow: 0 8px 18px -8px #12663a99 !important; }
 html body .tf-app .tf-partner-settlement-values > span:first-child :is(small, b) { color: #fff !important; }
 html body .tf-app .tf-partner-settlement-values > span:first-child b { font-size: 18px !important; }
+html body .tf-app .tf-partner-settlement-values > span:first-child :is(small, b) { -webkit-text-fill-color: #fff !important; }
+
+/* Linhas de clientes do parceiro: fonte padronizada, verde mais bonito e campos coloridos */
+html body .tf-app .tf-partner-operation-row { font-family: var(--font-ui), Inter, sans-serif !important; border-radius: 10px !important; transition: background .15s ease; }
+html body .tf-app .tf-partner-operation-row:nth-of-type(even) { background: #f8fafc !important; }
+html body .tf-app .tf-partner-operation-row:hover { background: #f1f6fb !important; }
+html body .tf-app .tf-partner-operation-row :is(span, b, small, input) { font-family: inherit !important; letter-spacing: 0 !important; }
+html body .tf-app .tf-partner-operation-row .tf-partner-cell > span { font-size: 13px !important; font-weight: 700 !important; color: #1f2a35 !important; -webkit-text-fill-color: #1f2a35 !important; }
+html body .tf-app .tf-partner-operation-row small { font-size: 12px !important; font-weight: 600 !important; color: #6b7785 !important; -webkit-text-fill-color: #6b7785 !important; }
+html body .tf-app .tf-partner-operation-row > b, html body .tf-app .tf-partner-operation-row .tf-partner-financed b { font-size: 13px !important; font-weight: 700 !important; color: #15924f !important; -webkit-text-fill-color: #15924f !important; }
+html body .tf-app .tf-partner-operation-row > b[data-label="Crédito líquido"] { font-weight: 800 !important; color: #0e7a3f !important; -webkit-text-fill-color: #0e7a3f !important; }
+html body .tf-app .tf-partner-operation-row > label input { height: 32px !important; border-radius: 8px !important; border: 1px solid #c7d5e3 !important; background: #eef4fa !important; color: #2f4a63 !important; -webkit-text-fill-color: #2f4a63 !important; font-size: 13px !important; font-weight: 700 !important; text-align: center !important; box-shadow: none !important; }
+html body .tf-app .tf-partner-operation-row > label input:focus { outline: none !important; border-color: #7d93a8 !important; background: #fff !important; box-shadow: 0 0 0 3px #7d93a833 !important; }
+html body .tf-app .tf-partner-operation-row > label small { display: block; margin-top: 4px; color: #9b5a2a !important; -webkit-text-fill-color: #9b5a2a !important; text-align: center; }
+html body .tf-app .tf-partner-notes input { height: 32px !important; border-radius: 8px !important; border: 1px solid #e0e6ed !important; background: #fbfcfd !important; color: #1f2a35 !important; -webkit-text-fill-color: #1f2a35 !important; font-size: 12.5px !important; font-weight: 600 !important; box-shadow: none !important; }
+html body .tf-app .tf-partner-notes input::placeholder { color: #9aa5b1 !important; -webkit-text-fill-color: #9aa5b1 !important; font-weight: 500 !important; }
+html body .tf-app .tf-partner-notes input:focus { outline: none !important; border-color: #7d93a8 !important; background: #fff !important; box-shadow: 0 0 0 3px #7d93a833 !important; }
+html body .tf-app .tf-partner-detail-table > header { font-family: var(--font-ui), Inter, sans-serif !important; }
+html body .tf-app .tf-partner-detail-table > header :is(span, small) { font-size: 12px !important; font-weight: 800 !important; color: #475569 !important; letter-spacing: .02em !important; }
