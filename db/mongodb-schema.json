@@ -8,7 +8,8 @@
     "005_partner_login_alias.sql": "25800310c8af41b30d74f9f20e520653d5e8eda6104cb13bc1902f15e306d0cc",
     "006_allow_duplicate_client_cpf.sql": "6a7bbbc1cde715ecaba351cacf06cfe6b1a363a3df728e65537c3d2752300917",
     "007_partner_settlement_deduction.sql": "3b4ced4a75dac78e989b333177ec7964496c5f401fd5246dbd8a4b190a3ce7ec",
-    "008_partner_settlement_consultancy.sql": "527f5002c4279b2002f33245f376ca97c01ae9ae4407d50a97693674d768ad38"
+    "008_partner_settlement_consultancy.sql": "527f5002c4279b2002f33245f376ca97c01ae9ae4407d50a97693674d768ad38",
+    "009_partner_settlement_shared_expense.sql": "d81a5276dc7dbe0344a7dee418362da8f415b28bc6479d09e53fba36ca940fb3"
   },
   "tables": {
     "access_users": {
@@ -1792,6 +1793,16 @@
           "default": 0
         },
         "consultancy_description": {
+          "type": "text",
+          "required": false,
+          "default": null
+        },
+        "shared_expense_cents": {
+          "type": "bigint",
+          "required": true,
+          "default": 0
+        },
+        "shared_expense_description": {
           "type": "text",
           "required": false,
           "default": null

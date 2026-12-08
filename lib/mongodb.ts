@@ -13,6 +13,8 @@ const duplicateCpfLegacyContractHash = 'c132da683c88171e108c223b548b7454b93ea4b4
 const partnerDeductionLegacyContractHash = 'bcaeddccb27fc7ca699e9453c0a92d8a2560627fae60d67d7ca9cdc824c4b4f6';
 // Contract that was live immediately before the "Consultoria Thiago" settlement fields (additive upgrade).
 const partnerConsultancyLegacyContractHash = 'c75f53362a3aa9ed8c30312f66f24fdbbf8a9ad56c336665ea91839e55c8fa53';
+// Contract live immediately before the shared-expense settlement fields (additive upgrade).
+const partnerSharedExpenseLegacyContractHash = 'eed8cbe92911cb04f03f1a6fe1f4bc027019ea67a3a478473367f0405546b5b8';
 type StoredDocument = DatabaseRow & { _id: string };
 const binding = (value: unknown): unknown => {
   if (value == null) return null;
@@ -176,6 +178,17 @@ export class MongoDatabase implements ApplicationDatabase, DatabaseClient {
       );
       await db.collection<StoredDocument>('_tf_state').updateOne(
         { _id: 'schema', hash: partnerConsultancyLegacyContractHash },
+        { $set: { hash: partnerSharedExpenseLegacyContractHash, version: mongoSchema.version, migratedAt: Date.now() } },
+      );
+      marker = await db.collection<StoredDocument>('_tf_state').findOne({ _id: 'schema' });
+    }
+    if (marker?.hash === partnerSharedExpenseLegacyContractHash) {
+      await db.collection('partner_settlements').updateMany(
+        { shared_expense_cents: { $exists: false } },
+        { $set: { shared_expense_cents: Long.ZERO, shared_expense_description: null } },
+      );
+      await db.collection<StoredDocument>('_tf_state').updateOne(
+        { _id: 'schema', hash: partnerSharedExpenseLegacyContractHash },
         { $set: { hash: contractHash, version: mongoSchema.version, migratedAt: Date.now() } },
       );
       marker = await db.collection<StoredDocument>('_tf_state').findOne({ _id: 'schema' });
