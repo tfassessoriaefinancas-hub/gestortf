@@ -170,3 +170,43 @@
     html body .tf-germano-portal .tf-gg-chart > div:last-child { flex-direction: column !important; align-items: flex-start !important; gap: 6px !important; padding-left: 10px; }
   }
 }
+
+/* Resumo financeiro reorganizado (dez/2026): caminho do dinheiro em linha + os dois repasses lado a lado. Os cards antigos ficam só para a impressão. */
+.tf-gg-flow { display: none; }
+@media screen {
+  html body .tf-germano-portal .tf-germano-financial .tf-germano-cards { display: none !important; }
+  html body .tf-germano-portal .tf-gg-flow { display: grid; gap: 14px; margin: 16px 0 14px; }
+  html body .tf-germano-portal .tf-gg-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid #e3e8ef; border-radius: 14px; background: #fff; overflow: hidden; }
+  html body .tf-germano-portal .tf-gg-steps .step { position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 18px 16px 22px; border-left: 1px solid #eef1f5; }
+  html body .tf-germano-portal .tf-gg-steps .step:first-child { border-left: 0; padding-left: 18px; }
+  html body .tf-germano-portal .tf-gg-steps .step + .step::before { content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-top: 1px solid #e3e8ef; border-right: 1px solid #e3e8ef; background: #fff; transform: rotate(45deg); }
+  html body .tf-germano-portal .tf-gg-steps small { color: #6b7280; font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+  html body .tf-germano-portal .tf-gg-steps strong { color: #111827; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html body .tf-germano-portal .tf-gg-steps em { color: #8b95a3; font-size: 11px; font-style: normal; }
+  html body .tf-germano-portal .tf-gg-steps .gross strong { color: #8a6a3c; }
+  html body .tf-germano-portal .tf-gg-steps .minus strong { color: #b4534b; }
+  html body .tf-germano-portal .tf-gg-steps .plus strong { color: #2f7d4f; }
+  html body .tf-germano-portal .tf-gg-steps .total { background: #fbf7ef; }
+  html body .tf-germano-portal .tf-gg-steps .total::before { background: #fbf7ef !important; }
+  html body .tf-germano-portal .tf-gg-steps .total small { color: #8a6a3c; }
+  html body .tf-germano-portal .tf-gg-steps .total strong { color: #8a6a3c; font-size: 21px; }
+  html body .tf-germano-portal .tf-gg-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  html body .tf-germano-portal .tf-gg-split article { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border: 1px solid #e3e8ef; border-left: 5px solid #b8893f; border-radius: 14px; background: #fff; }
+  html body .tf-germano-portal .tf-gg-split article.gg { border-left-color: #7d1f2c; }
+  html body .tf-germano-portal .tf-gg-split img { width: 74px; height: 50px; object-fit: contain; flex: none; }
+  html body .tf-germano-portal .tf-gg-split div { display: grid; gap: 4px; }
+  html body .tf-germano-portal .tf-gg-split small { color: #6b7280; font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+  html body .tf-germano-portal .tf-gg-split strong { color: #8a6a3c; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  html body .tf-germano-portal .tf-gg-split .gg strong { color: #7d1f2c; }
+  html body .tf-germano-portal .tf-gg-split em { color: #8b95a3; font-size: 11px; font-style: normal; }
+  @media (max-width: 1100px) {
+    html body .tf-germano-portal .tf-gg-steps { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+    html body .tf-germano-portal .tf-gg-steps .step { padding-left: 18px; border-left: 0; border-top: 1px solid #eef1f5; }
+    html body .tf-germano-portal .tf-gg-steps .step::before { display: none; }
+    html body .tf-germano-portal .tf-gg-steps .total { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    html body .tf-germano-portal .tf-gg-steps, html body .tf-germano-portal .tf-gg-split { grid-template-columns: 1fr; }
+    html body .tf-germano-portal .tf-gg-split strong { font-size: 24px; }
+  }
+}
