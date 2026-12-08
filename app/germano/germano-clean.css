@@ -302,3 +302,14 @@
   html, body { overflow-x: clip !important; }
   html body .tf-main, html body .tf-content { overflow-x: clip !important; overflow-y: visible !important; }
 }
+
+/* Celular: cabeçalho do cartão do parceiro em pilha (logo + nome, resumo, botões), sem sobrepor. */
+@media screen and (max-width: 700px) {
+  html body .tf-app .tf-partner-executive > header { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 12px !important; grid-template-columns: none !important; }
+  html body .tf-app .tf-partner-executive > header > * { position: static !important; grid-area: auto !important; width: auto !important; margin: 0 !important; transform: none !important; }
+  html body .tf-app .tf-partner-executive > header > span { display: flex !important; align-items: center !important; gap: 12px !important; }
+  html body .tf-app .tf-partner-executive > header > span > span { min-width: 0 !important; }
+  html body .tf-app .tf-partner-executive > header .tf-partner-expand { justify-content: space-between !important; }
+  html body .tf-app .tf-partner-executive > header .tf-partner-access-actions { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  html body .tf-app .tf-partner-executive > header .tf-partner-access-actions > * { flex: 1 1 130px !important; justify-content: center !important; }
+}
