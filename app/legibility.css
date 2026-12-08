@@ -1196,3 +1196,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .tf-app::-webkit-scrollbar,
 
 /* Faixas "TF Assessoria e Finanças" / "GG Veículos" no painel de Parceiros: nome sempre em branco e legível */
 html body .tf-app .tf-partner-metrics .tf-partner-source-group :is(b, small, span) { color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; text-shadow: 0 1px 2px #0000004d; opacity: 1 !important; }
+/* Caixa "Comissão bruta" do acerto da parceria em verde, como o Repasse Thiago */
+html body .tf-app .tf-partner-settlement-values > span:first-child { background: linear-gradient(135deg, #3cc27a, #23a05e) !important; border: 0 !important; box-shadow: 0 8px 18px -8px #12663a99 !important; }
+html body .tf-app .tf-partner-settlement-values > span:first-child :is(small, b) { color: #fff !important; }
+html body .tf-app .tf-partner-settlement-values > span:first-child b { font-size: 18px !important; }
