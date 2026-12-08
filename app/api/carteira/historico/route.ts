@@ -19,10 +19,11 @@ type HistClient = { nome?: string; cpf?: string; nasc?: string; tels?: string[];
 /** Operações históricas para a Carteira (paginado). */
 export async function GET(request: Request) {
   const user = await getTfAccess();
-  if (!user || !hasTfPermission(user, 'clientes')) return json({ error: 'Não autorizado.' }, 401);
+  if (!user || !(hasTfPermission(user, 'clientes') || hasTfPermission(user, 'carteira'))) return json({ error: 'Não autorizado.' }, 401);
   const params = new URL(request.url).searchParams;
   const status = (await env.DB.prepare('SELECT value FROM app_settings WHERE key=?').bind(STATUS_KEY).first<{ value: string }>())?.value;
-  if (user.role === 'employee') return json({ status: status ? JSON.parse(status) : null, operations: [], phones: {}, nextOffset: null });
+  // Funcionário só recebe a base histórica com a permissão Carteira geral.
+  if (user.role === 'employee' && !hasTfPermission(user, 'carteira')) return json({ status: status ? JSON.parse(status) : null, operations: [], phones: {}, nextOffset: null });
   const limit = Math.max(1, Math.min(3000, Math.floor(Number(params.get('limit')) || 3000)));
   const offset = Math.max(0, Math.floor(Number(params.get('offset')) || 0));
   const rows = await env.DB.prepare(`SELECT o.id,o.client_id,o.original_product,o.category,o.bank,o.value_cents,o.installment_cents,o.term,o.operation_date,o.status,o.producer,o.promoter,o.origin

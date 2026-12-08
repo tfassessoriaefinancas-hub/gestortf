@@ -16,6 +16,8 @@ export type ChatGPTUser = {
 export const TF_PERMISSIONS = [
   'inicio','clientes','atendimento','producao','parceiros','servicos',
   'comissoes','financeiro','notas','bancos','calculadora','relatorios','posvenda',
+  // Carteira geral: vê a Carteira com todo o histórico de operações (base das planilhas).
+  'carteira',
 ] as const;
 export type TfPermission = (typeof TF_PERMISSIONS)[number];
 export type TfAccess = ChatGPTUser & {

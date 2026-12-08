@@ -8,7 +8,7 @@ export const CARTEIRA_CATEGORIES = [
 export type CarteiraCategory = typeof CARTEIRA_CATEGORIES[number];
 export const CARTEIRA_SHORT: Record<CarteiraCategory, string> = {
   'INSS': 'INSS', 'FGTS': 'FGTS', 'Consórcio': 'Consórcio', 'Financiamento': 'Financiamento',
-  'Crédito com Garantia': 'Garantia', 'Proteção Veicular': 'Proteção veicular', 'Consignado Público': 'Servidor público',
+  'Crédito com Garantia': 'Crédito com garantia', 'Proteção Veicular': 'Proteção veicular', 'Consignado Público': 'Servidor público',
   'Bolsa Família / Auxílio': 'Bolsa Família', 'Crédito Pessoal / Outros': 'Crédito pessoal',
 };
 export const INSS_TYPES = [

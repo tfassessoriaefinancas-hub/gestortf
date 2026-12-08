@@ -1,0 +1,62 @@
+/* Carteira: histórico de operações e abas Mensagem/Áudio no padrão do Gestão TF
+   (fundo branco, pastéis, etiquetas retinhas, sem cinza-chumbo). O id dá prioridade
+   sobre as camadas antigas do tema escuro. */
+#cw-history { --h-ink:#1f2a36; --h-muted:#5f6b78; --h-line:#e9ecf0; --h-gold:#a87b3f; }
+#cw-history > header { display:flex !important; align-items:flex-end !important; justify-content:space-between !important; gap:12px !important; padding-bottom:12px !important; margin-bottom:14px !important; border-bottom:1px solid var(--h-line) !important; }
+#cw-history > header small { display:block; color:var(--h-gold) !important; font-size:11px !important; font-weight:800 !important; letter-spacing:.09em !important; }
+#cw-history > header h3 { margin:2px 0 0 !important; color:var(--h-ink) !important; font-size:19px !important; font-weight:700 !important; }
+#cw-history .cw-hist-total { padding:4px 9px; border-radius:4px; background:#fbf6ec; border:1px solid #ecdcbc; color:#7d5c2c !important; font-size:11.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+
+#cw-history .cw-hist-filter { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; }
+#cw-history .cw-hist-filter button { display:inline-flex; align-items:center; gap:7px; height:32px; padding:0 11px; border-radius:7px; border:1px solid #dfe3e8 !important; background:#fff !important; color:var(--h-ink) !important; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:none !important; }
+#cw-history .cw-hist-filter button b { min-width:18px; padding:1px 5px; border-radius:4px; background:#f3efe7; color:#7d5c2c; font-size:11px; text-align:center; }
+#cw-history .cw-hist-filter button.active { background:#eff5fb !important; border-color:#b9cde0 !important; color:#2f5576 !important; }
+#cw-history .cw-hist-filter button.active b { background:#fff; color:#2f5576; }
+#cw-history .cw-hist-empty { color:var(--h-muted) !important; font-size:13.5px; padding:18px; text-align:center; background:#fbf6ec; border:1px dashed #e3cfa8; border-radius:12px; }
+
+#cw-history .cw-hist-year + .cw-hist-year { margin-top:20px; }
+#cw-history .cw-hist-year h4 { display:flex; align-items:baseline; gap:10px; margin:0 0 10px !important; }
+#cw-history .cw-hist-year h4 span { color:var(--h-gold) !important; font-size:17px; font-weight:800; letter-spacing:.02em; }
+#cw-history .cw-hist-year h4 small { color:var(--h-muted) !important; font-size:12px; font-weight:600; }
+#cw-history .cw-hist-year ol { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+
+#cw-history .cw-hist-year li { display:grid; grid-template-columns:54px minmax(0,1fr) auto; gap:14px; align-items:center; padding:12px 14px 12px 0; background:#fff; border:1px solid var(--h-line); border-left:4px solid var(--op-cat,#a87b3f); border-radius:10px; box-shadow:0 2px 8px #1b27340a; }
+#cw-history .cw-hist-year li.is-dim { opacity:.45; }
+#cw-history li time { display:grid; justify-items:center; line-height:1.1; color:var(--h-muted) !important; text-transform:uppercase; font-size:11px; font-weight:700; letter-spacing:.05em; }
+#cw-history li time b { color:var(--h-ink) !important; font-size:20px; font-weight:800; letter-spacing:0; }
+#cw-history .cw-hist-main { min-width:0; }
+#cw-history .cw-hist-title { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0 !important; }
+#cw-history .cw-hist-title strong { color:var(--h-ink) !important; font-size:14.5px; font-weight:800; }
+#cw-history .cw-hist-cat { padding:2px 7px; border-radius:4px; font-style:normal; font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--op-cat) !important; background:color-mix(in srgb, var(--op-cat) 10%, #fff); border:1px solid color-mix(in srgb, var(--op-cat) 28%, #fff); }
+#cw-history .cw-hist-original { margin:3px 0 0 !important; color:var(--h-muted) !important; font-size:12px; }
+#cw-history .cw-hist-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:7px 0 0 !important; color:var(--h-ink) !important; font-size:12.5px; }
+#cw-history .cw-hist-meta > span:not(.cw-bank) { display:inline-flex; align-items:baseline; gap:5px; font-weight:700; color:var(--h-ink) !important; }
+#cw-history .cw-hist-meta > span small { color:var(--h-muted) !important; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+#cw-history .cw-hist-meta .cw-bank { display:inline-flex !important; align-items:center !important; gap:6px !important; padding:3px 8px 3px 4px !important; border-radius:6px !important; background:#fbf6ec !important; border:1px solid #ecdcbc !important; color:#5a4220 !important; font-size:12px !important; font-weight:800 !important; }
+#cw-history .cw-hist-meta .cw-bank img { width:18px !important; height:18px !important; border-radius:4px !important; }
+
+#cw-history .cw-hist-side { display:grid; justify-items:end; gap:3px; text-align:right; white-space:nowrap; }
+#cw-history .cw-hist-side b { color:var(--h-ink) !important; font-size:16.5px; font-weight:800; font-variant-numeric:tabular-nums; }
+#cw-history .cw-hist-side b.is-empty { color:#9aa3ad !important; }
+#cw-history .cw-hist-side small { color:var(--h-muted) !important; font-size:12px; font-variant-numeric:tabular-nums; }
+#cw-history .cw-hist-sit { margin-top:3px; padding:3px 8px; border-radius:4px; font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; background:#fbf6ec; color:#7d5c2c !important; border:1px solid #ecdcbc; max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+#cw-history .cw-hist-sit.sit-pago { background:#e6f4ea; color:#1f7544 !important; border-color:#c6e5cf; }
+#cw-history .cw-hist-sit.sit-nao { background:#fdeeec; color:#a3352a !important; border-color:#f3cfc9; }
+#cw-history .cw-hist-sit.sit-andamento { background:#fdf3df; color:#8f5d0e !important; border-color:#f0dcb5; }
+
+@media (max-width: 700px) {
+  #cw-history .cw-hist-year li { grid-template-columns:46px minmax(0,1fr); padding-right:12px; }
+  #cw-history .cw-hist-side { grid-column:2; justify-items:start; text-align:left; }
+}
+
+/* Abas Mensagem / Áudio: claras, sem cinza */
+#cw-talk .cw-tabs { background:#f3efe7 !important; border:1px solid #eadfca !important; border-radius:10px !important; padding:3px !important; box-shadow:none !important; }
+#cw-talk .cw-tabs button { background:transparent !important; color:#6b5a40 !important; border:0 !important; box-shadow:none !important; }
+#cw-talk .cw-tabs button.active { background:#fff !important; color:#1f7a45 !important; box-shadow:0 1px 3px #8a663426 !important; }
+
+/* Carteira: contagem por categoria e aviso de carregamento */
+.tf-carteira .cw-cat-tab .cw-cat-count { margin-left:7px; padding:1px 6px; border-radius:4px; background:#ffffffb3; color:inherit; font-size:10.5px; font-weight:800; letter-spacing:0; }
+.tf-carteira .cw-hist-loading { display:flex; align-items:center; gap:10px; margin:10px 0; padding:10px 14px; border-radius:10px; background:#eff5fb; border:1px solid #d9e5f1; color:#2f5576; font-size:13px; font-weight:600; }
+.tf-carteira .cw-hist-loading span { width:14px; height:14px; border-radius:50%; border:2px solid #b9cde0; border-top-color:#2f5576; animation:cw-spin .8s linear infinite; flex:none; }
+.tf-carteira .cw-error button { margin-left:8px; padding:4px 10px; border-radius:6px; border:1px solid currentColor; background:#fff; color:inherit; font-weight:700; cursor:pointer; }
+@keyframes cw-spin { to { transform:rotate(360deg); } }
