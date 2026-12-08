@@ -296,3 +296,9 @@
     html body :is(.tf-germano-portal, .tf-partner-settlement, .tf-partner-report) .tf-gg-split strong { font-size: 19px !important; }
   }
 }
+
+/* Celular: "clip" no lugar de "hidden" para o topo fixo funcionar (hidden cria uma caixa de rolagem que trava o sticky). */
+@media screen and (max-width: 700px) {
+  html, body { overflow-x: clip !important; }
+  html body .tf-main, html body .tf-content { overflow-x: clip !important; overflow-y: visible !important; }
+}
