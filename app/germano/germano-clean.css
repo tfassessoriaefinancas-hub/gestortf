@@ -76,3 +76,45 @@
 @media print {
   .tf-germano-adjustment.consultancy td { background: #edf8f0 !important; color: #245a34 !important; }
 }
+
+/* Tabela no mesmo modelo do painel de Parceiros do Gestão TF */
+@media screen {
+  html body .tf-germano-portal .tf-germano-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+  html body .tf-germano-portal .tf-germano-metrics > div { display: grid; gap: 6px; padding: 14px 16px; background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; }
+  html body .tf-germano-portal .tf-germano-metrics small { color: #5f6b78; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+  html body .tf-germano-portal .tf-germano-metrics strong { color: #111827; font-size: 20px; font-weight: 800; }
+  html body .tf-germano-portal .tf-germano-metrics > div:nth-child(2) strong { color: #15924f; }
+  html body .tf-germano-portal .tf-germano-metrics > div.gross { background: linear-gradient(135deg, #3cc27a, #23a05e); border: 0; box-shadow: 0 8px 18px -8px #12663a99; }
+  html body .tf-germano-portal .tf-germano-metrics > div.gross :is(small, strong) { color: #fff; }
+
+  html body .tf-germano-portal .tf-germano-table-new { overflow-x: auto !important; scrollbar-width: none; padding: 0 10px 8px !important; }
+  html body .tf-germano-portal .tf-germano-table-new::-webkit-scrollbar { display: none; }
+  html body .tf-germano-portal .tf-germano-table-new table { width: 100% !important; min-width: 1360px; border-collapse: separate !important; border-spacing: 0 !important; table-layout: auto !important; font-family: var(--font-ui), Inter, sans-serif !important; }
+  html body .tf-germano-portal .tf-germano-table-new thead th { padding: 12px 10px !important; background: #f3f5f8 !important; color: #475569 !important; font-size: 12px !important; font-weight: 800 !important; text-align: left !important; white-space: nowrap; border: 0 !important; }
+  html body .tf-germano-portal .tf-germano-table-new thead th:first-child { border-radius: 8px 0 0 8px; }
+  html body .tf-germano-portal .tf-germano-table-new thead th:last-child { border-radius: 0 8px 8px 0; }
+  html body .tf-germano-portal .tf-germano-table-new .tf-germano-source th { padding: 11px 12px !important; font-size: 13px !important; }
+  html body .tf-germano-portal .tf-germano-table-new .tf-germano-source th small { float: right; font-size: 13px !important; font-weight: 800; }
+  html body .tf-germano-portal .tf-germano-table-new .tf-germano-source:not(:first-child) th { border-top: 10px solid #fff !important; background-clip: padding-box !important; }
+  html body .tf-germano-portal .tf-germano-table-new td { padding: 11px 10px !important; vertical-align: top; border-top: 0 !important; border-bottom: 1px solid #eef1f5 !important; font-size: 13px !important; white-space: nowrap; }
+  html body .tf-germano-portal .tf-germano-table-new tbody tr:not(.tf-germano-source):nth-child(even) td { background: #f8fafc !important; }
+  html body .tf-germano-portal .tf-germano-table-new td :is(b, span, em, small) { display: block; font-family: inherit; }
+  html body .tf-germano-portal .tf-germano-table-new td b { font-weight: 700; color: #1f2a35; }
+  html body .tf-germano-portal .tf-germano-table-new td small { margin-top: 4px; color: #6b7785; font-size: 12px; font-weight: 600; }
+  html body .tf-germano-portal .tf-germano-table-new td.client b { font-weight: 800; color: #111827; text-transform: uppercase; }
+  html body .tf-germano-portal .tf-germano-table-new td.money b { color: #15924f; }
+  html body .tf-germano-portal .tf-germano-table-new td.money.strong b { color: #0e7a3f; font-weight: 800; }
+  html body .tf-germano-portal .tf-germano-table-new td.partner-value b { color: #fff; background: linear-gradient(135deg, #9b2c3a, #6e1824); padding: 4px 9px; border-radius: 6px; display: inline-block; font-weight: 800; }
+  html body .tf-germano-portal .tf-germano-table-new td.rate em { display: inline-block; min-width: 56px; padding: 5px 8px; border: 1px solid #b9cbdd; border-radius: 8px; background: #eef4fa; color: #2f4a63; font-style: normal; font-weight: 800; text-align: center; }
+  html body .tf-germano-portal .tf-germano-table-new td.rate small { color: #9b5a2a; text-align: center; max-width: 74px; }
+  html body .tf-germano-portal .tf-germano-table-new td.note span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; padding: 6px 9px; border: 1px solid #e0e6ed; border-radius: 8px; background: #fbfcfd; color: #1f2a35; font-weight: 600; font-size: 12.5px; }
+  html body .tf-germano-portal .tf-germano-bank { display: flex !important; align-items: center; gap: 7px; font-weight: 700; color: #1f2a35; }
+  html body .tf-germano-portal .tf-germano-bank img { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; display: inline-block; }
+  html body .tf-germano-portal .tf-germano-bank img.on-brand { padding: 2px; }
+  html body .tf-germano-portal .tf-germano-bank > span { display: inline !important; }
+  html body .tf-germano-portal .tf-germano-table-new .tf-germano-adjustment td { background: #f8fafc !important; }
+  html body .tf-germano-portal .tf-germano-table-new .tf-germano-adjustment.negative td b { color: #9b2c3a; }
+  html body .tf-germano-portal .tf-germano-table-new .tf-germano-adjustment.positive td b, html body .tf-germano-portal .tf-germano-table-new .tf-germano-adjustment.consultancy td b { color: #1d6b43; }
+  html body .tf-germano-portal .tf-germano-table-new .tf-germano-adjustment td.partner-value b { background: none; color: #9b2c3a; padding: 0; }
+  @media (max-width: 700px) { html body .tf-germano-portal .tf-germano-metrics { grid-template-columns: 1fr; } }
+}
