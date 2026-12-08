@@ -1219,3 +1219,5 @@ html body .tf-app .tf-partner-notes input::placeholder { color: #9aa5b1 !importa
 html body .tf-app .tf-partner-notes input:focus { outline: none !important; border-color: #7d93a8 !important; background: #fff !important; box-shadow: 0 0 0 3px #7d93a833 !important; }
 html body .tf-app .tf-partner-detail-table > header { font-family: var(--font-ui), Inter, sans-serif !important; }
 html body .tf-app .tf-partner-detail-table > header :is(span, small) { font-size: 12px !important; font-weight: 800 !important; color: #475569 !important; letter-spacing: .02em !important; }
+html body .tf-app.tf-app .tf-partner-detail-table .tf-partner-operation-row > label > input[inputmode] { background: #eef4fa !important; background-color: #eef4fa !important; border: 1px solid #b9cbdd !important; color: #2f4a63 !important; -webkit-text-fill-color: #2f4a63 !important; font-weight: 800 !important; }
+html body .tf-app.tf-app .tf-partner-detail-table .tf-partner-operation-row > label > input[inputmode]:focus { background: #fff !important; border-color: #7d93a8 !important; }
