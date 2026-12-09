@@ -21,6 +21,7 @@ import DealProgress from "./deal-progress";
 import { kanbanImagery, kanbanPhotoAssignments } from "../lib/kanban-imagery";
 import { moduleBackgrounds } from "./module-appearance";
 import Carteira from "./carteira";
+import { prefetchHistory } from "@/lib/carteira-history-cache";
 import {
   House,
   UsersRound,
@@ -679,6 +680,8 @@ export default function Dashboard({
       window.removeEventListener('storage',storage);
     };
   }, [user.role,user.permissions,user.serverAuthenticated]);
+  // Deixa a base histórica da Carteira pronta logo que o sistema abre (alguns segundos depois do login).
+  useEffect(()=>{if(!(user.role==="admin"||user.permissions.includes("carteira")))return;const timer=window.setTimeout(()=>prefetchHistory(user.email||"tf"),1500);return()=>window.clearTimeout(timer);},[user.role,user.permissions,user.email]);
   useEffect(()=>{void resourceSync.current?.setResources(resourcesForView(view==="numeros"?"inicio":view,user.role,user.permissions));},[view,user.role,user.permissions,user.serverAuthenticated]);
   useEffect(()=>{if(view!=="producao")setProductionPeriod(undefined);},[view]);
   const allClients = liveClients;
@@ -788,7 +791,7 @@ export default function Dashboard({
           {view === "clientes" && (
             <ClientsFiltered data={found} operations={allOps} open={setSelected} onCreate={()=>{setView("atendimento");setNewDealRequest(value=>value+1)}} />
           )}{" "}
-          {view === "carteira" && <Carteira clients={allClients} operations={allOps} isAdmin={user.role==="admin"} openKanban={()=>{setView("atendimento");window.scrollTo(0,0)}} openClient={(client)=>setSelected(allClients.find(item=>item.id===client.id)||null)} onDataChanged={refreshData} />}{" "}
+          {view === "carteira" && <Carteira clients={allClients} operations={allOps} isAdmin={user.role==="admin"} cacheKey={user.email||"tf"} openKanban={()=>{setView("atendimento");window.scrollTo(0,0)}} openClient={(client)=>setSelected(allClients.find(item=>item.id===client.id)||null)} onDataChanged={refreshData} />}{" "}
           {view === "compromissos" && <Commitments activities={activities} setActivities={setActivities} clients={allClients} />}{" "}
           {view === "calculadora" && <FinancialCalculator />}{" "}
           {view === "atendimento" && (

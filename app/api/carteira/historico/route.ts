@@ -24,7 +24,14 @@ export async function GET(request: Request) {
   const status = (await env.DB.prepare('SELECT value FROM app_settings WHERE key=?').bind(STATUS_KEY).first<{ value: string }>())?.value;
   // Funcionário só recebe a base histórica com a permissão Carteira geral.
   if (user.role === 'employee' && !hasTfPermission(user, 'carteira')) return json({ status: status ? JSON.parse(status) : null, operations: [], phones: {}, nextOffset: null });
-  const limit = Math.max(1, Math.min(3000, Math.floor(Number(params.get('limit')) || 3000)));
+  // Versão da base: muda quando entra, sai ou muda alguma operação histórica. O navegador guarda
+  // a base e só baixa de novo quando a versão mudar (a Carteira abre na hora).
+  const versionRow = await env.DB.prepare(`SELECT COUNT(*) AS n, COALESCE(MAX(o.id),0) AS m, COALESCE(MAX(o.updated_at),0) AS u
+    FROM operations o JOIN clients c ON c.id=o.client_id
+    WHERE o.owner_id IN (?,?) AND o.deleted_at IS NULL AND c.deleted_at IS NULL AND o.report_excluded=1`).bind(user.ownerKeys[0], user.ownerKeys[1]).first<{ n: number; m: number; u: number }>();
+  const version = `${versionRow?.n || 0}-${versionRow?.m || 0}-${versionRow?.u || 0}-${status ? JSON.parse(status).importedAt || 0 : 0}`;
+  if (params.get('version') === '1') return json({ version });
+  const limit = Math.max(1, Math.min(10000, Math.floor(Number(params.get('limit')) || 3000)));
   const offset = Math.max(0, Math.floor(Number(params.get('offset')) || 0));
   const rows = await env.DB.prepare(`SELECT o.id,o.client_id,o.original_product,o.category,o.bank,o.value_cents,o.installment_cents,o.term,o.operation_date,o.status,o.producer,o.promoter,o.origin
     FROM operations o JOIN clients c ON c.id=o.client_id
@@ -38,11 +45,12 @@ export async function GET(request: Request) {
   return json({
     status: status ? JSON.parse(status) : null,
     operations: rows.results.map(r => ({
-      clientId: 10_000_000 + Number(r.client_id), product: String(r.original_product || 'Operação'), operationType: String(r.category || ''), bank: String(r.bank || ''),
+      dbId: Number(r.id), clientId: 10_000_000 + Number(r.client_id), product: String(r.original_product || 'Operação'), operationType: String(r.category || ''), bank: String(r.bank || ''),
       value: Number(r.value_cents || 0) / 100, installment: Number(r.installment_cents || 0) / 100, term: Number(r.term || 0), date: String(r.operation_date || ''),
       status: String(r.status || ''), producer: String(r.producer || ''), promoter: String(r.promoter || ''), origin: String(r.origin || ''),
     })),
     phones,
+    version,
     nextOffset: rows.results.length === limit ? offset + limit : null,
   });
 }
@@ -113,4 +121,24 @@ export async function POST(request: Request) {
     });
   }
   return json({ newClients, updatedClients, newOps, skippedOps, processed });
+}
+
+/** Edita uma operação da base histórica (só o administrador). Atualiza a mesma operação e mantém os outros campos. */
+export async function PATCH(request: Request) {
+  const user = await getTfAccess();
+  if (!user || user.role !== 'admin') return json({ error: 'Somente o administrador edita o histórico.' }, 401);
+  const body = await request.json().catch(() => ({})) as Record<string, unknown>;
+  const id = Math.floor(Number(body.id));
+  if (!Number.isFinite(id) || id <= 0) return json({ error: 'Operação inválida.' }, 400);
+  const text = (key: string, max = 120) => String(body[key] ?? '').trim().slice(0, max);
+  const product = text('product'), category = text('category', 60), bank = text('bank'), status = text('status', 200), producer = text('producer'), promoter = text('promoter');
+  const date = String(body.date || '').trim();
+  if (date && !isoDate(date)) return json({ error: 'Data inválida.' }, 400);
+  const term = Math.max(0, Math.min(600, Math.floor(Number(body.term) || 0)));
+  if (!product) return json({ error: 'Informe o produto da operação.' }, 400);
+  const row = await env.DB.prepare(`UPDATE operations SET original_product=?,category=?,bank=?,value_cents=?,installment_cents=?,term=?,operation_date=?,status=?,producer=?,promoter=?,updated_at=?
+    WHERE id=? AND owner_id IN (?,?) AND deleted_at IS NULL AND report_excluded=1 RETURNING id`)
+    .bind(product, category, bank, cents(body.value), cents(body.installment), term, date || null, status, producer, promoter, Date.now(), id, user.ownerKeys[0], user.ownerKeys[1]).first<{ id: number }>();
+  if (!row) return json({ error: 'Operação não encontrada no histórico.' }, 404);
+  return json({ ok: true, id: row.id });
 }

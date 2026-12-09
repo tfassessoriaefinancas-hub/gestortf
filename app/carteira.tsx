@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, Columns3, Database, Download, Headphones, MessageCircle, Mic, Phone, Search, SlidersHorizontal, Square, Trash2, Upload, X } from "lucide-react";
+import { CheckCircle2, Columns3, Pencil, Database, Download, Headphones, MessageCircle, Mic, Phone, Search, SlidersHorizontal, Square, Trash2, Upload, X } from "lucide-react";
 import {
   CARTEIRA_CATEGORIES, CARTEIRA_SHORT, INSS_TYPES, DEFAULT_CARTEIRA_TEMPLATES, carteiraCategory, inssType, situation, parsePhones,
   formatPhone, isMobile, whatsappLink, fillTemplate, titleName, initials, normalizeText, type CarteiraTemplate, type Situation,
 } from "../lib/carteira";
 import { formatMoney } from "../lib/money";
+import { cachedHistory, fetchHistory, patchCachedOperation, refreshHistory, type HistoryOperation, type HistoryPayload } from "@/lib/carteira-history-cache";
 import "./carteira.css";
 import "./carteira-history.css";
 import "./carteira-pro.css";
@@ -26,10 +27,10 @@ function CarteiraBank({ value }: { value: string }) {
 const CAT_COLORS = ["#2f6fb2", "#1b8a7c", "#c27c0e", "#6d5bd0", "#a5281b", "#2e8b4e", "#0e7490", "#b4537a", "#5a6b7d", "#8a5a00", "#3f51b5", "#00897b"];
 
 type ClientLike = { id: number; dbId?: number; name: string; cpf: string; birth: string; phone: string; benefit?: string };
-type OperationLike = { clientId: number; product: string; operationType: string; bank: string; value: number; installment: number; term: number; date: string; status: string; producer: string; promoter: string; origin: string };
+type OperationLike = { dbId?: number; clientId: number; product: string; operationType: string; bank: string; value: number; installment: number; term: number; date: string; status: string; producer: string; promoter: string; origin: string };
 type Contact = { ok: boolean; at: number | null; res: string; note: string; by?: string; updatedAt?: number };
 type AudioItem = { id: string; nome: string; cat: string; type: string; size: number; createdAt: number };
-type Op = { cat: string; tipo: string; product: string; bank: string; value: number; installment: number; term: number; date: string; status: string; sit: Situation; producer: string; promoter: string; origin: string };
+type Op = { dbId: number; editable: boolean; cat: string; tipo: string; product: string; bank: string; value: number; installment: number; term: number; date: string; status: string; sit: Situation; producer: string; promoter: string; origin: string };
 type Row = { client: ClientLike; key: string; dbId: number; nome: string; cpf: string; nasc: string; tels: string[]; ops: Op[]; cats: Set<string>; tipos: Set<string>; bancos: Set<string>; cors: Set<string>; ult: string; busca: string };
 type Filters = { cat: string; tipos: Set<string>; banco: string; cor: string; a1: string; a2: string; sit: string; ct: string; cel: boolean; niver: boolean };
 
@@ -39,7 +40,7 @@ const fmtCpf = (c: string) => (c && c.replace(/\D/g, "").length === 11 ? c.repla
 const fmtDate = (d: string) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "");
 const brl = (v: number) => (v ? formatMoney(v) : "");
 // Nome do produto em letra normal ("Financiamento de veiculos"), mantendo siglas (FGTS, INSS, CDC...).
-const SIGLAS = new Set(["FGTS", "INSS", "CDC", "CLT", "LOAS", "SIAPE", "CGI", "BV", "PAN", "BMG", "C6", "PMA", "AGV", "CPF"]);
+const SIGLAS = new Set(["FGTS", "INSS", "CDC", "CLT", "LOAS", "SIAPE", "CGI", "BV", "PAN", "BMG", "C6", "PMA", "AGV", "CPF", "MS", "TF", "GG"]);
 const prettyName = (text: string) => text && text === text.toUpperCase() ? text.toLowerCase().split(" ").map((word, index) => SIGLAS.has(word.toUpperCase()) ? word.toUpperCase() : index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word).join(" ") : text;
 const catColor = (cat: string) => { const index = (CARTEIRA_CATEGORIES as readonly string[]).indexOf(cat); return CAT_COLORS[(index < 0 ? CARTEIRA_CATEGORIES.length : index) % CAT_COLORS.length]; };
 const groupByYear = (ops: Op[]) => { const groups = new Map<string, Op[]>(); for (const op of ops) { const year = op.date ? op.date.slice(0, 4) : "Sem data"; const list = groups.get(year); if (list) list.push(op); else groups.set(year, [op]); } return [...groups]; };
@@ -71,41 +72,44 @@ function useCarteiraData() {
 }
 
 type HistStatus = { importedAt: number; by: string; clients: number; operations: number } | null;
-function useHistory() {
+function useHistory(cacheKey: string) {
   const [ops, setOps] = useState<OperationLike[]>([]);
   const [phones, setPhones] = useState<Record<string, string[]>>({});
   const [status, setStatus] = useState<HistStatus>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  // A base histórica vem em partes. Cada parte tenta de novo até 3 vezes; se alguma falhar,
-  // a tela avisa em vez de mostrar a Carteira com poucos clientes por categoria.
-  const load = useCallback(async () => {
-    const all: OperationLike[] = []; let offset: number | null = 0, extra: Record<string, string[]> = {}, st: HistStatus = null, ok = true;
-    try {
-      while (offset !== null) {
-        let data: { operations?: OperationLike[]; phones?: Record<string, string[]>; status?: HistStatus; nextOffset?: number | null } | null = null;
-        for (let attempt = 0; attempt < 3 && !data; attempt++) {
-          if (attempt) await new Promise(resolve => setTimeout(resolve, 1500 * attempt));
-          const response: Response | null = await fetch(`/api/carteira/historico?offset=${offset}`, { cache: "no-store" }).catch(() => null);
-          if (response?.ok) data = await response.json().catch(() => null);
-        }
-        if (!data) { ok = false; break; }
-        all.push(...(data.operations || [])); if (offset === 0) { extra = data.phones || {}; st = data.status || null; }
-        offset = data.nextOffset ?? null;
-      }
-    } catch { ok = false; } finally { setOps(all); setPhones(extra); setStatus(st); setFailed(!ok); setLoaded(true); }
-  }, []);
-  useEffect(() => { void load(); }, [load]);
-  const reload = useCallback(() => { setLoaded(false); setFailed(false); return load(); }, [load]);
-  return { ops, phones, status, loaded, failed, reload };
+  const apply = useCallback((payload: HistoryPayload) => { setOps(payload.ops); setPhones(payload.phones); setStatus(payload.status); setFailed(false); setLoaded(true); }, []);
+  // Abre na hora com a base guardada no navegador e confere por trás se mudou.
+  // Só na primeira vez (navegador sem a base) aparece o aviso de carregamento.
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const cached = await cachedHistory(cacheKey);
+      if (!alive) return;
+      if (cached) apply(cached);
+      try { const fresh = await refreshHistory(cacheKey, cached); if (alive && fresh) apply(fresh); }
+      catch { if (alive && !cached) { setFailed(true); setLoaded(true); } }
+    })();
+    return () => { alive = false; };
+  }, [cacheKey, apply]);
+  const reload = useCallback(async () => {
+    setLoaded(false); setFailed(false);
+    try { apply(await fetchHistory(cacheKey)); } catch { setFailed(true); setLoaded(true); }
+  }, [cacheKey, apply]);
+  const patchOp = useCallback((dbId: number, change: Partial<HistoryOperation>) => {
+    const next = patchCachedOperation(cacheKey, dbId, change);
+    if (next) apply(next); else setOps(list => list.map(op => op.dbId === dbId ? { ...op, ...change } : op));
+  }, [cacheKey, apply]);
+  return { ops, phones, status, loaded, failed, reload, patchOp };
 }
 
-export default function Carteira({ clients, operations, isAdmin, openKanban, openClient, onDataChanged }: {
-  clients: ClientLike[]; operations: OperationLike[]; isAdmin: boolean;
+export default function Carteira({ clients, operations, isAdmin, cacheKey, openKanban, openClient, onDataChanged }: {
+  clients: ClientLike[]; operations: OperationLike[]; isAdmin: boolean; cacheKey: string;
   openKanban: () => void; openClient: (client: ClientLike) => void; onDataChanged: () => void;
 }) {
   const data = useCarteiraData();
-  const hist = useHistory();
+  const hist = useHistory(cacheKey);
+  const [editingOp, setEditingOp] = useState<Op | null>(null);
   const { contacts } = data;
   const [query, setQuery] = useState("");
   const [f, setF] = useState<Filters>(emptyFilters);
@@ -127,12 +131,13 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
 
   const rows = useMemo<Row[]>(() => {
     const byClient = new Map<number, Op[]>();
+    const historic = new Set(hist.ops);
     for (const o of [...operations, ...hist.ops]) {
       const opText = normalizeText(`${o.product} ${o.operationType || ""}`);
       const extra = data.extraCats.find(c => (c.palavras || c.nome).split(",").map(w => normalizeText(w)).filter(Boolean).some(w => opText.includes(w)));
       const cat = extra ? extra.nome : carteiraCategory(o.product, o.operationType, o.bank);
       const date = o.date && !o.date.startsWith("1900") ? o.date.slice(0, 10) : "";
-      const op: Op = { cat, tipo: cat === "INSS" ? inssType(o.product) : o.product, product: o.product, bank: o.bank === "Não informado" ? "" : o.bank, value: o.value, installment: o.installment, term: o.term, date, status: o.status, sit: situation(o.status), producer: o.producer === "TF" ? "" : o.producer, promoter: o.promoter, origin: o.origin };
+      const op: Op = { dbId: Number(o.dbId) || 0, editable: historic.has(o) && Boolean(o.dbId), cat, tipo: cat === "INSS" ? inssType(o.product) : o.product, product: o.product, bank: o.bank === "Não informado" ? "" : o.bank, value: o.value, installment: o.installment, term: o.term, date, status: o.status, sit: situation(o.status), producer: o.producer === "TF" ? "" : o.producer, promoter: o.promoter, origin: o.origin };
       const list = byClient.get(o.clientId); if (list) list.push(op); else byClient.set(o.clientId, [op]);
     }
     return clients.map(client => {
@@ -280,10 +285,11 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
     </div>
     {pills.length > 0 && <div className="cw-pills">{pills.map(([label, remove]) => <span key={label}>{label}<button type="button" aria-label={`Remover filtro ${label}`} onClick={remove}><X aria-hidden="true" /></button></span>)}</div>}
     {data.error && <p className="cw-error" role="alert">{data.error}</p>}
-    {!hist.loaded && <p className="cw-hist-loading" role="status"><span aria-hidden="true" />Carregando o histórico de operações dos clientes… As categorias ficam completas em alguns segundos.</p>}
+    {!hist.loaded && <p className="cw-hist-loading" role="status"><span aria-hidden="true" />Carregando o histórico de operações pela primeira vez neste aparelho… Das próximas vezes a Carteira abre na hora.</p>}
     {hist.loaded && hist.failed && <p className="cw-error" role="alert">Não deu para carregar todo o histórico de operações, por isso as categorias podem aparecer com menos clientes. <button type="button" onClick={() => void hist.reload()}>Tentar de novo</button></p>}
     {isAdmin && hist.loaded && !hist.failed && !hist.status && <HistoryImport onDone={() => { void hist.reload(); onDataChanged(); }} flash={flash} />}
 
+    {editingOp && <OperationEditor op={editingOp} categories={[...CARTEIRA_CATEGORIES, ...data.extraCats.map(c => c.nome)]} onClose={() => setEditingOp(null)} onSaved={change => { hist.patchOp(editingOp.dbId, change); setEditingOp(null); flash("Operação atualizada."); }} />}
     <div className={`cw-layout${selected ? " has-selection" : ""}`}>
       <div className="tf-panel cw-list">
         <div className="cw-search"><Search aria-hidden="true" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar por nome, CPF ou telefone" aria-label="Buscar cliente" /></div>
@@ -303,7 +309,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
       <div className="cw-detail">
         {selected ? <ClientDetail key={selected.key} row={selected} contact={contacts[selected.key]} templates={data.templates} audios={data.audios} inKanban={data.inKanban[selected.key]} canAttend={data.canAttend}
           opMatches={opFilterActive ? opMatches : null} onPatch={change => patchContact(selected, change)} onKanban={() => sendToKanban(selected)} openKanban={openKanban} openClient={() => openClient(selected.client)}
-          onBack={() => setSelectedKey(null)} flash={flash} />
+          onBack={() => setSelectedKey(null)} flash={flash} canEdit={isAdmin} onEditOp={setEditingOp} />
           : <div className="tf-panel cw-empty"><Columns3 aria-hidden="true" /><h2>Escolha um cliente</h2><p>A ficha mostra o histórico de operações, os telefones e as mensagens prontas para o WhatsApp.</p></div>}
       </div>
     </div>
@@ -312,9 +318,52 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
   </section>;
 }
 
-function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, opMatches, onPatch, onKanban, openKanban, openClient, onBack, flash }: {
+/** Editar uma operação do histórico: mesmos campos do cartão, salva na mesma operação. */
+function OperationEditor({ op, categories, onClose, onSaved }: { op: Op; categories: string[]; onClose: () => void; onSaved: (change: Partial<HistoryOperation>) => void }) {
+  // Já abre com valor e parcela na ordem certa (planilhas antigas às vezes trocaram os dois): salvar corrige.
+  const [opValue, opInstallment] = op.value && op.installment > op.value ? [op.installment, op.value] : [op.value, op.installment];
+  const decimal = (n: number) => n ? n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+  const [form, setForm] = useState({ product: op.product === "Operação" ? "" : op.product, category: op.cat, bank: op.bank, value: decimal(opValue), installment: decimal(opInstallment), term: op.term ? String(op.term) : "", date: op.date, status: op.status, producer: op.producer, promoter: op.promoter });
+  const [saving, setSaving] = useState(false), [error, setError] = useState("");
+  const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm(current => ({ ...current, [key]: event.target.value }));
+  const money = (text: string) => Number(text.replace(/[^\d,.-]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")) || 0;
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault(); setSaving(true); setError("");
+    const payload = { id: op.dbId, product: form.product.trim(), category: form.category, bank: form.bank.trim(), value: money(form.value), installment: money(form.installment), term: Number(form.term) || 0, date: form.date, status: form.status.trim(), producer: form.producer.trim(), promoter: form.promoter.trim() };
+    try {
+      const response = await fetch("/api/carteira/historico", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) { setError(data.error || "Não foi possível salvar."); return; }
+      onSaved({ product: payload.product, operationType: payload.category, bank: payload.bank, value: payload.value, installment: payload.installment, term: payload.term, date: payload.date, status: payload.status, producer: payload.producer, promoter: payload.promoter });
+    } catch { setError("Sem conexão. Tente de novo."); } finally { setSaving(false); }
+  };
+  return <div className="tf-modal-back cw-op-editor-back" onMouseDown={event => { if (event.currentTarget === event.target) onClose(); }}>
+    <form className="tf-modal cw-op-editor" onSubmit={save}>
+      <button type="button" className="tf-modal-close" onClick={onClose} aria-label="Fechar">×</button>
+      <small>HISTÓRICO DO CLIENTE</small><h2>Editar operação</h2>
+      <p>As mudanças valem para esta operação na Carteira e na ficha do cliente.</p>
+      <div className="cw-op-editor-grid">
+        <label className="is-wide">Produto<input required value={form.product} onChange={set("product")} placeholder="Ex.: Novo INSS, Saque FGTS" /></label>
+        <label>Categoria<select value={form.category} onChange={set("category")}>{[...new Set([form.category, ...categories])].filter(Boolean).map(cat => <option key={cat} value={cat}>{cat}</option>)}</select></label>
+        <label>Banco<input value={form.bank} onChange={set("bank")} placeholder="Ex.: Banco PAN" /></label>
+        <label>Valor do contrato<input inputMode="decimal" value={form.value} onChange={set("value")} placeholder="0,00" /></label>
+        <label>Parcela<input inputMode="decimal" value={form.installment} onChange={set("installment")} placeholder="0,00" /></label>
+        <label>Prazo (meses)<input inputMode="numeric" value={form.term} onChange={set("term")} placeholder="84" /></label>
+        <label>Data da operação<input type="date" value={form.date} onChange={set("date")} /></label>
+        <label>Corretor<input value={form.producer} onChange={set("producer")} /></label>
+        <label>Promotora<input value={form.promoter} onChange={set("promoter")} /></label>
+        <label className="is-wide">Situação<input value={form.status} onChange={set("status")} list="cw-op-situacoes" placeholder="Ex.: Contrato pago dia 11/11/2021" /></label>
+        <datalist id="cw-op-situacoes"><option value="CONTRATO PAGO" /><option value="EM ANDAMENTO" /><option value="AGUARDANDO AVERBAÇÃO" /><option value="NÃO FECHOU" /><option value="CANCELADO" /></datalist>
+      </div>
+      {error && <em className="cw-op-editor-error">{error}</em>}
+      <div className="tf-modal-actions"><button type="button" className="tf-secondary" onClick={onClose}>Cancelar</button><button className="tf-primary" disabled={saving}>{saving ? "Salvando…" : "Salvar alterações"}</button></div>
+    </form>
+  </div>;
+}
+
+function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, opMatches, onPatch, onKanban, openKanban, openClient, onBack, flash, canEdit, onEditOp }: {
   row: Row; contact?: Contact; templates: CarteiraTemplate[]; audios: AudioItem[]; inKanban?: string; canAttend: boolean; opMatches: ((o: Op) => boolean) | null;
-  onPatch: (change: Partial<Contact>) => Promise<boolean>; onKanban: () => Promise<void>; openKanban: () => void; openClient: () => void; onBack: () => void; flash: (text: string) => void;
+  onPatch: (change: Partial<Contact>) => Promise<boolean>; onKanban: () => Promise<void>; openKanban: () => void; openClient: () => void; onBack: () => void; flash: (text: string) => void; canEdit: boolean; onEditOp: (op: Op) => void;
 }) {
   const ok = Boolean(contact?.ok);
   const mobiles = row.tels.filter(isMobile);
@@ -407,13 +456,23 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
             <div className="cw-hist-main">
               <p className="cw-hist-title"><strong>{isNote ? "Anotação da planilha" : prettyName(o.tipo) || "Registro sem produto"}</strong><em className="cw-hist-cat">{CARTEIRA_SHORT[o.cat as keyof typeof CARTEIRA_SHORT] || o.cat}</em></p>
               {original && <p className="cw-hist-original">Lançado como “{original}”</p>}
-              <p className="cw-hist-meta">{o.bank && <CarteiraBank value={o.bank} />}{o.producer && <span><small>Corretor</small>{o.producer}</span>}{o.promoter && <span><small>Promotora</small>{o.promoter}</span>}</p>
             </div>
             <div className="cw-hist-side">
+              <span className="cw-hist-value-label">Valor do contrato</span>
               {value ? <b>{brl(value)}</b> : <b className="is-empty">—</b>}
-              {installment && o.term ? <small>{brl(installment)} × {o.term}</small> : installment ? <small>Parcela {brl(installment)}</small> : o.term ? <small>{o.term} meses</small> : null}
               <span className={`cw-hist-sit sit-${o.sit}`} title={o.status || undefined}>{situationLabel(o)}</span>
+              {canEdit && (o.editable
+                ? <button type="button" className="cw-hist-edit" onClick={() => onEditOp(o)}><Pencil aria-hidden="true" /> Editar</button>
+                : <button type="button" className="cw-hist-edit" onClick={openClient} title="Operação do sistema: edite pelo cadastro completo do cliente"><Pencil aria-hidden="true" /> Editar no cadastro</button>)}
             </div>
+            {/* Ficha da operação: rótulo em destaque, informação abaixo, cada uma no seu campo. */}
+            <dl className="cw-hist-grid">
+              <div className="is-bank"><dt>Banco</dt><dd>{o.bank ? <CarteiraBank value={o.bank} /> : "Não informado"}</dd></div>
+              <div><dt>Corretor</dt><dd>{o.producer ? titleName(o.producer) : "—"}</dd></div>
+              <div><dt>Promotora</dt><dd>{o.promoter ? (o.promoter.includes("@") ? o.promoter.toLowerCase() : o.promoter.length <= 3 ? o.promoter.toUpperCase() : titleName(o.promoter)) : "—"}</dd></div>
+              <div><dt>Parcela</dt><dd>{installment ? brl(installment) : "—"}</dd></div>
+              <div><dt>Prazo</dt><dd>{o.term ? `${o.term} meses` : "—"}</dd></div>
+            </dl>
           </li>;
         })}</ol>
       </div>)}
