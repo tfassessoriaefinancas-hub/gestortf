@@ -8,6 +8,7 @@ import {
 import { formatMoney } from "../lib/money";
 import "./carteira.css";
 import "./carteira-history.css";
+import "./carteira-pro.css";
 import { bankInfo, normBank } from "../lib/banks";
 
 // Banco com a logomarca ao lado do nome (mesmo padrão do resto do sistema).
@@ -16,7 +17,9 @@ const CW_WHITE = new Set(["077","237","290","318","336","341","422","707"]);
 function CarteiraBank({ value }: { value: string }) {
   const info = bankInfo(value);
   const name = info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, "");
-  return <span className="cw-bank cw-bank-logo" title={value}>{info && CW_LOGOS.has(info.code) && <img src={`/bank-logos/${info.code}.svg`} alt="" width={18} height={18} className={CW_WHITE.has(info.code) ? "on-brand" : ""} style={CW_WHITE.has(info.code) ? { background: info.color } : undefined} />}{name}</span>;
+  const logo = info && CW_LOGOS.has(info.code);
+  // Logo em SVG (nítido em qualquer tela) fora da caixinha, ao lado do nome do banco.
+  return <span className={`cw-bank cw-bank-logo${logo ? " has-logo" : ""}`} title={value}>{logo && <img src={`/bank-logos/${info.code}.svg`} alt="" width={24} height={24} decoding="async" className={CW_WHITE.has(info.code) ? "on-brand" : ""} style={CW_WHITE.has(info.code) ? { background: info.color } : undefined} />}<span>{name}</span></span>;
 }
 
 // Uma cor para cada serviço (abas da Carteira).
@@ -234,7 +237,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
   if (f.niver) pills.push(["Aniversariantes do mês", () => setF(p => ({ ...p, niver: false }))]);
   const contactedCount = Object.values(contacts).filter(c => c?.ok).length;
 
-  return <section className="tf-carteira" aria-label="Carteira de clientes">
+  return <section className="tf-carteira" id="tf-carteira" aria-label="Carteira de clientes">
     <div className="tf-title">
       <div><small>CARTEIRA DE CLIENTES</small><h1>Carteira</h1><p>Retome cada cliente pelo WhatsApp e leve para o Kanban com um clique. {contactedCount ? `${contactedCount.toLocaleString("pt-BR")} com contato efetuado.` : ""}</p></div>
       <div className="cw-title-actions">
@@ -290,7 +293,7 @@ export default function Carteira({ clients, operations, isAdmin, openKanban, ope
           {list.slice(0, shown).map(r => { const c = contacts[r.key]; return <button type="button" key={r.key} className={`cw-item${c?.ok ? " is-contacted" : ""}${selectedKey === r.key ? " is-selected" : ""}`} onClick={() => setSelectedKey(r.key)}>
             <i className="cw-avatar" aria-hidden="true">{c?.ok ? <CheckCircle2 /> : initials(r.nome)}</i>
             <span className="cw-item-main"><strong>{titleName(r.nome)}</strong><small>{r.tels[0] ? formatPhone(r.tels[0]) : "Sem telefone"}{r.cpf ? ` · ${fmtCpf(r.cpf)}` : ""}</small>
-              <span className="cw-tags">{[...r.cats].map(cat => <em key={cat}>{CARTEIRA_SHORT[cat as keyof typeof CARTEIRA_SHORT] || cat}</em>)}{data.inKanban[r.key] && <em className="cw-tag-kanban">No Kanban</em>}</span></span>
+              <span className="cw-tags">{[...r.cats].map(cat => <em key={cat} style={{ "--tag": catColor(cat) } as React.CSSProperties}>{CARTEIRA_SHORT[cat as keyof typeof CARTEIRA_SHORT] || cat}</em>)}{data.inKanban[r.key] && <em className="cw-tag-kanban">No Kanban</em>}</span></span>
             <span className="cw-item-side">{r.ult ? `${MESES[Number(r.ult.slice(5, 7)) - 1]}/${r.ult.slice(2, 4)}` : ""}{c?.ok ? <b className="cw-ok-label">Contato efetuado</b> : <small>{r.ops.length} {r.ops.length === 1 ? "operação" : "operações"}</small>}</span>
           </button>; })}
           {!list.length && <p className="cw-empty-list">Nenhum cliente com esses filtros. Limpe um filtro ou mude a busca.</p>}
@@ -397,10 +400,12 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
           const original = o.product && normalizeText(o.product) !== normalizeText(o.tipo) ? o.product : "";
           // Planilhas antigas às vezes trocaram valor e parcela: a parcela nunca é maior que o valor do contrato.
           const [value, installment] = o.value && o.installment > o.value ? [o.installment, o.value] : [o.value, o.installment];
-          return <li key={`${year}-${i}`} className={`sit-${o.sit}${opMatches && !opMatches(o) ? " is-dim" : ""}`} style={{ "--op-cat": catColor(o.cat) } as React.CSSProperties}>
+          // Linha da planilha sem produto, valor nem data (ex.: senha anotada): mostra como anotação.
+          const isNote = (!o.product.trim() || o.product === "Operação") && !value && !o.date;
+          return <li key={`${year}-${i}`} className={`sit-${o.sit}${isNote ? " is-note" : ""}${opMatches && opMatches(o) ? " is-match" : ""}`} style={{ "--op-cat": catColor(o.cat) } as React.CSSProperties}>
             <time dateTime={o.date || undefined}>{o.date ? <><b>{o.date.slice(8, 10)}</b><span>{MESES[Number(o.date.slice(5, 7)) - 1]}</span></> : <span>sem data</span>}</time>
             <div className="cw-hist-main">
-              <p className="cw-hist-title"><strong>{prettyName(o.tipo) || "Operação"}</strong><em className="cw-hist-cat">{CARTEIRA_SHORT[o.cat as keyof typeof CARTEIRA_SHORT] || o.cat}</em></p>
+              <p className="cw-hist-title"><strong>{isNote ? "Anotação da planilha" : prettyName(o.tipo) || "Registro sem produto"}</strong><em className="cw-hist-cat">{CARTEIRA_SHORT[o.cat as keyof typeof CARTEIRA_SHORT] || o.cat}</em></p>
               {original && <p className="cw-hist-original">Lançado como “{original}”</p>}
               <p className="cw-hist-meta">{o.bank && <CarteiraBank value={o.bank} />}{o.producer && <span><small>Corretor</small>{o.producer}</span>}{o.promoter && <span><small>Promotora</small>{o.promoter}</span>}</p>
             </div>
