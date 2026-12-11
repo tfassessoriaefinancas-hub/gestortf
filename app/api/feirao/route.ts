@@ -4,7 +4,7 @@ import { hashPassword, verifyPassword } from '@/lib/password';
 import { FEIRAO_SEED } from '@/lib/feirao-seed';
 import { getTfOwner } from '../../chatgpt-auth';
 
-// Feirão GG Veículos: consulta pública do estoque; cadastro, edição e vendas só com a senha do dono.
+// Feirão GG Veículos: estoque compartilhado da equipe; qualquer pessoa com o link consulta, cadastra, edita e registra vendas.
 // Os dados ficam em app_settings com chaves "feirao:*" (um veículo por chave), sem tabela nova.
 export const dynamic = 'force-dynamic';
 
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
     return json({ token: tokenFor(hash) });
   }
 
-  if (!stored || typeof body.token !== 'string' || !sameToken(body.token, tokenFor(stored))) return json({ error: 'Área do dono bloqueada. Digite a senha novamente.' }, 401);
+  // Edição liberada para a equipe (pedido do Thiago em 11/12/2026): salvar, excluir e vendedores não exigem senha.
 
   try {
     if (acao === 'salvar') {

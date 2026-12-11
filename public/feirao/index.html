@@ -89,6 +89,9 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .pic{aspect-ratio:16/8;background:linear-gradient(180deg,light-dark(#eef0f2,#26292c),light-dark(#dfe2e5,#1a1c1e));display:grid;place-items:center;border:0;padding:0;width:100%}
 .pic img{width:100%;height:100%;object-fit:cover}
 .pic svg{width:88%;height:auto}
+.pw{position:relative}
+.cam{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(18,18,18,.82);color:#fff;font-weight:700;font-size:14px}
+.cam svg{width:20px;height:20px}
 .ref{position:absolute;top:10px;left:10px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:10px}
 .tag{position:absolute;top:12px;right:-34px;transform:rotate(35deg);background:var(--red);color:#fff;font:800 18px "Barlow Condensed";padding:3px 44px;letter-spacing:.06em}
 .info{padding:12px 14px 4px}
@@ -231,6 +234,7 @@ form textarea{min-height:80px}
 </div></div>
 
 <datalist id="vends"></datalist>
+<input id="fotoR" type="file" accept="image/*" hidden>
 <datalist id="bancos"><option>BV</option><option>Santander</option><option>Itaú</option><option>Bradesco</option><option>Banco do Brasil</option><option>Caixa</option><option>Omni</option><option>Pan</option><option>Safra</option><option>C6</option></datalist>
 <div id="toast"><span id="tM"></span><button id="tU">Desfazer</button></div>
 
@@ -278,7 +282,8 @@ const BASE=[["Honda HR-V Touring","2023/2024","SAZ-8B19",149900,"carro","suv"],[
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg>';
 
-let V=[],filtro='disp',vendedores=[],admin=false;
+let V=[],filtro='disp',vendedores=[],admin=true;
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 const st={q:'',ord:'nome'};
 
 /* ---------- lista ---------- */
@@ -306,7 +311,7 @@ function vendaLinha(v){const s=v.venda;if(!s)return'Vendido';return `Vendido por
 function card(v){
  const info=[v.cor,v.km&&(v.km+' km'),v.comb].filter(Boolean).join(' • ');
  return `<article class="c${v.vendido?' sold':''}" data-id="${esc(v.id)}">
-  <button class="pic" data-a="ver" aria-label="Abrir ficha de ${esc(v.nome)}">${pic(v)}</button>${v.foto?'':'<span class="ref">imagem de referência</span>'}${v.vendido?'<span class="tag">VENDIDO</span>':''}
+  <div class="pw"><button class="pic" data-a="ver" aria-label="Abrir ficha de ${esc(v.nome)}">${pic(v)}</button><button class="cam" data-a="foto">${CAM}${v.foto?'Trocar foto':'Tirar foto'}</button></div>${v.foto?'':'<span class="ref">imagem de referência</span>'}${v.vendido?'<span class="tag">VENDIDO</span>':''}
   <div class="info"><h3 class="nm">${esc(v.nome)}</h3><div class="yr">${esc(v.ano||'Ano não informado')}${info?' • '+esc(info):''}</div>
   <div class="pr">${brl(v.preco)}</div>${placa(v.placa)}${v.vendido?`<div class="vinfo">${vendaLinha(v)}</div>`:''}</div>
   <div class="acts"><button data-a="ver">Ver ficha</button>${v.vendido?`<button data-a="venda">Ver venda</button>`:admin?`<button class="vd" data-a="vend">Vender</button>`:''}</div>
@@ -349,7 +354,7 @@ function ficha(id,tab){
  const info=[['Ano',v.ano],['Cor',v.cor],['KM',v.km],['Combustível / câmbio',v.comb]].filter(x=>x[1]);
  const ent=[v.por&&('por '+v.por),v.criado&&dataTs(v.criado)].filter(Boolean).join(' • ');
  const s=v.venda||{};
- const tabV=`<div class="pic">${pic(v)}${v.foto?'':'<span class="ref">imagem de referência</span>'}</div>
+ const tabV=`<div class="pic">${pic(v)}${v.foto?'':'<span class="ref">imagem de referência</span>'}<button class="cam" data-fa="foto">${CAM}${v.foto?'Trocar foto':'Tirar foto'}</button></div>
   <h2 class="fn">${esc(v.nome)}</h2><div class="fy">${info.map(x=>esc(x[0])+': '+esc(x[1])).join(' • ')||'&nbsp;'}</div>
   <div class="fp">${brl(v.preco)}</div>${placa(v.placa)}
   ${v.obs?`<p class="fo">${esc(v.obs)}</p>`:''}
@@ -367,7 +372,8 @@ function ficha(id,tab){
 }
 $('#ficha').onclick=e=>{
  const t=e.target.closest('[data-tab]');if(t){ficha(fichaId,t.dataset.tab);return}
- const a=e.target.closest('[data-fa]')?.dataset.fa;if(!a)return;const v=byId(fichaId);if(!v||!admin)return;
+ const a=e.target.closest('[data-fa]')?.dataset.fa;if(!a)return;const v=byId(fichaId);if(!v)return;
+ if(a==='foto'){pedeFoto(v.id);return}
  if(a==='vend'||a==='evenda'){$('#ovF').classList.remove('on');vendaForm(v)}
  if(a==='edit'){$('#ovF').classList.remove('on');form(v)}
  if(a==='desf')confirma('Voltar à venda?',`${v.nome} volta para o estoque e os dados da venda são apagados.`,()=>{const bk={...v};const n={...v,vendido:false};delete n.venda;salvar(n);ficha(v.id,'veiculo');toast(`${v.nome}: voltou à venda`,()=>{salvar(bk);ficha(bk.id,'venda')})});
@@ -376,6 +382,7 @@ $('#ficha').onclick=e=>{
 $('#lista').onclick=e=>{
  if(e.target.id==='vzNovo'){form(null,st.q);return}
  const b=e.target.closest('[data-a]');if(!b)return;const v=byId(b.closest('.c').dataset.id);if(!v)return;
+ if(b.dataset.a==='foto'){pedeFoto(v.id);return}
  if(b.dataset.a==='ver')ficha(v.id,'veiculo');
  else if(b.dataset.a==='venda')ficha(v.id,'venda');
  else if(admin)vendaForm(v);
@@ -409,6 +416,15 @@ $('#fv').onsubmit=async e=>{
  $('#ovV').classList.remove('on');
  await salvar({...v,vendido:true,venda});addVendedor(vend);
  toast(novo?`${v.nome}: vendido por ${vend}`:'Venda atualizada',()=>salvar(bk));
+};
+
+/* ---------- foto rápida ---------- */
+let fotoId=null;
+function pedeFoto(id){fotoId=id;$('#fotoR').click()}
+$('#fotoR').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';const v=byId(fotoId);if(!f||!v)return;
+ try{const foto=await reduz(f,900,'image/jpeg',.75);toast('Salvando foto…');if(await salvar({...v,foto}))toast('Foto salva');if($('#ovF').classList.contains('on'))ficha(v.id)}
+ catch{toast('Não foi possível ler essa foto')}
 };
 
 /* ---------- cadastro ---------- */
@@ -447,13 +463,12 @@ const API='/api/feirao';
 async function api(body){
  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:lsG('gg-token',''),...body})});
  const d=await r.json().catch(()=>({}));
- if(r.status===401&&body.acao!=='entrar'){setAdmin(false)}
  if(!r.ok)throw new Error(d.error||'Erro de conexão.');
  return d;
 }
 
 /* ---------- senha do dono ---------- */
-function setAdmin(on){admin=on;if(!on)lsS('gg-token','');$('#cad').innerHTML=on?OPEN:LOCK;$('#cad').classList.toggle('on',on);$('#cad').setAttribute('aria-label',on?'Bloquear área do dono':'Área do dono da loja');$('#novo').hidden=!on;$('#modo').classList.toggle('on',on);render();if(fichaId&&$('#ovF').classList.contains('on'))ficha(fichaId)}
+function setAdmin(on){admin=true;$('#cad').hidden=true;$('#novo').hidden=false;render();if(fichaId&&$('#ovF').classList.contains('on'))ficha(fichaId);return;$('#cad').innerHTML=on?OPEN:LOCK;$('#cad').classList.toggle('on',on);$('#cad').setAttribute('aria-label',on?'Bloquear área do dono':'Área do dono da loja');$('#novo').hidden=!on;$('#modo').classList.toggle('on',on);render();if(fichaId&&$('#ovF').classList.contains('on'))ficha(fichaId)}
 let pModo='entrar';
 function senhaTela(modo){
  pModo=modo;$('#pErr').textContent='';$('#pS').value='';$('#pS2').value='';
@@ -494,8 +509,8 @@ function guardaCache(){lsS(LK,{V,vendedores,em:Date.now()})}
 async function salvar(v){
  const i=V.findIndex(x=>x.id===v.id),antes=i>=0?V[i]:null;if(i>=0)V[i]=v;else V.push(v);render();
  salvando++;
- try{const r=await api({acao:'salvar',veiculo:v});const j=V.findIndex(x=>x.id===v.id);if(j>=0)V[j]=r.veiculo;guardaCache();render()}
- catch(err){if(antes)V[V.findIndex(x=>x.id===v.id)]=antes;else V=V.filter(x=>x.id!==v.id);render();toast('Não salvou: '+err.message)}
+ try{const r=await api({acao:'salvar',veiculo:v});const j=V.findIndex(x=>x.id===v.id);if(j>=0)V[j]=r.veiculo;guardaCache();render();return true}
+ catch(err){if(antes)V[V.findIndex(x=>x.id===v.id)]=antes;else V=V.filter(x=>x.id!==v.id);render();toast('Não salvou: '+err.message);return false}
  finally{salvando--}
 }
 async function remover(id){
@@ -508,7 +523,6 @@ async function carrega(){
   const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
   if(salvando)return;
   V=d.veiculos||[];vendedores=d.vendedores||[];temSenha=!!d.temSenha;souDono=!!d.dono;carregado=true;
-  if(admin&&!temSenha)setAdmin(false);
   $('#aviso').style.display='none';guardaCache();listaVend();render();
  }catch{
   const c=lsG(LK,null);
@@ -516,7 +530,7 @@ async function carrega(){
   const a=$('#aviso');a.textContent='Sem internet agora: mostrando o último estoque salvo neste aparelho'+(c?.em?' ('+new Date(c.em).toLocaleString('pt-BR')+')':'')+'. Atualiza sozinho quando a conexão voltar.';a.style.display='block';
  }
 }
-admin=!!lsG('gg-token','');chips();setAdmin(admin);
+chips();setAdmin(true);
 {const c=lsG(LK,null);if(c?.V){V=c.V;vendedores=c.vendedores||[];listaVend();render()}}
 carrega();
 setInterval(()=>{if(document.visibilityState==='visible')carrega()},15000);
