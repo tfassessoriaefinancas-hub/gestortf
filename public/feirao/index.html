@@ -85,7 +85,7 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .rv i{display:block;height:10px;border-radius:5px;background:var(--red)}
 #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
 .c{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative}
-.c.sold .pic,.c.sold .info .pr{opacity:.5}
+.c.sold{border:2px solid var(--ok);background:light-dark(#e6f5eb,#13291b)}.c.sold .pr{color:var(--ok)}.c.sold .vinfo{background:var(--card)}.c.sold .vinfo b{color:var(--ok)}
 .pic{aspect-ratio:16/8;background:linear-gradient(180deg,light-dark(#eef0f2,#26292c),light-dark(#dfe2e5,#1a1c1e));display:grid;place-items:center;border:0;padding:0;width:100%}
 .pic img{width:100%;height:100%;object-fit:cover}
 .pic svg{width:88%;height:auto}
@@ -93,7 +93,7 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .cam{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;border:0;background:rgba(18,18,18,.82);color:#fff;font-weight:700;font-size:14px}
 .cam svg{width:20px;height:20px}
 .ref{position:absolute;top:10px;left:10px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:10px}
-.tag{position:absolute;top:12px;right:-34px;transform:rotate(35deg);background:var(--red);color:#fff;font:800 18px "Barlow Condensed";padding:3px 44px;letter-spacing:.06em}
+.tag{position:absolute;top:12px;right:-34px;transform:rotate(35deg);background:var(--ok);color:#fff;font:800 18px "Barlow Condensed";padding:3px 44px;letter-spacing:.06em}
 .info{padding:12px 14px 4px}
 .nm{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
 .yr{color:var(--mut);font-size:14px;margin-top:2px}
@@ -138,8 +138,8 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .fo{margin:14px 0 0;white-space:pre-wrap}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:14px 0 0}
 .dl dt{color:var(--mut)}.dl dd{margin:0;font-weight:600}
-.selo{display:inline-block;font:800 24px "Barlow Condensed";padding:4px 14px;border-radius:8px;background:var(--red);color:#fff;margin-top:10px}
-.selo.disp{background:var(--ok)}
+.selo{display:inline-block;font:800 24px "Barlow Condensed";padding:4px 14px;border-radius:8px;background:var(--ok);color:#fff;margin-top:10px}
+.selo.disp{background:var(--ink);color:var(--bg)}
 .fa{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
 .fa button{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .fa .vd{grid-column:1/-1;background:var(--ok);border-color:var(--ok);color:#fff;font-size:18px}
@@ -197,8 +197,9 @@ form textarea{min-height:80px}
  <div class="shh"><h2>Registrar venda</h2><button class="x" data-close aria-label="Fechar">×</button></div>
  <div id="vNome" class="fy"></div>
  <form id="fv">
-  <label for="vVend">Vendedor *</label><input id="vVend" list="vends" required placeholder="Quem vendeu">
-  <span class="lb">Forma de pagamento *</span>
+  <p class="fy" style="font-size:14px;margin:8px 0 0">Tudo aqui é opcional. Para só marcar como vendido, toque direto em Confirmar venda.</p>
+  <label for="vVend">Vendedor (opcional)</label><input id="vVend" list="vends" placeholder="Quem vendeu">
+  <span class="lb">Forma de pagamento (opcional)</span>
   <div class="seg" id="vForma"></div>
   <div id="vFin">
    <div class="g2">
@@ -295,7 +296,6 @@ const CO={carro:0,moto:1,eletrico:2};
 function lista(){
  const q=norm(st.q).trim(),qp=plateTxt(st.q);
  let r=V.filter(v=>{
-  if(filtro==='disp'&&v.vendido)return false;
   if(filtro==='vend'&&!v.vendido)return false;
   if(['carro','moto','eletrico'].includes(filtro)&&(v.cat!==filtro||v.vendido))return false;
   if(!q)return true;
@@ -304,10 +304,11 @@ function lista(){
   return q.split(/\s+/).every(w=>hay.includes(w))||(qp.length>=3&&plateTxt(v.placa).includes(qp));
  });
  const o=st.ord,rec=v=>v.vendido?(v.venda?.ts||0):(v.criado||0);
- r.sort((a,b)=>o==='menor'?a.preco-b.preco:o==='maior'?b.preco-a.preco:o==='ano'?anoNum(b.ano)-anoNum(a.ano):o==='recente'?rec(b)-rec(a):(CO[a.cat]-CO[b.cat])||a.nome.localeCompare(b.nome,'pt-BR'));
+ const ord0=(a,b)=>o==='menor'?a.preco-b.preco:o==='maior'?b.preco-a.preco:o==='ano'?anoNum(b.ano)-anoNum(a.ano):o==='recente'?rec(b)-rec(a):(CO[a.cat]-CO[b.cat])||a.nome.localeCompare(b.nome,'pt-BR');
+ r.sort((a,b)=>filtro==='disp'&&!!a.vendido!==!!b.vendido?(b.vendido?1:-1):filtro==='disp'&&a.vendido?rec(b)-rec(a):ord0(a,b));
  return r;
 }
-function vendaLinha(v){const s=v.venda;if(!s)return'Vendido';return `Vendido por <b>${esc(s.vendedor||'—')}</b> • ${esc(formaTxt(s.forma))}${s.banco?' ('+esc(s.banco)+')':''}${s.data?' • '+esc(dataBR(s.data)):''}`}
+function vendaLinha(v){const s=v.venda;if(!s)return'<b>Vendido</b>';const p=[s.vendedor?`Vendido por <b>${esc(s.vendedor)}</b>`:'<b>Vendido</b>'];if(s.forma)p.push(esc(formaTxt(s.forma))+(s.banco?' ('+esc(s.banco)+')':''));if(s.data)p.push(esc(dataBR(s.data)));return p.join(' • ')}
 function card(v){
  const info=[v.cor,v.km&&(v.km+' km'),v.comb].filter(Boolean).join(' • ');
  return `<article class="c${v.vendido?' sold':''}" data-id="${esc(v.id)}">
@@ -397,7 +398,7 @@ function toast(m,undo){$('#tM').textContent=m;const t=$('#toast');t.style.displa
 /* ---------- venda ---------- */
 let vendaId=null,forma='';
 function segs(){$('#vForma').innerHTML=FORMAS.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===forma}">${t}</button>`).join('');$('#vFin').hidden=!(forma==='financiamento'||forma==='consorcio')}
-$('#vForma').onclick=e=>{const b=e.target.closest('button');if(!b)return;forma=b.dataset.k;segs()};
+$('#vForma').onclick=e=>{const b=e.target.closest('button');if(!b)return;forma=forma===b.dataset.k?'':b.dataset.k;segs()};
 function vendaForm(v){
  vendaId=v.id;const s=v.venda||{};forma=s.forma||'';segs();
  $('#vNome').textContent=`${v.nome} • ${brl(v.preco)}`;
@@ -408,14 +409,13 @@ function vendaForm(v){
 $('#fv').onsubmit=async e=>{
  e.preventDefault();if(!admin)return;
  const v=byId(vendaId);if(!v)return;
- if(!forma){$('#vMsg').textContent='Escolha a forma de pagamento.';return}
  const vend=$('#vVend').value.trim();
  const fin=forma==='financiamento'||forma==='consorcio';
  const venda={vendedor:vend,forma,banco:fin?$('#vBanco').value.trim():'',entrada:fin?num($('#vEnt').value):0,valor:num($('#vValor').value)||v.preco,data:$('#vData').value,cliente:$('#vCli').value.trim(),obs:$('#vObs').value.trim(),ts:v.venda?.ts||Date.now()};
  const bk={...v},novo=!v.vendido;
  $('#ovV').classList.remove('on');
  await salvar({...v,vendido:true,venda});addVendedor(vend);
- toast(novo?`${v.nome}: vendido por ${vend}`:'Venda atualizada',()=>salvar(bk));
+ toast(novo?`${v.nome}: vendido${vend?' por '+vend:''}`:'Venda atualizada',()=>salvar(bk));
 };
 
 /* ---------- foto rápida ---------- */

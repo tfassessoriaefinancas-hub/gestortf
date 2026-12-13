@@ -1,5 +1,5 @@
 // GG Feirão: rede primeiro; guarda a tela para abrir mesmo sem internet. Os dados do estoque nunca vêm do cache.
-const CACHE='gg-feirao-v1';
+const CACHE='gg-feirao-v2';
 const SHELL=['/feirao','/feirao/manifest.webmanifest','/feirao/icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('gg-feirao-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
