@@ -592,7 +592,7 @@ function relatorio(){
  const T={valor:0,financiado:0,resto:0,pix:0,cartao:0,troca:0,boleto:0,falta:0,repasse:0};
  const m=n=>n?brl(n):'—';
  const linhas=r.map(v=>{const s=v.venda||{},c=contas(s,v.preco);
-  const lin={valor:reais(c.valor),financiado:reais(c.financiado),resto:reais(c.resto),pix:s.pix||0,cartao:s.cartao||0,troca:s.troca||0,boleto:s.boleto||0,falta:reais(c.falta),repasse:s.repasse||0};
+  const lin={valor:reais(c.valor),financiado:reais(c.financiado),resto:fin(s.forma)?reais(c.resto):0,pix:s.pix||0,cartao:s.cartao||0,troca:s.troca||0,boleto:s.boleto||0,falta:reais(c.falta),repasse:s.repasse||0};
   Object.keys(T).forEach(k=>T[k]+=lin[k]);
   return`<tr><td>${esc(dataBR(s.data)||'—')}</td><td class="v">${esc(v.nome)}${s.tf?'<span class="tfb">TF</span>':''}${plateTxt(v.placa)?'<br><small style="color:var(--mut)">'+esc(plateTxt(v.placa))+'</small>':''}</td><td class="v">${esc(s.cliente||'—')}</td><td>${esc(s.vendedor||'—')}</td>
   <td>${m(lin.valor)}</td><td>${esc(fin(s.forma)?(s.banco||'—'):formaTxt(s.forma)||'—')}</td><td>${m(lin.financiado)}</td><td>${m(lin.resto)}</td><td>${m(lin.pix)}</td><td>${m(lin.cartao)}</td><td>${m(lin.troca)}</td><td>${lin.boleto?brl(lin.boleto)+(s.boletoParc?` <small>(${s.boletoParc}x)</small>`:''):'—'}</td>
