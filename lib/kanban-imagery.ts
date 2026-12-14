@@ -33,18 +33,19 @@ export function kanbanImagery(deal: CardContext): CardImage | undefined {
   return 'assessoria';
 }
 
+// Ilustrações 3D próprias (public/kanban-3d), várias por serviço: cada cadastro recebe uma diferente.
 const photoPools: Record<CardImage, readonly string[]> = {
-  juridico: ['juridico', 'assessoria', 'assessoria-3'],
-  veiculo: ['veiculo', 'veiculo-2', 'veiculo-3'],
-  protecao: ['protecao-1', 'protecao-2', 'protecao-3'],
-  imovel: ['imovel', 'imovel-3', 'assessoria'],
-  aposentados: ['aposentados', 'aposentados-2', 'aposentados-3'],
-  assessoria: ['assessoria', 'assessoria-3', 'consignado'],
-  fgts: ['fgts', 'assessoria-3', 'consignado'],
-  clt: ['clt', 'assessoria-3', 'consignado'],
-  consignado: ['consignado', 'aposentados-2', 'aposentados-3'],
-  consorcio: ['consorcio', 'imovel', 'veiculo-2'],
-  seguros: ['seguros', 'protecao-2', 'protecao-3'],
+  juridico: ['juridico-1', 'juridico-2', 'juridico-3', 'juridico-4'],
+  veiculo: ['veiculo-1', 'veiculo-2', 'veiculo-3', 'veiculo-4', 'veiculo-5', 'veiculo-6'],
+  protecao: ['protecao-1', 'protecao-2', 'protecao-3', 'protecao-4', 'protecao-5'],
+  imovel: ['imovel-1', 'imovel-2', 'imovel-3', 'imovel-4', 'imovel-5'],
+  aposentados: ['aposentados-1', 'aposentados-2', 'aposentados-3', 'aposentados-4', 'aposentados-5'],
+  assessoria: ['assessoria-1', 'assessoria-2', 'assessoria-3', 'assessoria-4', 'assessoria-5'],
+  fgts: ['fgts-1', 'fgts-2', 'fgts-3', 'fgts-4'],
+  clt: ['clt-1', 'clt-2', 'clt-3', 'clt-4'],
+  consignado: ['consignado-1', 'consignado-2', 'consignado-3', 'consignado-4'],
+  consorcio: ['consorcio-1', 'consorcio-2', 'consorcio-3', 'consorcio-4'],
+  seguros: ['seguros-1', 'seguros-2', 'seguros-3', 'seguros-4'],
 };
 
 /** Rotate real photos per service, independent of column and drag order.
@@ -59,7 +60,7 @@ export function kanbanPhotoAssignments(deals: readonly (CardContext & { id: numb
     const pool = photoPools[category];
     const index = counters.get(category) ?? 0;
     counters.set(category, index + 1);
-    if (deal.stage !== 'finalizado') photos.set(deal.id, `/kanban-cutouts/${pool[index % pool.length]}.webp`);
+    if (deal.stage !== 'finalizado') photos.set(deal.id, `/kanban-3d/${pool[index % pool.length]}.svg`);
   }
   return photos;
 }

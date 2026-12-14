@@ -430,7 +430,7 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
       <div className="cw-side">
         <section className="cw-box"><header><h3>Resumo</h3></header>
           <div className="cw-kpis"><div><b>{row.ops.length}</b><small>{row.ops.length === 1 ? "operação registrada" : "operações registradas"}</small></div><div><b>{paid}</b><small>{paid === 1 ? "contrato pago" : "contratos pagos"}</small></div></div>
-          <dl className="cw-facts"><dt>Última operação</dt><dd>{row.ult ? fmtDate(row.ult) : "sem data"}</dd><dt>Categorias</dt><dd>{cats.map(k => CARTEIRA_SHORT[k as keyof typeof CARTEIRA_SHORT] || k).join(", ") || "sem operações"}</dd><dt>Bancos</dt><dd>{[...row.bancos].join(", ") || "não informado"}</dd></dl>
+          <dl className="cw-facts"><dt>Última operação</dt><dd>{row.ult ? fmtDate(row.ult) : "sem data"}</dd><dt>Categorias</dt><dd>{cats.map(k => CARTEIRA_SHORT[k as keyof typeof CARTEIRA_SHORT] || k).join(", ") || "sem operações"}</dd><dt>Bancos</dt><dd className="cw-facts-banks">{row.bancos.size ? [...row.bancos].map(b => <CarteiraBank key={b} value={b} />) : "—"}</dd></dl>
         </section>
         <section className="cw-box"><header><h3>Anotações</h3></header>
           <textarea className="cw-note" value={note} placeholder="Ex.: ligar dia 10, quer simular portabilidade" onChange={e => setNote(e.target.value)} onBlur={() => { if (note !== (contact?.note || "")) void onPatch({ note }).then(saved => saved && flash("Anotação salva.")); }} />
