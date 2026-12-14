@@ -296,3 +296,28 @@
 .tf-app.tf-clean.tf-ui-refined .tf-content .tf-kanban .tf-deal-card .tf-card-identity { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: flex-start !important; text-align: left !important; }
 .tf-app.tf-clean.tf-ui-refined .tf-content .tf-kanban .tf-deal-card .tf-card-identity strong { min-width: 0; }
 .tf-app.tf-clean.tf-ui-refined .tf-content .tf-kanban .tf-deal-card .tf-card-identity strong .tf-card-name-logo { display: inline-block !important; vertical-align: -3px; margin-left: 5px; width: 17px !important; height: 17px !important; }
+
+/* Carteira, ficha do cliente: bancos só com as logomarcas, sem caixinhas */
+.tf-app.tf-clean.tf-ui-refined .cw-facts-banks { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 10px 12px !important; }
+.tf-app.tf-clean.tf-ui-refined .cw-facts-banks .cw-bank-mark { width: 30px; height: 30px; object-fit: contain; border-radius: 8px; background: transparent; box-shadow: none; border: 0; }
+.tf-app.tf-clean.tf-ui-refined .cw-facts-banks .cw-bank-mark.on-brand { padding: 4px; box-sizing: border-box; }
+.tf-app.tf-clean.tf-ui-refined .cw-facts-banks .cw-bank-mark-name { font-size: 13px; font-weight: 700; color: #3b4651; background: none !important; border: 0 !important; padding: 0 !important; }
+
+/* Topo rola junto com a página (sem ficar travado por cima do conteúdo) */
+.tf-app.tf-clean.tf-ui-refined .tf-top { position: relative !important; top: auto !important; }
+/* Financeiro: situação da comissão em etiqueta legível */
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-op-status {
+  justify-self: end; align-self: center; width: auto !important; min-width: 0 !important; display: inline-flex !important; align-items: center; justify-content: center;
+  padding: 6px 14px !important; border-radius: 999px !important; border: 0 !important; box-shadow: none !important; background-image: none !important;
+  font-size: 12px !important; font-weight: 800 !important; letter-spacing: .4px; opacity: 1 !important; text-shadow: none !important;
+  background: #eef1f4 !important; color: #3b4651 !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-op-status.good { background: #dff3e7 !important; color: #17683f !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-op-status.warn { background: #fbf0d9 !important; color: #8a5a12 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-op-status.bad { background: #fde5e3 !important; color: #a5281f !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-op-status * { color: inherit !important; opacity: 1 !important; }
+/* Banco na lista: logomarca e nome na mesma linha */
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-op-bank { display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 6px !important; vertical-align: middle; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-op-bank img { width: 18px !important; height: 18px !important; object-fit: contain; border-radius: 4px; }
+/* Logos largas (ex.: Mercantil) não ficam minúsculas */
+.tf-app.tf-clean.tf-ui-refined .cw-facts-banks .cw-bank-mark:not(.on-brand) { width: auto !important; max-width: 96px; height: 28px !important; }

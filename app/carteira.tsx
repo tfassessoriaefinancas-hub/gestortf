@@ -15,6 +15,17 @@ import { bankInfo, normBank } from "../lib/banks";
 // Banco com a logomarca ao lado do nome (mesmo padrão do resto do sistema).
 const CW_LOGOS = new Set(["001","003","004","033","041","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
 const CW_WHITE = new Set(["077","237","290","318","336","341","422","707"]);
+// Só a logomarca do banco (sem caixinha); banco sem logomarca aparece só com o nome.
+function CarteiraBankMark({ value }: { value: string }) {
+  const info = bankInfo(value);
+  const name = info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*[—-]\s*/, "");
+  if (/evogard/i.test(value) && !info) return <img className="cw-bank-mark" src="/bank-logos/evogard.png" alt="Evogard" title="Evogard" width={30} height={30} decoding="async" />;
+  if (info && CW_LOGOS.has(info.code)) {
+    const white = CW_WHITE.has(info.code);
+    return <img className={`cw-bank-mark${white ? " on-brand" : ""}`} src={`/bank-logos/${info.code}.svg`} alt={info.name} title={info.name} width={30} height={30} decoding="async" style={white ? { background: info.color } : undefined} />;
+  }
+  return <span className="cw-bank-mark-name" title={value}>{name}</span>;
+}
 function CarteiraBank({ value }: { value: string }) {
   if (/evogard/i.test(value) && !bankInfo(value)) return <span className="cw-bank cw-bank-logo has-logo" title={value}><img src="/bank-logos/evogard.png" alt="" width={24} height={24} decoding="async" /><span>Evogard</span></span>;
   const info = bankInfo(value);
@@ -431,7 +442,7 @@ function ClientDetail({ row, contact, templates, audios, inKanban, canAttend, op
       <div className="cw-side">
         <section className="cw-box"><header><h3>Resumo</h3></header>
           <div className="cw-kpis"><div><b>{row.ops.length}</b><small>{row.ops.length === 1 ? "operação registrada" : "operações registradas"}</small></div><div><b>{paid}</b><small>{paid === 1 ? "contrato pago" : "contratos pagos"}</small></div></div>
-          <dl className="cw-facts"><dt>Última operação</dt><dd>{row.ult ? fmtDate(row.ult) : "sem data"}</dd><dt>Categorias</dt><dd>{cats.map(k => CARTEIRA_SHORT[k as keyof typeof CARTEIRA_SHORT] || k).join(", ") || "sem operações"}</dd><dt>Bancos</dt><dd className="cw-facts-banks">{row.bancos.size ? [...new Map([...row.bancos].map(b => [bankInfo(b)?.code || normBank(b), b])).entries()].map(([k, b]) => <CarteiraBank key={k} value={b} />) : "—"}</dd></dl>
+          <dl className="cw-facts"><dt>Última operação</dt><dd>{row.ult ? fmtDate(row.ult) : "sem data"}</dd><dt>Categorias</dt><dd>{cats.map(k => CARTEIRA_SHORT[k as keyof typeof CARTEIRA_SHORT] || k).join(", ") || "sem operações"}</dd><dt>Bancos</dt><dd className="cw-facts-banks">{row.bancos.size ? [...new Map([...row.bancos].map(b => [bankInfo(b)?.code || normBank(b), b])).entries()].map(([k, b]) => <CarteiraBankMark key={k} value={b} />) : "—"}</dd></dl>
         </section>
         <section className="cw-box"><header><h3>Anotações</h3></header>
           <textarea className="cw-note" value={note} placeholder="Ex.: ligar dia 10, quer simular portabilidade" onChange={e => setNote(e.target.value)} onBlur={() => { if (note !== (contact?.note || "")) void onPatch({ note }).then(saved => saved && flash("Anotação salva.")); }} />
