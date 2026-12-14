@@ -248,6 +248,8 @@ function cardBankLabel(value: string) {
   return (info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, ""));
 }
 // Card do Kanban: o nome do banco fica ao lado do serviço e a logomarca num cantinho do card.
+// Banco vazio ou "Não informado" não aparece no card: só mostra quando um banco foi escolhido.
+const hasCardBank=(value?:string|null)=>{const v=String(value||"").trim();return Boolean(v)&&!/^n[aã]o\s+informad[oa]$/i.test(v)&&v!=="—";};
 function CardBankChip({ value }: { value: string }) {
   return <span className="tf-card-bank-name" title={value}>{cardBankLabel(value)}</span>;
 }
@@ -2263,7 +2265,7 @@ function Kanban({
                       <small className="tf-card-detail"><b>CPF</b><span>{digits(d.cpf)?formatCpf(d.cpf):'—'}</span></small>
                       <span className="tf-card-phone tf-card-detail"><b>Telefone</b><span>{formatPhone(d.phone)||'—'}</span></span>
                     </div>
-                    <div className="tf-card-product-row"><span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>{d.bank&&<CardBankChip value={d.bank}/>}</div>
+                    <div className="tf-card-product-row"><span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>{hasCardBank(d.bank)&&<CardBankChip value={d.bank!}/>}</div>
                     {isLegalDemand(d.product)&&d.operationType&&d.operationType!==d.product&&<small className="tf-card-detail"><b>Processo:</b> {d.operationType}</small>}
                     {d.product==="Crédito com garantia"&&d.guaranteeType&&<small className="tf-card-detail"><b>Garantia:</b> {d.guaranteeType}</small>}
                     {movingIds.has(d.id)&&<span role="status">Salvando etapa…</span>}
