@@ -1,6 +1,7 @@
 'use client';
 import { ArrowUpRight, CalendarClock, KanbanSquare, TrendingDown, TrendingUp, UsersRound, Wallet, type LucideIcon } from 'lucide-react';
 import { formatMoney } from '../lib/money';
+import { bankDisplay } from '../lib/banks';
 import './clean-home.css';
 
 type Module = { id: string; label: string; icon: LucideIcon };
@@ -39,6 +40,12 @@ const monthNames = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out',
 const localPeriod = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 const shortDate = (value: string) => { const [y, m, d] = value.slice(0, 10).split('-'); return y && m && d ? `${d}/${m}/${y.slice(2)}` : ''; };
 const compact = (value: number) => value >= 1_000_000 ? `${(value / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : value >= 1000 ? `${Math.round(value / 1000).toLocaleString('pt-BR')} mil` : Math.round(value).toLocaleString('pt-BR');
+
+function BankMark({ value }: { value: string }) {
+  const bank = bankDisplay(value);
+  if (!bank) return null;
+  return <span className="tf-vx-bank" title={bank.name}>{bank.logo && <img src={bank.logo} alt="" aria-hidden="true" width={20} height={20} decoding="async" className={bank.background ? 'on-brand' : undefined} style={bank.background ? { background: bank.background } : undefined} />}<span>{bank.name}</span></span>;
+}
 
 export default function CleanHome({ name, modules, go, stats, operations = [] }: Props) {
   const first = (name || '').trim().split(/\s+/)[0] || '';
@@ -118,7 +125,7 @@ export default function CleanHome({ name, modules, go, stats, operations = [] }:
         {recent.map(op => <div key={op.id} className="tf-vx-row">
           <span className="tf-vx-client"><i aria-hidden="true">{(op.clientName || '?').trim().charAt(0).toUpperCase()}</i>{op.clientName || 'Cliente'}</span>
           <span>{op.product}</span>
-          <span>{op.bank && op.bank !== 'Não informado' ? op.bank : ''}</span>
+          <span><BankMark value={op.bank} /></span>
           <span className="tf-vx-money">{formatMoney(op.value)}</span>
           <span className="tf-vx-muted">{shortDate(op.date)}</span>
         </div>)}

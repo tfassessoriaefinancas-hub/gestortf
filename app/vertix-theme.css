@@ -200,3 +200,99 @@
   .tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-command-hero h1 { display: block !important; font-size: 26px !important; margin: 4px 0 !important; }
 }
 
+
+/* Início: bonequinhos dentro de um ícone caprichado (bloco arredondado em degradê pastel, boneco saindo pelo topo) */
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-group h2 { font-size: 18px !important; font-weight: 800 !important; color: var(--vx-ink) !important; letter-spacing: -.2px; margin-bottom: 14px !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important; gap: 14px !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait {
+  --tile-a: #fbf4e8; --tile-b: #ecd9b9; --tile-glow: #c99a5533;
+  min-height: 150px !important; padding: 20px 142px 58px 20px !important; border: 1px solid var(--vx-line) !important; border-radius: 24px !important;
+  background: #fff !important; box-shadow: 0 1px 2px #1f2a350a !important; overflow: hidden !important;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait:nth-child(4n+2) { --tile-a: #f1f6fb; --tile-b: #cddcec; --tile-glow: #4b6d8f2e; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait:nth-child(4n+3) { --tile-a: #f5f1fa; --tile-b: #dcd1ee; --tile-glow: #6e5a962e; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait:nth-child(4n+4) { --tile-a: #eff8f2; --tile-b: #c6e5d2; --tile-glow: #2b8a5c2e; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait::after { display: none !important; content: none !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait::before {
+  content: "" !important; display: block !important; position: absolute !important; right: 18px !important; bottom: 18px !important; top: auto !important; left: auto !important;
+  width: 108px !important; height: 92px !important; border-radius: 26px !important; z-index: 0 !important;
+  background: radial-gradient(90% 70% at 30% 15%, #ffffffcc 0%, transparent 55%), linear-gradient(160deg, var(--tile-a) 0%, var(--tile-b) 100%) !important;
+  box-shadow: inset 0 1px 0 #ffffffb3, inset 0 -6px 12px -8px #1f2a3526, 0 12px 22px -14px var(--tile-glow) !important;
+  -webkit-mask-image: none !important; mask-image: none !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait:hover { transform: translateY(-3px) !important; border-color: #cfe6d8 !important; box-shadow: 0 16px 30px -20px #1f2a3559 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait > span { padding-right: 0 !important; position: relative; z-index: 2; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait b { font-size: 16.5px !important; font-weight: 800 !important; color: var(--vx-ink) !important; letter-spacing: -.2px; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait small { font-size: 13px !important; line-height: 1.45 !important; color: #5d6974 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card .tf-clean-portrait {
+  right: 22px !important; bottom: 18px !important; width: 100px !important; height: 128px !important; z-index: 1 !important;
+  object-fit: contain !important; object-position: bottom center !important; filter: drop-shadow(0 6px 6px #1c243433) !important;
+  transition: transform .25s ease !important; transform-origin: bottom center;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait:hover .tf-clean-portrait { transform: scale(1.06) !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait .tf-clean-arrow {
+  opacity: 1 !important; top: auto !important; right: auto !important; left: 20px !important; bottom: 18px !important;
+  width: 32px !important; height: 32px !important; padding: 8px !important; box-sizing: border-box; border-radius: 50% !important;
+  background: #f2f4f6 !important; color: #4f5b66 !important; z-index: 2; transition: background .15s, color .15s;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait:hover .tf-clean-arrow { background: var(--vx-green) !important; color: #fff !important; }
+@media (prefers-reduced-motion: reduce) { .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait, .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card .tf-clean-portrait { transition: none !important; } }
+@media (max-width: 640px) {
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait { min-height: 210px !important; padding: 16px 14px 120px !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait small { display: none !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait::before { right: 50% !important; transform: translateX(50%); bottom: 14px !important; width: 104px !important; height: 84px !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card .tf-clean-portrait { right: 50% !important; translate: 50% 0; bottom: 14px !important; width: 92px !important; height: 116px !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait .tf-clean-arrow { display: none !important; }
+}
+/* Computador: 5 por linha, ícone em cima e texto embaixo (sem sobrar cartão sozinho) */
+@media (min-width: 1100px) {
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait { min-height: 236px !important; padding: 140px 18px 18px !important; flex-direction: column !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait::before { left: 14px !important; right: 14px !important; top: 14px !important; bottom: auto !important; width: auto !important; height: 112px !important; border-radius: 20px !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card .tf-clean-portrait { top: 8px !important; bottom: auto !important; right: auto !important; left: 50% !important; translate: -50% 0; width: 110px !important; height: 118px !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait .tf-clean-arrow { left: auto !important; right: 24px !important; top: 24px !important; bottom: auto !important; background: #ffffffd9 !important; }
+}
+@media (max-width: 640px) {
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait { min-height: 0 !important; padding: 116px 14px 16px !important; flex-direction: column !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait::before { left: 10px !important; right: 10px !important; top: 10px !important; bottom: auto !important; width: auto !important; height: 94px !important; transform: none !important; border-radius: 18px !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card .tf-clean-portrait { top: 8px !important; bottom: auto !important; right: auto !important; left: 50% !important; translate: -50% 0 !important; width: 92px !important; height: 96px !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-clean-card.has-portrait b { font-size: 15px !important; }
+}
+
+/* ---- Ajustes pedidos em 14/dez ---- */
+/* Número do sininho: vermelho de notificação, sem sombra */
+.tf-app.tf-clean.tf-ui-refined .tf-top .tf-notifications-trigger > b,
+.tf-app.tf-clean.tf-ui-refined .tf-top .tf-receivable-trigger > b {
+  background: #e5332a !important; color: #fff !important; box-shadow: none !important; text-shadow: none !important; border: 0 !important; background-image: none !important; filter: none !important;
+}
+/* Logomarca original da TF solta, sem a caixinha branca arredondada */
+.tf-app.tf-clean.tf-ui-refined .tf-top .tf-launcher-home { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 6px 0 0 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-top .tf-header-logo { border-radius: 0 !important; overflow: visible !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-top .tf-header-logo img { border-radius: 0 !important; box-shadow: none !important; filter: none !important; object-fit: contain !important; }
+/* Início usando a largura toda, alinhado com o topo */
+.tf-app.tf-clean.tf-ui-refined .tf-clean-home { max-width: none !important; width: 100% !important; margin: 0 !important; }
+/* Kanban: textos que estavam apagados */
+.tf-app.tf-clean.tf-ui-refined .tf-kanban > article > header small,
+.tf-app.tf-clean.tf-ui-refined .tf-kanban header span small { color: #4f5b66 !important; font-weight: 650 !important; opacity: 1 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-stage-total,
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-stage-total * { color: #3b4651 !important; opacity: 1 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-stage-total { font-weight: 650 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-card-included { color: #4f5b66 !important; opacity: 1 !important; font-weight: 600 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-card-detail b { color: #4f5b66 !important; opacity: 1 !important; }
+/* Kanban: logomarca do banco pequenininha ao lado do nome do cliente */
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-card-identity { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0; }
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-card-name-logo { flex: none; width: 20px; height: 20px; object-fit: contain; border-radius: 5px; background: #fff; }
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-card-name-logo.on-brand { padding: 2px; box-sizing: border-box; }
+/* Início, atividades recentes: banco com logomarca e só o nome */
+.tf-vx-bank { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.tf-vx-bank img { flex: none; width: 20px; height: 20px; object-fit: contain; border-radius: 5px; }
+.tf-vx-bank img.on-brand { padding: 2px; box-sizing: border-box; }
+.tf-vx-bank span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Kanban: nome do banco embaixo do serviço mais legível */
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-card-product-row .tf-card-bank-name,
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-card-product-row .tf-card-bank-name span { color: #3b4651 !important; font-size: 11.5px !important; font-weight: 700 !important; opacity: 1 !important; letter-spacing: .2px; }
+.tf-app.tf-clean.tf-ui-refined .tf-content .tf-kanban .tf-deal-card .tf-card-identity { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: flex-start !important; text-align: left !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-content .tf-kanban .tf-deal-card .tf-card-identity strong { min-width: 0; }
+.tf-app.tf-clean.tf-ui-refined .tf-content .tf-kanban .tf-deal-card .tf-card-identity strong .tf-card-name-logo { display: inline-block !important; vertical-align: -3px; margin-left: 5px; width: 17px !important; height: 17px !important; }

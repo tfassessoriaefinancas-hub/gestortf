@@ -16,6 +16,7 @@ import { bankInfo, normBank } from "../lib/banks";
 const CW_LOGOS = new Set(["001","003","004","033","041","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
 const CW_WHITE = new Set(["077","237","290","318","336","341","422","707"]);
 function CarteiraBank({ value }: { value: string }) {
+  if (/evogard/i.test(value) && !bankInfo(value)) return <span className="cw-bank cw-bank-logo has-logo" title={value}><img src="/bank-logos/evogard.png" alt="" width={24} height={24} decoding="async" /><span>Evogard</span></span>;
   const info = bankInfo(value);
   const name = info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, "");
   const logo = info && CW_LOGOS.has(info.code);

@@ -239,6 +239,9 @@ const formatDateBr = (value?: string) => {
 // Logomarcas brancas: aparecem sobre a cor do banco (como ícone de aplicativo), senão somem no fundo branco.
 const WHITE_LOGO_CODES = new Set(["077","237","290","318","336","341","422","707"]);
 const BANK_LOGO_CODES = new Set(["001","003","004","033","041","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
+// Logomarcas que não são de banco (ex.: Evogard, associação da proteção auto).
+const EXTRA_LOGOS:[RegExp,string,string][]=[[/evogard/i,"/bank-logos/evogard.png","Evogard"]];
+const extraLogo=(value?:string|null)=>{const v=String(value||"");const hit=EXTRA_LOGOS.find(([re])=>re.test(v));return hit?{src:hit[1],name:hit[2]}:null;};
 function BankIdentity({ value, compact = false }: { value?: string | null; compact?: boolean }) {
   const info = bankInfo(value);
   return <span className={`tf-bank-identity${compact ? " compact" : ""}`}>{info && BANK_LOGO_CODES.has(info.code) && <img className="tf-bank-mini-logo" src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={22} height={22} />}{info && <i style={{ background: info.color }}>{info.code}</i>}<span>{value || "Não informado"}</span></span>;
@@ -250,20 +253,34 @@ function cardBankLabel(value: string) {
 // Card do Kanban: o nome do banco fica embaixo do serviço, com a logomarca pequenininha ao lado.
 // Banco vazio ou "Não informado" não aparece no card: só mostra quando um banco foi escolhido.
 const hasCardBank=(value?:string|null)=>{const v=String(value||"").trim();return Boolean(v)&&!/^n[aã]o\s+informad[oa]$/i.test(v)&&v!=="—";};
-function CardBankChip({ value }: { value: string }) {
+// Logomarca do banco pequenininha ao lado do nome do cliente no card.
+function CardBankLogo({ value }: { value: string }) {
   const info = bankInfo(value);
-  const logo = info && BANK_LOGO_CODES.has(info.code);
-  return <span className="tf-card-bank-name" title={value}>{logo && <img className={`tf-card-bank-logo${WHITE_LOGO_CODES.has(info!.code) ? " on-brand" : ""}`} src={`/bank-logos/${info!.code}.svg`} alt="" aria-hidden="true" width={16} height={16} decoding="async" style={WHITE_LOGO_CODES.has(info!.code) ? { background: info!.color } : undefined} />}<span>{cardBankLabel(value)}</span></span>;
+  const extra = !(info && BANK_LOGO_CODES.has(info.code)) ? extraLogo(value) : null;
+  if (extra) return <img className="tf-card-name-logo" src={extra.src} alt={extra.name} title={extra.name} width={20} height={20} decoding="async" />;
+  if (!info || !BANK_LOGO_CODES.has(info.code)) return null;
+  const white = WHITE_LOGO_CODES.has(info.code);
+  return <img className={`tf-card-name-logo${white ? " on-brand" : ""}`} src={`/bank-logos/${info.code}.svg`} alt={info.name} title={info.name} width={20} height={20} decoding="async" style={white ? { background: info.color } : undefined} />;
+}
+function CardBankChip({ value, withLogo = true }: { value: string; withLogo?: boolean }) {
+  const info = bankInfo(value);
+  const logo = withLogo && info && BANK_LOGO_CODES.has(info.code);
+  const extra = withLogo && !logo ? extraLogo(value) : null;
+  return <span className="tf-card-bank-name" title={value}>{extra && <img className="tf-card-bank-logo" src={extra.src} alt="" aria-hidden="true" width={16} height={16} decoding="async" />}{logo && <img className={`tf-card-bank-logo${WHITE_LOGO_CODES.has(info!.code) ? " on-brand" : ""}`} src={`/bank-logos/${info!.code}.svg`} alt="" aria-hidden="true" width={16} height={16} decoding="async" style={WHITE_LOGO_CODES.has(info!.code) ? { background: info!.color } : undefined} />}<span>{cardBankLabel(value)}</span></span>;
 }
 const operationStatusTone=(status?:string)=>/desist|cancel|recus|negad|reprov|perdid/i.test(status||"")?"bad":/finalizado|pago|conclu|averbad|ativo|liberad/i.test(status||"")?"good":"wait";
 function OperationBank({ value }: { value: string }) {
   const info = bankInfo(value);
   const sameBank = info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name));
   const pretty = sameBank && info ? info.name : value.toLocaleLowerCase("pt-BR").replace(/(^|\s)\S/g, (c) => c.toLocaleUpperCase("pt-BR")).replace(/\bS\.?\s?A\.?$/i, "S.A.");
+  const extra = extraLogo(value);
+  if (extra && !(info && BANK_LOGO_CODES.has(info.code))) return <span className="tf-op-bank" title={value}><img src={extra.src} alt="" aria-hidden="true" width={20} height={20}/><span>{extra.name}</span></span>;
   return <span className="tf-op-bank" title={value}>{info && BANK_LOGO_CODES.has(info.code) ? <img src={`/bank-logos/${info.code}.svg`} alt="" aria-hidden="true" width={20} height={20} className={WHITE_LOGO_CODES.has(info.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(info.code)?{background:info.color}:undefined}/> : null}<span>{pretty}</span></span>;
 }
 function PostSaleBank({ value }: { value?: string }) {
   const info = bankInfo(value);
+  const extra = extraLogo(value);
+  if (extra && !(info && BANK_LOGO_CODES.has(info.code))) return <span className="tf-post-sale-bank" title={value}><img src={extra.src} alt={extra.name} width={26} height={26}/></span>;
   if (info && BANK_LOGO_CODES.has(info.code)) return <span className="tf-post-sale-bank" title={value || info.name}><img src={`/bank-logos/${info.code}.svg`} alt={info.name} width={26} height={26} className={WHITE_LOGO_CODES.has(info.code)?"on-brand":""} style={WHITE_LOGO_CODES.has(info.code)?{background:info.color}:undefined}/></span>;
   return <b>{info ? info.name : value || "Não informado"}</b>;
 }
@@ -515,7 +532,9 @@ const additionalBankNames = [
   // Outras
   "Lotus",
 ];
-const numberedBankOptions=[...bankCatalog].sort((a,b)=>Number(a.code)-Number(b.code)).map(bank=>`${bank.code} — ${bank.name}`);
+const numberedBankOptions=[...bankCatalog].map(bank=>bank.name).sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
+// Banco gravado com código ("336 — C6 Bank") passa a aparecer só com o nome do catálogo.
+const bankOptionValue=(value?:string|null)=>{const raw=String(value||'').trim();if(!raw)return '';const info=bankInfo(raw);return info&&(/^\d{3}\b/.test(raw)||normBank(raw)===normBank(info.name))?info.name:raw;};
 const finalBankOptions=[...numberedBankOptions,...additionalBankNames.filter(name=>!bankCatalog.some(bank=>bank.name.localeCompare(name,'pt-BR',{sensitivity:'base'})===0)).sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}))];
 const finalPromoterOptions = ["BEVI", "Solution"];
 const menu: [View, LucideIcon, string][] = [
@@ -2005,7 +2024,7 @@ function Kanban({
   const openEdit = (d:Deal) => {
     setEditDeal(d);setEditError("");
     setEditForm({
-      bank:d.bank||"",name:d.name||"",cpf:formatCpf(d.cpf),birthDate:formatDateBr(d.birthDate),phone:formatPhone(d.phone)==="Não informado"?"":formatPhone(d.phone),
+      bank:bankOptionValue(d.bank),name:d.name||"",cpf:formatCpf(d.cpf),birthDate:formatDateBr(d.birthDate),phone:formatPhone(d.phone)==="Não informado"?"":formatPhone(d.phone),
       product:d.product||"",operationType:d.operationType||"",vehiclePlate:d.vehiclePlate||"",vehicleValue:formatMoneyInput(d.vehicleValue),
       financedValue:formatMoneyInput(d.financedValue),downPayment:formatMoneyInput(d.downPayment),desiredCredit:formatMoneyInput(d.desiredCredit||d.loanValue||d.value),guaranteeType:d.guaranteeType||(/imóvel|imobili|home equity/i.test(d.operationType||d.agreement||"")?"Imobiliário":"Veículo"),
     });
@@ -2044,8 +2063,8 @@ function Kanban({
         benefit:"",
         birthDate: formatDateBr(d.birthDate),
         phone: formatPhone(d.phone) === "Não informado" ? "" : formatPhone(d.phone),
-        bank:d.bank?(finalBankOptions.includes(d.bank)?d.bank:"__other"):"",
-        bankOther:d.bank&&!finalBankOptions.includes(d.bank)?d.bank:"",
+        bank:d.bank?(finalBankOptions.includes(bankOptionValue(d.bank))?bankOptionValue(d.bank):"__other"):"",
+        bankOther:d.bank&&!finalBankOptions.includes(bankOptionValue(d.bank))?d.bank:"",
         agreement:"",
         contractType:isLegalDemand(d.product)?d.product:"",
         product:isLegalDemand(d.product)?d.product:"",
@@ -2257,13 +2276,13 @@ function Kanban({
                     <div className="tf-deal-ribbon"><span>{name}</span></div>
                     <div className="tf-card-heading">
                       <DealProgress step={i} total={columns.length} stage={name} ringOnly/>
-                      <div className="tf-card-identity"><strong>{d.name}</strong></div>
+                      <div className="tf-card-identity"><strong>{d.name}{hasCardBank(d.bank)&&<CardBankLogo value={d.bank!}/>}</strong></div>
                     </div>
                     <div className="tf-card-facts tf-card-facts-2">
                       <small className="tf-card-detail"><b>CPF</b><span>{digits(d.cpf)?formatCpf(d.cpf):'—'}</span></small>
                       <span className="tf-card-phone tf-card-detail"><b>Telefone</b><span>{formatPhone(d.phone)||'—'}</span></span>
                     </div>
-                    <div className="tf-card-product-row"><span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>{hasCardBank(d.bank)&&<CardBankChip value={d.bank!}/>}</div>
+                    <div className="tf-card-product-row"><span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>{hasCardBank(d.bank)&&<CardBankChip value={d.bank!} withLogo={false}/>}</div>
                     {isLegalDemand(d.product)&&d.operationType&&d.operationType!==d.product&&<small className="tf-card-detail"><b>Processo:</b> {d.operationType}</small>}
                     {d.product==="Crédito com garantia"&&d.guaranteeType&&<small className="tf-card-detail"><b>Garantia:</b> {d.guaranteeType}</small>}
                     {movingIds.has(d.id)&&<span role="status">Salvando etapa…</span>}

@@ -109,12 +109,17 @@ export const bankNames = bankCatalog.map((bank) => bank.name);
 export const normBank = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/^\d{3}\s*[—-]\s*/, '').replace(/\bs\.?\s?a\.?$/, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\bbanco\b/g, ' ').replace(/\s+/g, ' ').trim();
 
+const bankAliases: Record<string, string> = { c6: '336', 'c6 consignado': '336', 'c6 consig': '336', caixa: '104', cef: '104', 'caixa economica': '104', bb: '001', itau: '341', 'itau unibanco': '341', inter: '077', nubank: '260', pan: '623', bmg: '318', safra: '422', mercantil: '389', daycoval: '707', santander: '033', bradesco: '237' };
+
 export function bankInfo(value?: string | null) {
   const raw = String(value || '').trim();
   const code = raw.match(/^(\d{3})\b/)?.[1];
   if (code) { const byCode = bankCatalog.find((bank) => bank.code === code); if (byCode) return byCode; }
   const name = normBank(raw);
   if (!name) return undefined;
+  // Nomes curtos que o pessoal digita no dia a dia ("C6", "Caixa", "Itaú"...)
+  const alias = bankAliases[name];
+  if (alias) { const byAlias = bankCatalog.find((bank) => bank.code === alias); if (byAlias) return byAlias; }
   const exact = bankCatalog.find((bank) => normBank(bank.name) === name);
   if (exact) return exact;
   // nome do catálogo aparecendo como palavra inteira no texto (o mais longo primeiro)
@@ -125,4 +130,26 @@ export function bankInfo(value?: string | null) {
 export function bankLabel(value?: string | null) {
   const bank = bankInfo(value);
   return bank ? `${bank.code} — ${bank.name}` : String(value || 'Não informado');
+}
+
+// Logomarcas disponíveis em /public/bank-logos (as brancas aparecem sobre a cor do banco).
+export const bankLogoCodes = new Set(['001','003','004','033','041','070','077','104','237','260','290','318','336','341','389','422','623','655','707','748','756']);
+export const whiteBankLogoCodes = new Set(['077','237','290','318','336','341','422','707']);
+// Instituições que não são bancos mas têm logomarca própria (ex.: Evogard, da proteção auto).
+export const extraInstitutionLogos: { match: RegExp; src: string; name: string }[] = [{ match: /evogard/i, src: '/bank-logos/evogard.png', name: 'Evogard' }];
+
+/** Nome limpo para exibir (sem o código), a logomarca e a cor de fundo quando a logo é branca. */
+export function bankDisplay(value?: string | null) {
+  const raw = String(value || '').trim();
+  if (!raw || /^n[aã]o\s+informad[oa]$/i.test(raw) || raw === '—') return null;
+  const extra = extraInstitutionLogos.find(item => item.match.test(raw));
+  const info = bankInfo(raw);
+  if (info && (/^\d{3}\b/.test(raw) || normBank(raw) === normBank(info.name))) {
+    const logo = bankLogoCodes.has(info.code) ? `/bank-logos/${info.code}.svg` : null;
+    return { name: info.name, logo, background: logo && whiteBankLogoCodes.has(info.code) ? info.color : null };
+  }
+  if (extra) return { name: extra.name, logo: extra.src, background: null };
+  const name = raw.replace(/^\d{3}\s*[—-]\s*/, '');
+  const logo = info && bankLogoCodes.has(info.code) ? `/bank-logos/${info.code}.svg` : null;
+  return { name, logo, background: logo && info && whiteBankLogoCodes.has(info.code) ? info.color : null };
 }
