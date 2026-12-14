@@ -77,6 +77,7 @@ async function garanteEstoqueInicial() {
 
 // Financiamentos feitos pela TF para clientes da GG (parceiro GG Veículos no Gestão TF), para o Germano lançar as vendas.
 // Só os financiamentos do período do feirão (a partir do dia em que o estoque do feirão entrou no sistema), não o histórico todo da GG.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function financiamentosTf() {
   try {
     const inicio = ((await read(K.seed)) || '2026-12-11').slice(0, 10);
@@ -105,7 +106,8 @@ export async function GET(request: Request) {
     if (r.key.startsWith('feirao:v:')) { const v = parse<Record<string, unknown> | null>(r.value, null); if (v) veiculos.push(v); }
     else if (r.key === K.vendedores) vendedores = parse<string[]>(r.value, []);
   }
-  return json({ veiculos, vendedores, tf: await financiamentosTf() });
+  // 14/12/2026: Thiago pediu para o feirão não mostrar clientes de fora (financiamentos TF de outros clientes da GG).
+  return json({ veiculos, vendedores, tf: [] });
 }
 
 export async function POST(request: Request) {

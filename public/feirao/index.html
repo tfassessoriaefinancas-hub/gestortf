@@ -444,7 +444,7 @@ function resumo(){
  const ps=Object.entries(pb).sort((a,b)=>b[1]-a[1]),mx=ps[0][1];
  el.innerHTML=`<div class="rg"><div><b>${vs.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(reais(T.valor)))}</b><span>valor dos veículos</span></div><div><b>${esc(brl(reais(T.ent)))}</b><span>entradas</span></div><div><b>${esc(brl(reais(T.fin)))}</b><span>valor liberado</span></div></div>
  <div class="rv">${ps.map(([n,c])=>`<div><span>${esc(n)}</span><i style="width:${Math.max(6,c/mx*100)}%"></i><b>${c}</b></div>`).join('')}</div>
- <div class="rf" style="margin-top:12px"><button class="rbtn pr" id="abreRel">Relatório de vendas</button>${tfPend().length?`<button class="rbtn" id="abreRel2" style="border-color:#1747a6;color:#1747a6">${tfPend().length} financiamento(s) TF para lançar</button>`:''}</div>`;
+ <div class="rf" style="margin-top:12px"><button class="rbtn pr" id="abreRel">Relatório de vendas</button></div>`;
 }
 function render(){
  const r=lista(),vs=vendas();
@@ -567,7 +567,7 @@ $('#vBanco').addEventListener('change',()=>{$('#vConta').value=contaPadrao($('#v
 function opcoesTf(atual){
  const u=tfUsados(vendaId),lista=TF.filter(o=>!u.has(o.id)||o.id===atual);
  $('#vTf').innerHTML='<option value="">— Não foi pela TF —</option>'+lista.map(o=>`<option value="${o.id}"${o.id===atual?' selected':''}>${esc(tfTxt(o))}</option>`).join('');
- $('#vTfw').hidden=!TF.length;
+ $('#vTfw').hidden=true; // pedido do Thiago: no feirão não aparecem nomes de clientes de fora
 }
 $('#vTf').onchange=()=>{
  const o=TF.find(x=>x.id===+$('#vTf').value);if(!o)return;
@@ -655,13 +655,12 @@ function relatorio(){
  $('#rel').innerHTML=`<div class="shh"><h2>Relatório de vendas financiadas</h2><button class="x noprint" data-close aria-label="Fechar">×</button></div>
  <div class="fy">GG Veículos • ${esc(rPer==='todos'?'Todo o período':nomeMes(rPer))}${rTipo==='tf'?' • só financiamentos TF':rTipo==='loja'?' • só vendas da loja':''} • emitido em ${esc(new Date().toLocaleString('pt-BR'))}</div>
  <div class="rf noprint"><select id="rPer"><option value="todos">Todo o período</option>${meses.map(x=>`<option value="${x}"${x===rPer?' selected':''}>${esc(nomeMes(x))}</option>`).join('')}</select>
-  <select id="rTipo"><option value="todas">Todas as vendas</option><option value="tf"${rTipo==='tf'?' selected':''}>Financiadas pela TF</option><option value="loja"${rTipo==='loja'?' selected':''}>Sem a TF</option></select>
   <button id="rPrint">Imprimir / PDF</button><button id="rSenha" style="margin-left:auto">Trocar senha</button></div>
  <div class="rg" style="margin-top:14px"><div><b>${r.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(T.valor))}</b><span>total vendido</span></div><div><b>${esc(brl(T.financiado))}</b><span>valor liberado</span></div><div><b>${esc(brl(T.pix+T.cartao))}</b><span>Pix/dinheiro + cartão</span></div><div><b>${esc(brl(T.boleto))}</b><span>no boleto da loja</span></div><div><b>${nTf}</b><span>financiados pela TF</span></div></div>
  <div class="rsc"><table class="rt"><thead><tr><th>Data</th><th>Veículo</th><th>Cliente</th><th>Vendedor</th><th>Valor veículo</th><th>Banco / forma</th><th>Valor liberado</th><th>Entrada</th><th>Pix/dinheiro</th><th>Cartão</th><th>Troca</th><th>Boleto loja</th><th>Falta lançar</th><th>Repasse</th></tr></thead>
  <tbody>${linhas||'<tr><td colspan="14" style="text-align:center;padding:24px;color:var(--mut)">Nenhuma venda neste período.</td></tr>'}</tbody>
  ${r.length?`<tfoot><tr><td colspan="4">Total (${r.length})</td><td>${brl(T.valor)}</td><td></td><td>${brl(T.financiado)}</td><td>${brl(T.resto)}</td><td>${brl(T.pix)}</td><td>${brl(T.cartao)}</td><td>${brl(T.troca)}</td><td>${brl(T.boleto)}</td><td class="${T.falta?'neg':''}">${T.falta?brl(T.falta):'✓'}</td><td>${brl(T.repasse)}</td></tr></tfoot>`:''}</table></div>
- ${pend.length?`<h3 class="big noprint" style="font-size:24px;margin:20px 0 0">Financiamentos da TF sem venda lançada (${pend.length})</h3><p class="fy noprint" style="margin:2px 0 0;font-size:14px">Clientes da GG financiados pela TF. Toque em Lançar venda para completar com o valor do carro e como o cliente pagou o restante.</p>
+ ${false&&pend.length?`<h3 class="big noprint" style="font-size:24px;margin:20px 0 0">Financiamentos da TF sem venda lançada (${pend.length})</h3><p class="fy noprint" style="margin:2px 0 0;font-size:14px">Clientes da GG financiados pela TF. Toque em Lançar venda para completar com o valor do carro e como o cliente pagou o restante.</p>
  <div class="tfl noprint">${pend.map(o=>`<div><span><b>${esc(o.cliente)}</b><br>${esc(o.banco||'Banco não informado')} • financiado ${esc(brl(o.financiado))}${o.data?' • '+esc(dataBR(o.data)):''}${o.veiculo?' • '+esc(o.veiculo):''}</span><button data-tf="${o.id}">Lançar venda</button></div>`).join('')}</div>`:''}`;
  abre('#ovR');
 }
