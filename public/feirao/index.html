@@ -451,7 +451,7 @@ function render(){
  $('#nDisp').textContent=vs.length;
  $('#nVend').textContent=brl(reais(vs.reduce((a,v)=>a+contas(v.venda||{},v.preco).financiado,0))).replace(/,\d{2}$/,'');
  $('#cont').textContent=r.length+(r.length===1?' venda':' vendas')+(st.q?` para “${st.q}”`:'');
- $('#lista').innerHTML=r.length?r.map(card).join(''):`<div class="vazio">Nenhuma venda financiada encontrada.${admin?`<br><button class="lnk" id="vzNovo">+ Cadastrar nova venda</button>`:''}</div>`;
+ $('#lista').innerHTML=r.length?r.map(card).join(''):!carregado&&!V.length?'<div class="vazio">Carregando vendas…</div>':`<div class="vazio">Nenhuma venda financiada encontrada.${admin?`<br><button class="lnk" id="vzNovo">+ Cadastrar nova venda</button>`:''}</div>`;
  $('#limpa').hidden=!st.q;
  resumo();
 }
