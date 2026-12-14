@@ -407,14 +407,14 @@ const primeiroNome=n=>{const p=String(n||'').trim().split(/\s+/)[0]||'';return p
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg>';
 
-let V=[],TF=[],filtro='todas',vendedores=[],admin=true;
+let V=[],TF=[],filtro='vend',vendedores=[],admin=true;
 const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 const st={q:'',ord:'pag'};
 
 /* ---------- lista ---------- */
 // Desde 14/12/2026 (pedido do Thiago): o feirão mostra só os carros vendidos por financiamento (financiamento, consignado, consórcio).
 // Os demais veículos continuam guardados no banco, só não aparecem aqui.
-const CH=[['todas','Todas'],['vend','Vendidos'],['falta','Faltando vender'],['rel','📊 Relatório']];
+const CH=[['vend','Vendidos'],['pagos','Vendidos / pagos'],['receber','Vendidos / a receber'],['rel','📊 Relatório']];
 function chips(){$('#chips').innerHTML=CH.map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===filtro}">${t}</button>`).join('')}
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f==='rel'){relatorio();return}filtro=b.dataset.f;chips();render()};
 
@@ -422,7 +422,7 @@ const vendas=()=>V.filter(ehFin);
 const faltando=v=>{const s=v.venda||{};return[!s.cliente&&'cliente',!s.banco&&'banco',!s.data&&'data',/a informar/i.test(v.nome)&&'veículo'].filter(Boolean)};
 function lista(){
  const q=norm(st.q).trim(),qp=plateTxt(st.q),qd=String(st.q).replace(/\D/g,''),mes=hoje().slice(0,7);
- let r=V.filter(v=>filtro==='vend'?ehFin(v):filtro==='falta'?!v.vendido:(ehFin(v)||!v.vendido)).filter(v=>{
+ let r=V.filter(v=>ehFin(v)&&(filtro==='pagos'?v.venda?.pago===true:filtro==='receber'?v.venda?.pago!==true:true)).filter(v=>{
   const s=v.venda||{};
   if(!q)return true;
   const hay=norm([v.nome,v.ano,v.cor,v.obs,s.cliente,s.banco,s.vendedor,v.vendido?formaTxt(s.forma):'',s.tel].join(' '));
@@ -472,7 +472,7 @@ function render(){
  const r=lista(),vs=vendas();
  $('#nDisp').textContent=vs.length;
  $('#nVend').textContent=brl(reais(vs.reduce((a,v)=>a+contas(v.venda||{},v.preco).financiado,0))).replace(/,\d{2}$/,'');
- $('#cont').textContent=r.length+(filtro==='falta'?(r.length===1?' veículo à venda':' veículos à venda'):filtro==='vend'?(r.length===1?' venda':' vendas'):(r.length===1?' item':' itens'))+(st.q?` para “${st.q}”`:'');
+ $('#cont').textContent=r.length+(r.length===1?' venda':' vendas')+(filtro==='pagos'?' pagas':filtro==='receber'?' a receber':'')+(st.q?` para “${st.q}”`:'');
  $('#lista').innerHTML=r.length?r.map(card).join(''):!carregado&&!V.length?'<div class="vazio">Carregando vendas…</div>':`<div class="vazio">Nada encontrado.${admin?`<br><button class="lnk" id="vzNovo">+ Cadastrar nova venda</button>`:''}</div>`;
  $('#limpa').hidden=!st.q;
  resumo();
