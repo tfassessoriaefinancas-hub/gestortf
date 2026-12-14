@@ -267,11 +267,7 @@ form textarea{min-height:80px}
    <div><label for="vCli">Cliente (aparece no cartão do jeito que você digitar)</label><input id="vCli" placeholder="Nome do comprador"></div>
    <div><label for="vVend">Vendedor</label><input id="vVend" list="vends" placeholder="Quem vendeu"></div>
   </div>
-  <div class="g2">
-   <div><label for="vCpf">CPF do cliente</label><input id="vCpf" inputmode="numeric" placeholder="000.000.000-00"></div>
-   <div><label for="vTel">Telefone</label><input id="vTel" inputmode="tel" placeholder="(88) 90000-0000"></div>
-  </div>
-  <label for="vNasc">Data de nascimento</label><input id="vNasc" type="date">
+  <div hidden><input id="vCpf"><input id="vTel"><input id="vNasc" type="date"></div>
   <span class="lb">Como foi a venda</span>
   <div class="seg" id="vForma"></div>
   <span class="lb">O banco já pagou?</span>
