@@ -453,7 +453,7 @@ function card(v){
   <div class="cli"><span>Cliente:</span> <b>${esc(String(s.cliente||'').trim()||'a informar')}</b></div>
   <dl class="vg"><div><dt>Valor do veículo</dt><dd>${esc(brl(reais(c.valor)))}</dd></div><div><dt>Entrada</dt><dd>${esc(brl(reais(c.resto)))}</dd></div>
    <div class="fin ${s.pago?'pago':'apag'}"><dt>Valor liberado</dt><dd>${esc(brl(reais(c.financiado)))}</dd></div><div><dt>Recebe na conta</dt><dd class="ct">${conta?bancoTag(conta):'—'}</dd></div></dl>
-  <span class="pg ${s.pago?'ok':'no'}">${s.pago?'✓ PAGAMENTO CONCLUÍDO<small>'+(s.dataPag?'Pago em '+esc(dataDia(s.dataPag)):'Informar a data do pagamento')+'</small>':'AGUARDANDO PAGAMENTO'}</span>
+  <span class="pg ${s.pago?'ok':'no'}">${s.pago?'✓ PAGAMENTO CONCLUÍDO<small>'+(s.dataPag?'Pago: '+esc(dataDia(s.dataPag)):'Informar a data do pagamento')+'</small>':'AGUARDANDO PAGAMENTO'}</span>
   ${f.length?`<span class="pend">Falta informar: ${esc(f.join(', '))}</span>`:''}</div>
   <div class="acts"><button data-a="ver">Ver ficha</button></div>
  </article>`;
@@ -554,7 +554,7 @@ function detalheVenda(v){
  if(s.data)L.push(['Data da venda',esc(dataDia(s.data))]);
  L.push(['Valor da venda',c.valor?esc(brl(reais(c.valor))):'<span style="color:var(--red2)">R$ 0,00 — a informar</span>']);
  L.push(['Forma',esc(formaTxt(s.forma)||'—')]);
- if(fin(s.forma)){L.push(['Financiado no banco',s.banco?bancoTag(s.banco):'— a informar']);L.push(['Valor liberado',esc(brl(reais(c.financiado)))]);L.push(['Pagamento',s.pago?'<span style="color:var(--ok)">Pago ✓'+(s.dataPag?' em '+esc(dataDia(s.dataPag)):'')+'</span>':'<span style="color:var(--red2);font-size:20px;font-weight:800">AGUARDANDO PAGAMENTO</span>']);L.push(['Recebe na conta',(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—']);L.push(['Entrada',esc(brl(reais(c.resto)))])}
+ if(fin(s.forma)){L.push(['Financiado no banco',s.banco?bancoTag(s.banco):'— a informar']);L.push(['Valor liberado',esc(brl(reais(c.financiado)))]);L.push(['Pagamento',s.pago?'<span style="color:var(--ok)">Pago ✓'+(s.dataPag?' — '+esc(dataDia(s.dataPag)):'')+'</span>':'<span style="color:var(--red2);font-size:20px;font-weight:800">AGUARDANDO PAGAMENTO</span>']);L.push(['Recebe na conta',(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—']);L.push(['Entrada',esc(brl(reais(c.resto)))])}
  if(s.pix)L.push(['Dinheiro / Pix',esc(brl(s.pix))]);
  if(s.cartao)L.push(['Cartão',esc(brl(s.cartao))]);
  if(s.troca)L.push(['Troca',esc(brl(s.troca))+(s.trocaDesc?' — '+esc(s.trocaDesc):'')]);
