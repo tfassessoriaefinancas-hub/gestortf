@@ -276,10 +276,10 @@ form textarea{min-height:80px}
   <div class="seg" id="vPago"><button type="button" data-p="1">Pago</button><button type="button" data-p="0">Aguardando pagamento</button></div>
   <div id="vFin" class="bx">
    <div class="g2">
-    <div><label for="vBanco">Banco</label><input id="vBanco" list="bancos" placeholder="Ex.: Santander, Itaú, BV"></div>
+    <div><label for="vBanco">Banco do financiamento (onde o cliente fez)</label><input id="vBanco" list="bancos" placeholder="Ex.: Santander, Itaú, BV"></div>
     <div><label for="vFinVal">Valor liberado (R$)</label><input id="vFinVal" inputmode="decimal" placeholder="Ex.: 56.820"></div>
    </div>
-   <label for="vConta">Pago na conta</label><input id="vConta" list="bancos" placeholder="Ex.: C6 Bank">
+   <label for="vConta">Conta que recebe o pagamento</label><input id="vConta" list="bancos" placeholder="Ex.: C6 Bank">
    <div class="fy" style="font-size:13px">Santander paga na conta do Santander; os demais bancos (C6, BV, Itaú…) pagam na conta do C6.</div>
   </div>
   <div class="falta" id="vResto"></div>
@@ -434,11 +434,11 @@ function card(v){
  const conta=s.conta||contaPadrao(s.banco);
  return `<article class="c fv" data-id="${esc(v.id)}">
   <div class="pw"><button class="pic" data-a="ver" aria-label="Abrir ficha de ${esc(v.nome)}">${pic(v)}</button>${admin?`<button class="cam" data-a="foto">${CAM}${v.foto?'Trocar foto':'Tirar foto'}</button>`:''}</div>${v.foto?'':'<span class="ref">imagem de referência</span>'}
-  <div class="info"><div class="ctop">${bancoTag(s.banco)}<span class="dt">${esc(formaTxt(s.forma))}${s.data?' • '+esc(dataBR(s.data)):''}</span></div>
+  <div class="info"><div class="ctop"><span><small style="display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:3px">Financiado no</small>${bancoTag(s.banco)}</span><span class="dt">${esc(formaTxt(s.forma))}${s.data?' • '+esc(dataBR(s.data)):''}</span></div>
   <h3 class="nm">${esc(v.nome)}</h3><div class="yr">${esc(v.ano||'Ano não informado')}</div>${placa(v.placa)}
   <div class="cli"><span>Cliente:</span> <b>${esc(String(s.cliente||'').trim()||'a informar')}</b>${s.tel?`<br><span>${esc(s.tel)}</span>`:''}</div>
   <dl class="vg"><div><dt>Valor do veículo</dt><dd>${esc(brl(reais(c.valor)))}</dd></div><div><dt>Entrada</dt><dd>${esc(brl(reais(c.resto)))}</dd></div>
-   <div class="fin"><dt>Valor liberado</dt><dd>${esc(brl(reais(c.financiado)))}</dd></div><div><dt>Pago na conta</dt><dd class="ct">${conta?bancoTag(conta):'—'}</dd></div></dl>
+   <div class="fin"><dt>Valor liberado</dt><dd>${esc(brl(reais(c.financiado)))}</dd></div><div><dt>Recebe na conta</dt><dd class="ct">${conta?bancoTag(conta):'—'}</dd></div></dl>
   <span class="pg ${s.pago?'ok':'no'}">${s.pago?'✓ Pago':'AGUARDANDO PAGAMENTO'}</span><br>
   ${f.length?`<span class="pend">Falta informar: ${esc(f.join(', '))}</span>`:''}</div>
   <div class="acts"><button data-a="ver">Ver ficha</button>${admin?'<button class="vd" data-a="vend">Editar venda</button>':''}</div>
@@ -540,7 +540,7 @@ function detalheVenda(v){
  if(s.data)L.push(['Data da venda',esc(dataBR(s.data))]);
  L.push(['Valor da venda',esc(brl(reais(c.valor)))]);
  L.push(['Forma',esc(formaTxt(s.forma)||'—')]);
- if(fin(s.forma)){L.push(['Banco',s.banco?bancoTag(s.banco):'— a informar']);L.push(['Valor liberado',esc(brl(reais(c.financiado)))]);L.push(['Pagamento',s.pago?'<span style="color:var(--ok)">Pago ✓</span>':'<span style="color:var(--red2);font-size:20px;font-weight:800">AGUARDANDO PAGAMENTO</span>']);L.push(['Pago na conta',(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—']);L.push(['Entrada',esc(brl(reais(c.resto)))])}
+ if(fin(s.forma)){L.push(['Financiado no banco',s.banco?bancoTag(s.banco):'— a informar']);L.push(['Valor liberado',esc(brl(reais(c.financiado)))]);L.push(['Pagamento',s.pago?'<span style="color:var(--ok)">Pago ✓</span>':'<span style="color:var(--red2);font-size:20px;font-weight:800">AGUARDANDO PAGAMENTO</span>']);L.push(['Recebe na conta',(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—']);L.push(['Entrada',esc(brl(reais(c.resto)))])}
  if(s.pix)L.push(['Dinheiro / Pix',esc(brl(s.pix))]);
  if(s.cartao)L.push(['Cartão',esc(brl(s.cartao))]);
  if(s.troca)L.push(['Troca',esc(brl(s.troca))+(s.trocaDesc?' — '+esc(s.trocaDesc):'')]);
@@ -572,7 +572,7 @@ function conta(){
  else if(c.falta>0){el.className='conf no';el.textContent=`Falta lançar ${brl(reais(c.falta))}`}
  else{el.className='conf no';el.textContent=`Passou ${brl(reais(-c.falta))} do valor`}
 }
-$('#vBanco').addEventListener('change',()=>{$('#vConta').value=contaPadrao($('#vBanco').value)});
+$('#vBanco').addEventListener('change',()=>{if(!$('#vConta').value.trim())$('#vConta').value=contaPadrao($('#vBanco').value)});
 ['#vValor','#vFinVal','#vPix','#vCartao','#vTroca','#vBol','#vBolN'].forEach(id=>$(id).addEventListener('input',conta));
 function opcoesTf(atual){
  const u=tfUsados(vendaId),lista=TF.filter(o=>!u.has(o.id)||o.id===atual);
@@ -582,7 +582,7 @@ function opcoesTf(atual){
 $('#vTf').onchange=()=>{
  const o=TF.find(x=>x.id===+$('#vTf').value);if(!o)return;
  forma='financiamento';segs();
- $('#vBanco').value=o.banco||'';$('#vConta').value=contaPadrao(o.banco);$('#vFinVal').value=vstr(o.financiado);
+ $('#vBanco').value=o.banco||'';if(!$('#vConta').value.trim())$('#vConta').value=contaPadrao(o.banco);$('#vFinVal').value=vstr(o.financiado);
  if(!$('#vCli').value.trim())$('#vCli').value=o.cliente;
  if(o.data)$('#vData').value=o.data;
  conta();$('#vValor').focus();
