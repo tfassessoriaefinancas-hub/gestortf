@@ -1255,3 +1255,6 @@ html body .tf-app .tf-partner-adjustments .tf-partner-additional > header span >
 .cw-facts dd.cw-facts-banks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .cw-facts dd.cw-facts-banks .cw-bank { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #1f2a35; }
 .cw-facts dd.cw-facts-banks .cw-bank img { width: 22px; height: 22px; border-radius: 5px; object-fit: contain; box-shadow: 0 0 0 1px #00000012; }
+/* Ilustrações 3D do card um pouco maiores (dez/2026). */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image]::after { width: 72px !important; height: 54px !important; top: 8px !important; right: 8px !important; filter: none !important; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 74px !important; }
