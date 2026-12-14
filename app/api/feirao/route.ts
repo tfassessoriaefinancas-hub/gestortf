@@ -73,13 +73,15 @@ async function garanteEstoqueInicial() {
 }
 
 // Financiamentos feitos pela TF para clientes da GG (parceiro GG Veículos no Gestão TF), para o Germano lançar as vendas.
+// Só os financiamentos do período do feirão (a partir do dia em que o estoque do feirão entrou no sistema), não o histórico todo da GG.
 async function financiamentosTf() {
   try {
+    const inicio = ((await read(K.seed)) || '2026-12-11').slice(0, 10);
     const rows = await env.DB.prepare(`SELECT o.id, o.bank, o.value_cents, o.financed_value_cents, o.vehicle_value_cents, o.installment_cents, o.term,
         o.operation_date, o.vehicle_name, o.vehicle_plate, o.status, c.name AS cliente
       FROM operations o JOIN clients c ON c.id=o.client_id JOIN partners p ON p.id=o.partner_id
-      WHERE o.deleted_at IS NULL AND lower(p.name)=lower(?) AND (lower(coalesce(o.category,'')) LIKE '%financ%' OR lower(coalesce(o.original_product,'')) LIKE '%financ%')
-      ORDER BY o.operation_date DESC, o.id DESC LIMIT 400`).bind('GG Veículos').all<Record<string, unknown>>();
+      WHERE o.deleted_at IS NULL AND lower(p.name)=lower(?) AND coalesce(o.operation_date,'')>=? AND (lower(coalesce(o.category,'')) LIKE '%financ%' OR lower(coalesce(o.original_product,'')) LIKE '%financ%')
+      ORDER BY o.operation_date DESC, o.id DESC LIMIT 400`).bind('GG Veículos', inicio).all<Record<string, unknown>>();
     const c = (v: unknown) => Math.round(Number(v) || 0) / 100;
     return rows.results.map(r => ({
       id: Number(r.id), cliente: str(r.cliente, 120), banco: str(r.bank, 60),
