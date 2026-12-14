@@ -61,7 +61,7 @@ header{background:#121212;color:#fff;padding:12px 16px 16px;position:sticky;top:
 <path d="M520 104L962 100" stroke="#e3140c" stroke-width="3" stroke-linecap="round" opacity=".9"/>
 <text x="392" y="178" fill="#fff" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="84" textLength="590" lengthAdjust="spacingAndGlyphs">VEICULOS</text>
 <text x="398" y="214" fill="#fff" font-family="Montserrat,sans-serif" font-weight="500" font-size="30" textLength="580" lengthAdjust="spacingAndGlyphs">QUALIDADE E PROCEDÊNCIA</text></svg>
-   <div class="stats"><div><b id="nDisp">–</b><span>vendas</span></div><div class="sTot"><b id="nVend">–</b><span>financiado</span></div></div>
+   <div class="stats"><div><b id="nDisp">–</b><span>vendas</span></div><div class="sTot"><b id="nVend">–</b><span>liberado</span></div></div>
    <button id="cad" aria-label="Área do dono da loja" title="Área do dono da loja"></button>
   </div>
   <div class="srch"><input id="q" type="search" placeholder="Buscar cliente, carro, placa ou banco…" autocomplete="off" aria-label="Buscar venda"><button id="limpa" aria-label="Limpar busca" hidden>×</button></div>
@@ -109,10 +109,15 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .placa i{background:#1747a6;color:#fff;font:700 11px/1 Inter;font-style:normal;text-align:center;padding:4px 0;letter-spacing:.2em}
 .placa b{font:800 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-align:center;padding:4px 14px 6px}
 .placa.no b{font-size:24px;color:#777;letter-spacing:.04em;padding:12px 14px}
-.c.fv{border-top:4px solid var(--red)}.c.fv .pic{aspect-ratio:16/9}
+.c.fv{border-top:4px solid var(--red)}.c.fv .pic{aspect-ratio:auto;height:120px}.c.fv .pic svg{width:auto;height:88%}.c.fv .cam{height:34px;padding:0 10px;font-size:12px;bottom:8px;right:8px}.c.fv .cam svg{width:16px;height:16px}
+.vg dd.ct{font:700 14px/1.2 Inter}.vg dd.ct .bko i{width:46px;height:28px}
 .ctop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .bk{display:inline-block;font:800 15px/1 Inter;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;letter-spacing:.02em}
 .bk.no{background:var(--soft);color:var(--mut);border:1px dashed var(--line)}
+.bko{display:inline-flex;align-items:center;gap:8px;font:700 15px/1 Inter}
+.bko i{display:grid;place-items:center;width:58px;height:34px;border-radius:8px;background:#fff;border:1px solid var(--line);padding:4px 6px}
+.bko i.on{border:0}
+.bko img{max-width:100%;max-height:100%;display:block}
 .dt{font-size:13px;color:var(--mut);font-weight:600}
 .c.fv .placa{min-width:0;margin-top:8px}.c.fv .placa b{font-size:30px;padding:3px 12px 4px}.c.fv .placa.no b{font-size:16px;padding:8px 12px}
 .cli{margin-top:10px;font-size:15px}.cli b{font-size:17px}.cli span{color:var(--mut);font-size:14px}
@@ -252,7 +257,7 @@ form textarea{min-height:80px}
    <div><label for="vData">Data da venda</label><input id="vData" type="date"></div>
   </div>
   <div class="g2">
-   <div><label for="vCli">Cliente</label><input id="vCli" placeholder="Nome do comprador"></div>
+   <div><label for="vCli">Cliente (no cartão aparece só o primeiro nome)</label><input id="vCli" placeholder="Nome do comprador"></div>
    <div><label for="vVend">Vendedor</label><input id="vVend" list="vends" placeholder="Quem vendeu"></div>
   </div>
   <div class="g2">
@@ -265,12 +270,10 @@ form textarea{min-height:80px}
   <div id="vFin" class="bx">
    <div class="g2">
     <div><label for="vBanco">Banco</label><input id="vBanco" list="bancos" placeholder="Ex.: Santander, Itaú, BV"></div>
-    <div><label for="vFinVal">Valor liberado / financiado (R$)</label><input id="vFinVal" inputmode="decimal" placeholder="Ex.: 56.820"></div>
+    <div><label for="vFinVal">Valor liberado (R$)</label><input id="vFinVal" inputmode="decimal" placeholder="Ex.: 56.820"></div>
    </div>
-   <div class="g2">
-    <div><label for="vParcN">Parcelas</label><input id="vParcN" inputmode="numeric" placeholder="Ex.: 48"></div>
-    <div><label for="vParc">Valor da parcela (R$)</label><input id="vParc" inputmode="decimal" placeholder="Ex.: 1.166,65"></div>
-   </div>
+   <label for="vConta">Pago na conta</label><input id="vConta" list="bancos" placeholder="Ex.: C6 Bank">
+   <div class="fy" style="font-size:13px">Santander paga na conta do Santander; os demais bancos (C6, BV, Itaú…) pagam na conta do C6.</div>
   </div>
   <div class="falta" id="vResto"></div>
   <span class="lb">Como o cliente pagou <span id="vRestoTit">o valor</span> (controle da loja, opcional)</span>
@@ -379,6 +382,14 @@ const svg=(c)=>`<svg viewBox="0 0 300 120" aria-hidden="true"><defs><linearGradi
 const pic=v=>v.foto?`<img src="${esc(v.foto)}" alt="">`:svg(v.corpo);
 const placa=p=>{const t=plateTxt(p);return t?`<span class="placa"><i>BRASIL</i><b>${esc(t)}</b></span>`:`<span class="placa no"><i>BRASIL</i><b>SEM PLACA</b></span>`};
 
+/* logomarcas dos bancos (mesmos arquivos SVG do Gestão TF) */
+const BANCOS=[['001','Banco do Brasil','#2457a6'],['003','Banco da Amazônia','#187a46'],['004','Banco do Nordeste','#16764a'],['033','Santander','#e22b2b'],['041','Banrisul','#2b65a7'],['070','BRB','#1b6e9d'],['077','Inter','#f26c21'],['104','Caixa','#1664a5'],['237','Bradesco','#b41d3a'],['260','Nubank','#820ad1'],['290','PagBank','#00a868'],['318','BMG','#df1683'],['336','C6 Bank','#111111'],['341','Itaú','#ec7000'],['389','Mercantil','#123f8c'],['422','Safra','#a50000'],['623','PAN','#00a6df'],['655','BV','#1677d2'],['707','Daycoval','#1e5ca8'],['748','Sicredi','#168344'],['756','Sicoob','#008c45']];
+const LOGO_BRANCA=new Set(['077','237','290','318','336','341','422','707']);
+function bancoInfo(t){const raw=String(t||''),cod=raw.match(/^\d{3}/)?.[0];if(cod)return BANCOS.find(b=>b[0]===cod);const n=' '+norm(raw).replace(/\bbanco\b/g,' ').replace(/[^a-z0-9]+/g,' ')+' ';return BANCOS.find(b=>n.includes(' '+norm(b[1]).replace(/\bbanco\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim()+' '))}
+function bancoTag(t){if(!t)return'<span class="bk no">Banco a informar</span>';const b=bancoInfo(t);if(!b)return`<span class="bk">${esc(t)}</span>`;const w=LOGO_BRANCA.has(b[0]);return`<span class="bko"><i class="${w?'on':''}" style="${w?'background:'+b[2]:''}"><img src="/bank-logos/${b[0]}.svg" alt="" width="46" height="26"></i>${esc(String(t).replace(/^\d{3}\s*[—-]\s*/,''))}</span>`}
+const contaPadrao=b=>!b?'':/santander/i.test(b)?'Santander':'C6 Bank';
+const primeiroNome=n=>{const p=String(n||'').trim().split(/\s+/)[0]||'';return p?p.charAt(0).toUpperCase()+p.slice(1).toLowerCase():''};
+
 /* o estoque vem só do servidor, depois da senha */
 
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -413,14 +424,14 @@ function lista(){
 }
 function card(v){
  const s=v.venda||{},c=contas(s,v.preco),f=faltando(v);
- const parc=s.parcelas&&s.parcela?`${s.parcelas}x ${brl(s.parcela)}`:s.parcelas?`${s.parcelas}x`:'';
+ const conta=s.conta||contaPadrao(s.banco);
  return `<article class="c fv" data-id="${esc(v.id)}">
   <div class="pw"><button class="pic" data-a="ver" aria-label="Abrir ficha de ${esc(v.nome)}">${pic(v)}</button>${admin?`<button class="cam" data-a="foto">${CAM}${v.foto?'Trocar foto':'Tirar foto'}</button>`:''}</div>${v.foto?'':'<span class="ref">imagem de referência</span>'}
-  <div class="info"><div class="ctop">${s.banco?`<span class="bk">${esc(s.banco)}</span>`:'<span class="bk no">Banco a informar</span>'}<span class="dt">${esc(formaTxt(s.forma))}${s.data?' • '+esc(dataBR(s.data)):''}</span></div>
+  <div class="info"><div class="ctop">${bancoTag(s.banco)}<span class="dt">${esc(formaTxt(s.forma))}${s.data?' • '+esc(dataBR(s.data)):''}</span></div>
   <h3 class="nm">${esc(v.nome)}</h3><div class="yr">${esc(v.ano||'Ano não informado')}</div>${placa(v.placa)}
-  <div class="cli"><b>${esc(s.cliente||'Cliente a informar')}</b>${s.tel?`<br><span>${esc(s.tel)}</span>`:''}</div>
+  <div class="cli"><span>Cliente:</span> <b>${esc(primeiroNome(s.cliente)||'a informar')}</b>${s.tel?`<br><span>${esc(s.tel)}</span>`:''}</div>
   <dl class="vg"><div><dt>Valor do veículo</dt><dd>${esc(brl(reais(c.valor)))}</dd></div><div><dt>Entrada</dt><dd>${esc(brl(reais(c.resto)))}</dd></div>
-   <div class="fin"><dt>${s.forma==='consignado'?'Valor liberado':'Valor financiado'}</dt><dd>${esc(brl(reais(c.financiado)))}</dd></div>${parc?`<div><dt>Parcelas</dt><dd>${esc(parc)}</dd></div>`:''}</dl>
+   <div class="fin"><dt>Valor liberado</dt><dd>${esc(brl(reais(c.financiado)))}</dd></div><div><dt>Pago na conta</dt><dd class="ct">${conta?bancoTag(conta):'—'}</dd></div></dl>
   ${f.length?`<span class="pend">Falta informar: ${esc(f.join(', '))}</span>`:''}</div>
   <div class="acts"><button data-a="ver">Ver ficha</button>${admin?'<button class="vd" data-a="vend">Editar venda</button>':''}</div>
  </article>`;
@@ -431,7 +442,7 @@ function resumo(){
  const T=vs.reduce((a,v)=>{const c=contas(v.venda||{},v.preco);a.valor+=c.valor;a.fin+=c.financiado;a.ent+=c.resto;return a},{valor:0,fin:0,ent:0});
  const pb={};vs.forEach(v=>{const n=v.venda?.banco||'Banco a informar';pb[n]=(pb[n]||0)+1});
  const ps=Object.entries(pb).sort((a,b)=>b[1]-a[1]),mx=ps[0][1];
- el.innerHTML=`<div class="rg"><div><b>${vs.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(reais(T.valor)))}</b><span>valor dos veículos</span></div><div><b>${esc(brl(reais(T.ent)))}</b><span>entradas</span></div><div><b>${esc(brl(reais(T.fin)))}</b><span>financiado / liberado</span></div></div>
+ el.innerHTML=`<div class="rg"><div><b>${vs.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(reais(T.valor)))}</b><span>valor dos veículos</span></div><div><b>${esc(brl(reais(T.ent)))}</b><span>entradas</span></div><div><b>${esc(brl(reais(T.fin)))}</b><span>valor liberado</span></div></div>
  <div class="rv">${ps.map(([n,c])=>`<div><span>${esc(n)}</span><i style="width:${Math.max(6,c/mx*100)}%"></i><b>${c}</b></div>`).join('')}</div>
  <div class="rf" style="margin-top:12px"><button class="rbtn pr" id="abreRel">Relatório de vendas</button>${tfPend().length?`<button class="rbtn" id="abreRel2" style="border-color:#1747a6;color:#1747a6">${tfPend().length} financiamento(s) TF para lançar</button>`:''}</div>`;
 }
@@ -516,12 +527,12 @@ function contas(s,preco){
 }
 function detalheVenda(v){
  const s=v.venda||{},c=contas(s,v.preco),L=[];
- L.push(['Cliente',esc(s.cliente||'— a informar')]);
+ L.push(['Cliente',esc(primeiroNome(s.cliente)||'— a informar')]);
  if(s.cpf)L.push(['CPF',esc(s.cpf)]);if(s.tel)L.push(['Telefone',esc(s.tel)]);if(s.nasc)L.push(['Nascimento',esc(dataBR(s.nasc))]);
  if(s.data)L.push(['Data da venda',esc(dataBR(s.data))]);
  L.push(['Valor da venda',esc(brl(reais(c.valor)))]);
  L.push(['Forma',esc(formaTxt(s.forma)||'—')]);
- if(fin(s.forma)){L.push(['Banco',esc(s.banco||'— a informar')]);L.push([s.forma==='consignado'?'Valor liberado':'Valor financiado',esc(brl(reais(c.financiado)))]);L.push(['Entrada',esc(brl(reais(c.resto)))]);if(s.parcelas)L.push(['Parcelas',esc(s.parcelas+'x'+(s.parcela?' de '+brl(s.parcela):''))])}
+ if(fin(s.forma)){L.push(['Banco',s.banco?bancoTag(s.banco):'— a informar']);L.push(['Valor liberado',esc(brl(reais(c.financiado)))]);L.push(['Pago na conta',(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—']);L.push(['Entrada',esc(brl(reais(c.resto)))])}
  if(s.pix)L.push(['Dinheiro / Pix',esc(brl(s.pix))]);
  if(s.cartao)L.push(['Cartão',esc(brl(s.cartao))]);
  if(s.troca)L.push(['Troca',esc(brl(s.troca))+(s.trocaDesc?' — '+esc(s.trocaDesc):'')]);
@@ -551,6 +562,7 @@ function conta(){
  else if(c.falta>0){el.className='conf no';el.textContent=`Falta lançar ${brl(reais(c.falta))}`}
  else{el.className='conf no';el.textContent=`Passou ${brl(reais(-c.falta))} do valor`}
 }
+$('#vBanco').addEventListener('change',()=>{$('#vConta').value=contaPadrao($('#vBanco').value)});
 ['#vValor','#vFinVal','#vPix','#vCartao','#vTroca','#vBol','#vBolN'].forEach(id=>$(id).addEventListener('input',conta));
 function opcoesTf(atual){
  const u=tfUsados(vendaId),lista=TF.filter(o=>!u.has(o.id)||o.id===atual);
@@ -560,7 +572,7 @@ function opcoesTf(atual){
 $('#vTf').onchange=()=>{
  const o=TF.find(x=>x.id===+$('#vTf').value);if(!o)return;
  forma='financiamento';segs();
- $('#vBanco').value=o.banco||'';$('#vFinVal').value=vstr(o.financiado);
+ $('#vBanco').value=o.banco||'';$('#vConta').value=contaPadrao(o.banco);$('#vFinVal').value=vstr(o.financiado);
  if(!$('#vCli').value.trim())$('#vCli').value=o.cliente;
  if(o.data)$('#vData').value=o.data;
  conta();$('#vValor').focus();
@@ -570,7 +582,7 @@ function vendaForm(v,op){
  $('#vTit').textContent=v.vendido?'Editar venda':'Cadastrar nova venda';
  $('#vNome').textContent=v.vendido&&!fin(s.forma)?'Esta venda estava como '+formaTxt(s.forma)+'. Ao salvar, entra como venda financiada.':'';
  $('#vVNome').value=/a informar/i.test(v.nome)?'':v.nome||'';$('#vVAno').value=v.ano||'';$('#vVPlaca').value=v.placa||'';
- $('#vCpf').value=s.cpf||'';$('#vTel').value=s.tel||'';$('#vNasc').value=s.nasc||'';$('#vParcN').value=s.parcelas||'';$('#vParc').value=vstr(s.parcela);
+ $('#vCpf').value=s.cpf||'';$('#vTel').value=s.tel||'';$('#vNasc').value=s.nasc||'';$('#vConta').value=s.conta||contaPadrao(s.banco);
  opcoesTf(op?op.id:s.tfOp||null);
  $('#vVend').value=s.vendedor||'';$('#vBanco').value=s.banco||'';
  const c=contas(s,v.preco);
@@ -585,14 +597,14 @@ function vendaForm(v,op){
 $('#fv').onsubmit=async e=>{
  e.preventDefault();if(!admin)return;
  const v=byId(vendaId)||vendaNovo;if(!v)return;
- const vend=$('#vVend').value.trim(),f=fin(forma),op=+$('#vTf').value||null;
+ const vend=$('#vVend').value.trim(),f=fin(forma),op=+$('#vTf').value||null,s0=v.venda||{};
  const vnome=$('#vVNome').value.trim();if(!vnome){$('#vMsg').textContent='Informe o nome do veículo.';return}
  if(!vnum($('#vValor').value)&&!v.preco){$('#vMsg').textContent='Informe o valor do veículo.';return}
  const venda={vendedor:vend,forma:forma||'avista',banco:f?$('#vBanco').value.trim():'',valor:vnum($('#vValor').value)||v.preco,financiado:f?vnum($('#vFinVal').value):0,
   pix:vnum($('#vPix').value),cartao:vnum($('#vCartao').value),troca:vnum($('#vTroca').value),trocaDesc:$('#vTrocaD').value.trim(),
   boleto:vnum($('#vBol').value),boletoParc:parseInt($('#vBolN').value)||0,repasse:vnum($('#vRep').value),repasseDesc:$('#vRepD').value.trim(),
   tfOp:op,tf:!!op,data:$('#vData').value,cliente:$('#vCli').value.trim(),obs:$('#vObs').value.trim(),ts:v.venda?.ts||Date.now(),
-  cpf:$('#vCpf').value.trim(),tel:$('#vTel').value.trim(),nasc:$('#vNasc').value,parcelas:f?parseInt($('#vParcN').value)||0:0,parcela:f?vnum($('#vParc').value):0};
+  cpf:$('#vCpf').value.trim(),tel:$('#vTel').value.trim(),nasc:$('#vNasc').value,parcelas:s0.parcelas||0,parcela:s0.parcela||0,conta:$('#vConta').value.trim()};
  if(f&&venda.financiado>venda.valor){$('#vMsg').textContent='O valor financiado não pode ser maior que o valor da venda.';return}
  const bk=byId(v.id)?{...v}:null,novo=!v.vendido;
  $('#ovV').classList.remove('on');
@@ -636,7 +648,7 @@ function relatorio(){
  const linhas=r.map(v=>{const s=v.venda||{},c=contas(s,v.preco);
   const lin={valor:reais(c.valor),financiado:reais(c.financiado),resto:fin(s.forma)?reais(c.resto):0,pix:s.pix||0,cartao:s.cartao||0,troca:s.troca||0,boleto:s.boleto||0,falta:reais(c.falta),repasse:s.repasse||0};
   Object.keys(T).forEach(k=>T[k]+=lin[k]);
-  return`<tr><td>${esc(dataBR(s.data)||'—')}</td><td class="v">${esc(v.nome)}${s.tf?'<span class="tfb">TF</span>':''}${plateTxt(v.placa)?'<br><small style="color:var(--mut)">'+esc(plateTxt(v.placa))+'</small>':''}</td><td class="v">${esc(s.cliente||'—')}</td><td>${esc(s.vendedor||'—')}</td>
+  return`<tr><td>${esc(dataBR(s.data)||'—')}</td><td class="v">${esc(v.nome)}${s.tf?'<span class="tfb">TF</span>':''}${plateTxt(v.placa)?'<br><small style="color:var(--mut)">'+esc(plateTxt(v.placa))+'</small>':''}</td><td class="v">${esc(primeiroNome(s.cliente)||'—')}</td><td>${esc(s.vendedor||'—')}</td>
   <td>${m(lin.valor)}</td><td>${esc((s.banco||'—')+(s.forma==='financiamento'?'':' • '+formaTxt(s.forma)))}</td><td>${m(lin.financiado)}</td><td>${m(lin.resto)}</td><td>${m(lin.pix)}</td><td>${m(lin.cartao)}</td><td>${m(lin.troca)}</td><td>${lin.boleto?brl(lin.boleto)+(s.boletoParc?` <small>(${s.boletoParc}x)</small>`:''):'—'}</td>
   <td class="${lin.falta?'neg':''}">${lin.falta?brl(lin.falta):'✓'}</td><td>${m(lin.repasse)}</td></tr>`}).join('');
  const nTf=r.filter(v=>v.venda?.tf).length,pend=tfPend();
@@ -645,8 +657,8 @@ function relatorio(){
  <div class="rf noprint"><select id="rPer"><option value="todos">Todo o período</option>${meses.map(x=>`<option value="${x}"${x===rPer?' selected':''}>${esc(nomeMes(x))}</option>`).join('')}</select>
   <select id="rTipo"><option value="todas">Todas as vendas</option><option value="tf"${rTipo==='tf'?' selected':''}>Financiadas pela TF</option><option value="loja"${rTipo==='loja'?' selected':''}>Sem a TF</option></select>
   <button id="rPrint">Imprimir / PDF</button><button id="rSenha" style="margin-left:auto">Trocar senha</button></div>
- <div class="rg" style="margin-top:14px"><div><b>${r.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(T.valor))}</b><span>total vendido</span></div><div><b>${esc(brl(T.financiado))}</b><span>liberado pelos bancos</span></div><div><b>${esc(brl(T.pix+T.cartao))}</b><span>Pix/dinheiro + cartão</span></div><div><b>${esc(brl(T.boleto))}</b><span>no boleto da loja</span></div><div><b>${nTf}</b><span>financiados pela TF</span></div></div>
- <div class="rsc"><table class="rt"><thead><tr><th>Data</th><th>Veículo</th><th>Cliente</th><th>Vendedor</th><th>Valor veículo</th><th>Banco / forma</th><th>Financiado</th><th>Entrada</th><th>Pix/dinheiro</th><th>Cartão</th><th>Troca</th><th>Boleto loja</th><th>Falta lançar</th><th>Repasse</th></tr></thead>
+ <div class="rg" style="margin-top:14px"><div><b>${r.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(T.valor))}</b><span>total vendido</span></div><div><b>${esc(brl(T.financiado))}</b><span>valor liberado</span></div><div><b>${esc(brl(T.pix+T.cartao))}</b><span>Pix/dinheiro + cartão</span></div><div><b>${esc(brl(T.boleto))}</b><span>no boleto da loja</span></div><div><b>${nTf}</b><span>financiados pela TF</span></div></div>
+ <div class="rsc"><table class="rt"><thead><tr><th>Data</th><th>Veículo</th><th>Cliente</th><th>Vendedor</th><th>Valor veículo</th><th>Banco / forma</th><th>Valor liberado</th><th>Entrada</th><th>Pix/dinheiro</th><th>Cartão</th><th>Troca</th><th>Boleto loja</th><th>Falta lançar</th><th>Repasse</th></tr></thead>
  <tbody>${linhas||'<tr><td colspan="14" style="text-align:center;padding:24px;color:var(--mut)">Nenhuma venda neste período.</td></tr>'}</tbody>
  ${r.length?`<tfoot><tr><td colspan="4">Total (${r.length})</td><td>${brl(T.valor)}</td><td></td><td>${brl(T.financiado)}</td><td>${brl(T.resto)}</td><td>${brl(T.pix)}</td><td>${brl(T.cartao)}</td><td>${brl(T.troca)}</td><td>${brl(T.boleto)}</td><td class="${T.falta?'neg':''}">${T.falta?brl(T.falta):'✓'}</td><td>${brl(T.repasse)}</td></tr></tfoot>`:''}</table></div>
  ${pend.length?`<h3 class="big noprint" style="font-size:24px;margin:20px 0 0">Financiamentos da TF sem venda lançada (${pend.length})</h3><p class="fy noprint" style="margin:2px 0 0;font-size:14px">Clientes da GG financiados pela TF. Toque em Lançar venda para completar com o valor do carro e como o cliente pagou o restante.</p>
