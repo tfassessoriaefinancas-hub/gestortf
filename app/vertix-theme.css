@@ -1,0 +1,202 @@
+/*
+  Visual "bento" (dez/2026): fundo claro, cartões brancos bem arredondados, menu em pílulas no topo,
+  destaque verde, tons pastel e botões em pílula azul-acinzentado suave. Sem preto, sem cinza-chumbo, sem vermelho.
+  Carregado por último para valer em todos os módulos.
+*/
+.tf-app.tf-clean.tf-ui-refined {
+  --vx-bg: #f2f4f6;
+  --vx-card: #ffffff;
+  --vx-line: #e8ebef;
+  --vx-ink: #1f2a35;
+  --vx-muted: #6b7681;
+  --vx-green: #2b8a5c;
+  --vx-green-dark: #1f6e48;
+  --vx-green-soft: #e7f3ec;
+  --vx-btn: #6f8dab;
+  --vx-btn-hover: #5f7f9e;
+  --vx-btn-soft: #e6edf4;
+  --vx-btn-soft-ink: #3f5d7a;
+  --vx-radius: 22px;
+  background: var(--vx-bg) !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-main { background: var(--vx-bg) !important; }
+
+/* ---------- Barra do topo: tudo em pílulas brancas ---------- */
+.tf-app.tf-clean.tf-ui-refined .tf-top {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important;
+  gap: 12px !important; padding-top: 14px !important; padding-bottom: 6px !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-top .tf-launcher-home {
+  background: var(--vx-card) !important; border: 1px solid var(--vx-line) !important; border-radius: 999px !important;
+  padding: 6px 16px 6px 6px !important; box-shadow: 0 1px 2px #1f2a350a !important; flex: none;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-top .tf-header-logo { border-radius: 50% !important; overflow: hidden; }
+.tf-app.tf-clean.tf-ui-refined .tf-vx-nav {
+  display: flex; align-items: center; gap: 2px; padding: 5px; flex: none;
+  background: var(--vx-card); border: 1px solid var(--vx-line); border-radius: 999px; box-shadow: 0 1px 2px #1f2a350a;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-vx-nav button {
+  border: 0 !important; background: transparent !important; color: #4f5b66 !important; box-shadow: none !important;
+  width: auto !important; height: auto !important; min-width: 0 !important; display: inline-flex !important; align-items: center;
+  padding: 8px 14px !important; min-height: 0 !important; border-radius: 999px !important; font-size: 13.5px !important; font-weight: 650 !important;
+  cursor: pointer; white-space: nowrap; transition: background .15s, color .15s;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-vx-nav button:hover { background: #f2f4f6 !important; color: var(--vx-ink) !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-vx-nav button.is-active { background: var(--vx-green) !important; color: #fff !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-top > label {
+  background: var(--vx-card) !important; border: 1px solid var(--vx-line) !important; border-radius: 999px !important;
+  box-shadow: 0 1px 2px #1f2a350a !important; min-width: 180px;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-top > div > button:not(.tf-primary) {
+  background: var(--vx-card) !important; border: 1px solid var(--vx-line) !important; border-radius: 999px !important; box-shadow: 0 1px 2px #1f2a350a !important;
+}
+@media (max-width: 1279px) { .tf-app.tf-clean.tf-ui-refined .tf-vx-nav { display: none; } }
+
+/* ---------- Botões ---------- */
+.tf-app.tf-clean.tf-ui-refined .tf-primary,
+.tf-app.tf-clean.tf-ui-refined .tf-main-action {
+  background: var(--vx-btn) !important; color: #fff !important; border: 0 !important; border-radius: 999px !important;
+  box-shadow: 0 6px 16px -10px #3f5d7a !important; font-weight: 700 !important; background-image: none !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-primary:hover,
+.tf-app.tf-clean.tf-ui-refined .tf-main-action:hover { background: var(--vx-btn-hover) !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-secondary {
+  background: var(--vx-btn-soft) !important; color: var(--vx-btn-soft-ink) !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-filters, .tf-kanban-tools, .cw-bar) button:not(.tf-primary) { border-radius: 999px !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-filters, .tf-kanban-tools, .cw-bar, .tf-period-picker) :is(button.active, button.is-active, [aria-pressed="true"], [aria-selected="true"], label.active) {
+  background: var(--vx-green) !important; color: #fff !important; border-color: var(--vx-green) !important;
+}
+.tf-app.tf-clean.tf-ui-refined .cw-cat-tab { border-radius: 999px !important; }
+.tf-app.tf-clean.tf-ui-refined .cw-cat-tab.active { background: var(--vx-green) !important; color: #fff !important; border-color: var(--vx-green) !important; }
+.tf-app.tf-clean.tf-ui-refined .cw-cat-tab.active * { color: #fff !important; }
+
+/* ---------- Título de cada módulo ---------- */
+.tf-app.tf-clean.tf-ui-refined .tf-title h1,
+.tf-app.tf-clean.tf-ui-refined .tf-fc-hero h1 {
+  font-family: var(--font-ui), system-ui, sans-serif !important; font-size: 36px !important; font-weight: 800 !important;
+  letter-spacing: -.9px !important; color: var(--vx-ink) !important; line-height: 1.1 !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-title :is(small, .tf-eyebrow) { color: #9b7a45 !important; letter-spacing: .3px !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-title p { color: var(--vx-muted) !important; }
+
+/* ---------- Cartões e painéis ---------- */
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(
+  .tf-panel, .tf-metric, .tf-kpi-navigate, .tf-result-card, .tf-executive-chart, .tf-partner-executive, .tf-service-band,
+  .tf-operation-board, .tf-scheduled-board, .tf-production-operation-group, .tf-report-filters, .tf-bank-toolbar,
+  .tf-fc-panel, .tf-fc-reference, .tf-production-controls, .tf-command-hero, .tf-client-list
+) {
+  background: var(--vx-card) !important; border: 1px solid var(--vx-line) !important; border-radius: var(--vx-radius) !important;
+  box-shadow: 0 1px 2px #1f2a350a !important; background-image: none !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-panel-title h2,
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-panel h2 { font-size: 17px !important; font-weight: 800 !important; color: var(--vx-ink) !important; letter-spacing: -.2px !important; font-family: var(--font-ui), system-ui, sans-serif !important; }
+
+/* Indicadores em tons pastel intercalados (bege, azul, lilás, verde) */
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-metric, .tf-kpi-navigate) { border-color: transparent !important; box-shadow: none !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-metric, .tf-kpi-navigate):nth-of-type(4n+1) { background: #f6eee1 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-metric, .tf-kpi-navigate):nth-of-type(4n+2) { background: #e8f0f8 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-metric, .tf-kpi-navigate):nth-of-type(4n+3) { background: #efeaf7 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-metric, .tf-kpi-navigate):nth-of-type(4n+4) { background: #e7f3ec !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-metric, .tf-kpi-navigate) strong { color: var(--vx-ink) !important; font-weight: 800 !important; letter-spacing: -.4px; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-metric, .tf-kpi-navigate) > i,
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-metric, .tf-kpi-navigate) > span:first-child > i { background: #ffffffb3 !important; border-radius: 12px !important; }
+
+/* Topo do Painel de Gestão: em vez do degradê cinza, um cartão verde de destaque */
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-command-hero {
+  background: radial-gradient(120% 90% at 90% 0%, #a8e6c3 0%, transparent 40%), linear-gradient(135deg, #3fa572 0%, #2b8a5c 55%, #1f6e48 100%) !important;
+  border: 0 !important; color: #fff !important; box-shadow: 0 18px 40px -24px #1f6e48 !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-command-hero * { color: #fff !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-command-hero :is(small, p) { color: #e3f7ec !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-home-activity-alert { border-radius: var(--vx-radius) !important; background: #efeaf7 !important; border: 0 !important; box-shadow: none !important; background-image: none !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-home-activity-alert * { color: #3c2f5e !important; }
+
+/* ---------- Tabelas e listas ---------- */
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace table { border-collapse: separate !important; border-spacing: 0 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace thead th {
+  background: #f6f7f9 !important; color: #7b8691 !important; font-size: 12px !important; font-weight: 700 !important; border: 0 !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace thead th:first-child { border-radius: 12px 0 0 12px !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace thead th:last-child { border-radius: 0 12px 12px 0 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace tbody td { border-bottom: 1px solid #f0f2f5 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-client-row, .tf-op-row, .cw-item) { border-radius: 14px !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-client-row, .tf-op-row, .cw-item):hover { background: #f7faf8 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-client-row, .tf-op-row, .cw-item).active,
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace .cw-item[aria-selected="true"] { background: var(--vx-green-soft) !important; }
+
+/* ---------- Campos ---------- */
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) {
+  border-radius: 12px !important; border-color: #e2e6eb !important; background-color: #f8f9fb !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(input, select, textarea):focus { border-color: #8fc7a8 !important; box-shadow: 0 0 0 3px #2b8a5c1f !important; outline: none !important; }
+
+/* ---------- Kanban ---------- */
+.tf-app.tf-clean.tf-ui-refined .tf-kanban > article {
+  background: #ffffffb8 !important; border: 1px solid var(--vx-line) !important; border-radius: 24px !important; box-shadow: none !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-deal-card {
+  border-radius: 18px !important; border: 1px solid var(--vx-line) !important; background: #fff !important; box-shadow: 0 1px 2px #1f2a350d !important;
+}
+.tf-app.tf-clean.tf-ui-refined .tf-kanban .tf-deal-card:hover { border-color: #b9dcc8 !important; box-shadow: 0 10px 22px -16px #1f6e48 !important; }
+
+/* ---------- Agenda ---------- */
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace article.type-tarefa,
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace article.overdue { border-radius: 18px !important; }
+
+/* ---------- Janelas (modais) com fundo claro, nunca preto ---------- */
+.tf-app.tf-clean.tf-ui-refined .tf-modal-back { background: #e9edf1b3 !important; backdrop-filter: blur(6px) !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-modal { border-radius: 26px !important; border: 1px solid var(--vx-line) !important; box-shadow: 0 30px 60px -30px #1f2a3540 !important; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 640px) {
+  .tf-app.tf-clean.tf-ui-refined .tf-title h1, .tf-app.tf-clean.tf-ui-refined .tf-fc-hero h1 { font-size: 28px !important; }
+  .tf-app.tf-clean.tf-ui-refined { --vx-radius: 20px; }
+}
+
+/* Botões que ainda vinham escuros ou azul forte */
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace button:is([style*="#111"], [style*="#000"]),
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace :is(.tf-posvenda, [class*="post"]) button.active { background: var(--vx-green) !important; color: #fff !important; border-color: var(--vx-green) !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-module-workspace article :is(button.done, button.complete, button[class*="conclu"]) { background: var(--vx-green) !important; color: #fff !important; border: 0 !important; border-radius: 999px !important; }
+
+/* Agenda: tira o azul forte, segue o verde do sistema */
+.tf-app.tf-clean.tf-ui-refined #tf-activity-filters button { border-radius: 999px !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-activity-filters button.active { background: var(--vx-green) !important; border-color: var(--vx-green) !important; color: #fff !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-activity-list > article { border-radius: 18px !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-activity-list > article > footer button { border-radius: 999px !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-activity-list > article > footer button:first-child:not(.danger) { background: var(--vx-green) !important; border-color: var(--vx-green) !important; color: #fff !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-activity-summary > article { border-radius: var(--vx-radius) !important; border: 0 !important; box-shadow: none !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-activity-summary > article:nth-child(1) { background: #e8f0f8 !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-activity-summary > article:nth-child(2) { background: #f6eee1 !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-activity-summary > article:nth-child(3) { background: #e7f3ec !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-kpi-strip > article { border-radius: var(--vx-radius) !important; border: 1px solid var(--vx-line) !important; border-top: 1px solid var(--vx-line) !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-filters button.active { background: var(--vx-green) !important; border-color: var(--vx-green) !important; color: #fff !important; }
+
+/* Topo em uma linha só no computador */
+@media (min-width: 1280px) {
+  .tf-app.tf-clean.tf-ui-refined .tf-top { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-top > label { flex: 1 1 200px !important; min-width: 150px !important; width: auto !important; max-width: none !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-top > div { flex: none !important; display: flex !important; align-items: center !important; gap: 8px !important; margin-left: 0 !important; }
+}
+
+/* Aviso de retornos do dia: cartão lilás suave em vez da caixa com borda vermelha */
+.tf-app.tf-clean.tf-ui-refined .tf-return-alert { background: #efeaf7 !important; border: 0 !important; border-radius: var(--vx-radius) !important; box-shadow: none !important; background-image: none !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-return-alert * { color: #3c2f5e !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-return-alert::before, .tf-app.tf-clean.tf-ui-refined .tf-return-alert::after { display: none !important; }
+
+/* Ajustes finos */
+.tf-app.tf-clean.tf-ui-refined #tf-module-workspace .tf-filters button.active,
+.tf-app.tf-clean.tf-ui-refined #tf-module-workspace .tf-filters button.active * { background-color: var(--vx-green) !important; border-color: var(--vx-green) !important; color: #fff !important; background-image: none !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-module-workspace .tf-filters button.active * { background-color: transparent !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-module-workspace .tf-bank-open { background: var(--vx-btn-soft) !important; color: var(--vx-btn-soft-ink) !important; border: 0 !important; border-radius: 999px !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-module-workspace .tf-bank-open svg { color: var(--vx-btn-soft-ink) !important; }
+.tf-app.tf-clean.tf-ui-refined #tf-module-workspace .tf-fc-section-title > span { background: var(--vx-green) !important; border-radius: 12px !important; }
+
+/* Início: textos do cartão verde sempre claros */
+.tf-app.tf-clean.tf-ui-refined .tf-vx-hero p, .tf-app.tf-clean.tf-ui-refined .tf-vx-hero em { color: #ecfbf2 !important; }
+.tf-app.tf-clean.tf-ui-refined .tf-vx-hero strong, .tf-app.tf-clean.tf-ui-refined .tf-vx-chip { color: #fff !important; }
+@media (max-width: 700px) {
+  .tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-command-hero { padding: 18px 18px 20px !important; min-height: 0 !important; height: auto !important; overflow: visible !important; }
+  .tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-command-hero h1 { display: block !important; font-size: 26px !important; margin: 4px 0 !important; }
+}
+

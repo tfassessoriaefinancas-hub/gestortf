@@ -736,6 +736,7 @@ export default function Dashboard({
       <section className="tf-main">
         <header className="tf-top">
           <button type="button" className="tf-launcher-home" aria-label="Voltar à central de módulos" onClick={()=>{setView("inicio");setMobileMenu(false)}}><i className="tf-header-logo"><img src="/tf-emblem.png" alt="" width={418} height={429}/></i><span className="tf-brand-name"><b>Gestão TF</b><small>Assessoria &amp; Finanças</small></span></button>
+          <nav className="tf-vx-nav" aria-label="Módulos principais">{([["inicio","Início"],["atendimento","Atendimento"],["carteira","Carteira"],["clientes","Clientes"],["producao","Produção"],["financeiro","Financeiro"],["compromissos","Agenda"]] as [View,string][]).filter(([id])=>id==="inicio"||can(id)).map(([id,label])=><button key={id} type="button" className={view===id?"is-active":undefined} aria-current={view===id?"page":undefined} onClick={()=>{setView(id);setMobileMenu(false);window.scrollTo(0,0)}}>{label}</button>)}</nav>
           <label>
             <Search />
             <input
@@ -767,7 +768,7 @@ export default function Dashboard({
           </button>
         </div>
         <div className="tf-content">
-          {view === "inicio" && <CleanHome name={user.name} stats={{clients:allClients.length,active:deals.filter(deal=>deal.stage!=="finalizado").length,agenda:dueActivities.length,monthValue:total,monthCount:currentMonthOps.length}} modules={[
+          {view === "inicio" && <CleanHome name={user.name} operations={allOps} stats={{clients:allClients.length,active:deals.filter(deal=>deal.stage!=="finalizado").length,agenda:dueActivities.length,monthValue:total,monthCount:currentMonthOps.length}} modules={[
             ...(can("inicio")?[{id:"numeros",icon:ChartNoAxesCombined,label:"Painel de Gestão"}]:[]),
             ...menu.filter(([id])=>id!=="inicio"&&can(id)).map(([id,icon,label])=>({id,icon,label})),
             ...(user.role==="admin"?[{id:"usuarios",icon:UserRoundCog,label:"Usuários e acessos"}]:[])
