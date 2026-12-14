@@ -6,6 +6,10 @@ import { getTfAccess, hasTfPermission } from '../../../chatgpt-auth';
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store, no-cache, must-revalidate','pragma':'no-cache'}});
 
 export async function GET(request:Request){
+  try{return await loadCrmData(request);}catch(error){console.error('crm/data',error);return json({error:'Falha ao carregar os dados.',detail:error instanceof Error?error.message.slice(0,300):String(error).slice(0,300)},500);}
+}
+
+async function loadCrmData(request:Request){
   const params=new URL(request.url).searchParams;
   const offset=Math.max(0,Math.floor(Number(params.get('offset'))||0));
   const limit=Math.max(1,Math.min(1000,Math.floor(Number(params.get('limit'))||1000)));
