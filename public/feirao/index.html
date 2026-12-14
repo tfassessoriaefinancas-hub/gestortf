@@ -262,7 +262,7 @@ form textarea{min-height:80px}
    <div><label for="vData">Data da venda</label><input id="vData" type="date"></div>
   </div>
   <div class="g2">
-   <div><label for="vCli">Cliente (no cartão aparece só o primeiro nome)</label><input id="vCli" placeholder="Nome do comprador"></div>
+   <div><label for="vCli">Cliente (aparece no cartão do jeito que você digitar)</label><input id="vCli" placeholder="Nome do comprador"></div>
    <div><label for="vVend">Vendedor</label><input id="vVend" list="vends" placeholder="Quem vendeu"></div>
   </div>
   <div class="g2">
@@ -436,7 +436,7 @@ function card(v){
   <div class="pw"><button class="pic" data-a="ver" aria-label="Abrir ficha de ${esc(v.nome)}">${pic(v)}</button>${admin?`<button class="cam" data-a="foto">${CAM}${v.foto?'Trocar foto':'Tirar foto'}</button>`:''}</div>${v.foto?'':'<span class="ref">imagem de referência</span>'}
   <div class="info"><div class="ctop">${bancoTag(s.banco)}<span class="dt">${esc(formaTxt(s.forma))}${s.data?' • '+esc(dataBR(s.data)):''}</span></div>
   <h3 class="nm">${esc(v.nome)}</h3><div class="yr">${esc(v.ano||'Ano não informado')}</div>${placa(v.placa)}
-  <div class="cli"><span>Cliente:</span> <b>${esc(primeiroNome(s.cliente)||'a informar')}</b>${s.tel?`<br><span>${esc(s.tel)}</span>`:''}</div>
+  <div class="cli"><span>Cliente:</span> <b>${esc(String(s.cliente||'').trim()||'a informar')}</b>${s.tel?`<br><span>${esc(s.tel)}</span>`:''}</div>
   <dl class="vg"><div><dt>Valor do veículo</dt><dd>${esc(brl(reais(c.valor)))}</dd></div><div><dt>Entrada</dt><dd>${esc(brl(reais(c.resto)))}</dd></div>
    <div class="fin"><dt>Valor liberado</dt><dd>${esc(brl(reais(c.financiado)))}</dd></div><div><dt>Pago na conta</dt><dd class="ct">${conta?bancoTag(conta):'—'}</dd></div></dl>
   <span class="pg ${s.pago?'ok':'no'}">${s.pago?'✓ Pago':'Aguardando pagamento'}</span><br>
@@ -535,7 +535,7 @@ function contas(s,preco){
 }
 function detalheVenda(v){
  const s=v.venda||{},c=contas(s,v.preco),L=[];
- L.push(['Cliente',esc(primeiroNome(s.cliente)||'— a informar')]);
+ L.push(['Cliente',esc(String(s.cliente||'').trim()||'— a informar')]);
  if(s.cpf)L.push(['CPF',esc(s.cpf)]);if(s.tel)L.push(['Telefone',esc(s.tel)]);if(s.nasc)L.push(['Nascimento',esc(dataBR(s.nasc))]);
  if(s.data)L.push(['Data da venda',esc(dataBR(s.data))]);
  L.push(['Valor da venda',esc(brl(reais(c.valor)))]);
@@ -658,7 +658,7 @@ function relatorio(){
  const linhas=r.map(v=>{const s=v.venda||{},c=contas(s,v.preco);
   const lin={valor:reais(c.valor),financiado:reais(c.financiado),resto:fin(s.forma)?reais(c.resto):0,pix:s.pix||0,cartao:s.cartao||0,troca:s.troca||0,boleto:s.boleto||0,falta:reais(c.falta),repasse:s.repasse||0};
   Object.keys(T).forEach(k=>T[k]+=lin[k]);
-  return`<tr><td>${esc(dataBR(s.data)||'—')}</td><td class="v">${esc(v.nome)}${s.tf?'<span class="tfb">TF</span>':''}${plateTxt(v.placa)?'<br><small style="color:var(--mut)">'+esc(plateTxt(v.placa))+'</small>':''}</td><td class="v">${esc(primeiroNome(s.cliente)||'—')}</td><td>${esc(s.vendedor||'—')}</td>
+  return`<tr><td>${esc(dataBR(s.data)||'—')}</td><td class="v">${esc(v.nome)}${s.tf?'<span class="tfb">TF</span>':''}${plateTxt(v.placa)?'<br><small style="color:var(--mut)">'+esc(plateTxt(v.placa))+'</small>':''}</td><td class="v">${esc(String(s.cliente||'').trim()||'—')}</td><td>${esc(s.vendedor||'—')}</td>
   <td>${m(lin.valor)}</td><td>${esc((s.banco||'—')+(s.forma==='financiamento'?'':' • '+formaTxt(s.forma)))}</td><td>${m(lin.financiado)}</td><td>${m(lin.resto)}</td><td>${m(lin.pix)}</td><td>${m(lin.cartao)}</td><td>${m(lin.troca)}</td><td>${lin.boleto?brl(lin.boleto)+(s.boletoParc?` <small>(${s.boletoParc}x)</small>`:''):'—'}</td>
   <td class="${lin.falta?'neg':''}">${lin.falta?brl(lin.falta):'✓'}</td><td>${m(lin.repasse)}</td></tr>`}).join('');
  const nTf=r.filter(v=>v.venda?.tf).length,pend=tfPend();
