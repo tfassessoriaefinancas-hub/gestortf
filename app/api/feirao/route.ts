@@ -36,7 +36,7 @@ function limpaVeiculo(v: Record<string, unknown>) {
   const nome = str(v.nome, 120);
   if (!nome) throw new Error('Informe o nome do veículo.');
   const preco = money(v.preco);
-  if (!preco) throw new Error('Informe o preço de venda.');
+  if (!preco && v.vendido !== true) throw new Error('Informe o preço de venda.');
   const foto = typeof v.foto === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.foto) && v.foto.length < 700_000 ? v.foto : '';
   const out: Record<string, unknown> = {
     id, nome, preco,
@@ -48,14 +48,15 @@ function limpaVeiculo(v: Record<string, unknown>) {
   };
   if (out.vendido && v.venda && typeof v.venda === 'object') {
     const s = v.venda as Record<string, unknown>;
-    const valor = money(s.valor) || preco;
     const fin = s.forma === 'financiamento' || s.forma === 'consorcio' || s.forma === 'consignado';
-    const financiado = fin ? Math.min(money(s.financiado), valor) : 0;
+    // venda financiada pode ficar com valor do veículo zerado até o Germano informar o valor da venda (pedido do Thiago, 14/12/2026)
+    const valor = fin ? money(s.valor) : (money(s.valor) || preco);
+    const financiado = fin ? (valor ? Math.min(money(s.financiado), valor) : money(s.financiado)) : 0;
     out.venda = {
       vendedor: str(s.vendedor, 60), forma: FORMAS.includes(String(s.forma)) ? s.forma : 'avista',
       banco: fin ? str(s.banco, 60) : '', valor, financiado,
       // entrada = o que ficou para o cliente pagar além do banco (mantido para as vendas antigas)
-      entrada: fin ? Math.round((valor - financiado) * 100) / 100 : money(s.entrada),
+      entrada: fin ? (valor ? Math.max(0, Math.round((valor - financiado) * 100) / 100) : 0) : money(s.entrada),
       pix: money(s.pix), cartao: money(s.cartao), troca: money(s.troca), trocaDesc: str(s.trocaDesc, 120),
       boleto: money(s.boleto), boletoParc: inteiro(s.boletoParc, 120), repasse: money(s.repasse), repasseDesc: str(s.repasseDesc, 120),
       tfOp: inteiro(s.tfOp, 2_000_000_000) || null, tf: s.tf === true || Boolean(inteiro(s.tfOp, 2_000_000_000)),
