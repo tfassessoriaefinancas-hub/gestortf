@@ -122,6 +122,12 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .pg{display:inline-block;font:700 12px/1 Inter;padding:5px 8px;border-radius:6px;margin-top:8px}
 @media(max-width:700px){.c.fv .placa{display:none!important}.c.fv .nm{font-size:32px}.c.fv .yr{font-size:15px}.vg dd{font-size:30px}.vg dt{font-size:13px}.c.est .pr{font-size:42px}.cli b{font-size:34px}}
 .c.fv .acts button[data-a=ver]{background:#1747a6;border-color:#1747a6;color:#fff;font-weight:700;font-size:17px;height:50px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.tot div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:5px solid var(--ink)}
+.tot div.ok{border-top-color:var(--ok)}.tot div.no{border-top-color:var(--red)}.tot div.on{box-shadow:0 0 0 2px var(--ink)}
+.tot span{display:block;font-size:13px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tot b{display:block;font:800 34px/1.1 'Barlow Condensed',sans-serif;margin-top:4px}.tot .ok b{color:var(--ok)}.tot .no b{color:var(--red2)}
+.tot small{color:var(--mut);font-size:13px}
 .pg.dsp{background:var(--ink);color:var(--bg)}.c.est{border-top-color:var(--ink)}.c.est .pr{font-size:34px;margin:8px 0}
 .pg.ok{display:block;background:var(--ok);color:#fff;font:800 26px/1.1 'Barlow Condensed',sans-serif;text-align:center;padding:10px 12px;border-radius:10px;letter-spacing:.03em;margin-top:10px}.pg.ok small{display:block;font:600 14px/1.3 Inter;opacity:.95;letter-spacing:0;margin-top:2px}.pg.no{display:block;background:var(--red);color:#fff;font:800 26px/1.1 'Barlow Condensed',sans-serif;text-align:center;padding:10px 12px;border-radius:10px;letter-spacing:.03em;margin-top:10px}
 #vPago button[data-p="1"][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -143,6 +149,7 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
   <select id="ord" aria-label="Ordenar"><option value="pag">Data do pagamento</option><option value="recente">Data da venda (recentes)</option><option value="cliente">Cliente A–Z</option><option value="maior">Maior valor financiado</option><option value="menor">Menor valor financiado</option></select>
  </div>
  <div id="lista"></div>
+ <section id="totais" aria-label="Totais"></section>
 </main>
 
 <style>
@@ -192,9 +199,13 @@ form textarea{min-height:80px}
 .conf.ok{background:light-dark(#e6f5eb,#13291b);color:var(--ok)}.conf.no{background:#fff4d6;color:#5a4300}
 .sh.wide{max-width:1100px}
 #ovV,#ovE,#ovQ,#ovP{z-index:12}
-.rt{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
+.rt{width:100%;border-collapse:collapse;font-size:14px;min-width:900px}
+.rhd{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--red);padding-bottom:12px;margin-bottom:6px}.rhd img{height:54px;width:auto;background:#121212;border-radius:10px;padding:6px}.rhd h2{font:800 30px/1 'Barlow Condensed';margin:0}.rhd .x{margin-left:auto}
+.rtot{margin-top:14px}.rsec{display:flex;justify-content:space-between;align-items:center;font:800 24px 'Barlow Condensed';margin:22px 0 0;padding:8px 14px;border-radius:10px;color:#fff}.rsec.ok{background:var(--ok)}.rsec.no{background:var(--red)}
+.rt td.lib{font-weight:800;font-size:15px}.rt td.lib.ok{color:var(--ok)}.rt td.lib.no{color:var(--red2)}.rt td.vz{text-align:center!important;padding:20px;color:var(--mut)}
+.rt tbody tr:nth-child(even){background:var(--soft)}.rt .bko{font-size:13px}.rt .bko i{width:48px;height:30px}
 .rt th,.rt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-.rt th:nth-child(-n+4),.rt td:nth-child(-n+4){text-align:left}
+.rt th:nth-child(-n+5),.rt td:nth-child(-n+5){text-align:left}
 .rt th{font-size:12px;color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
 .rt td.v{white-space:normal;min-width:150px}
 .rt tfoot td{font-weight:800;border-top:2px solid var(--ink)}
@@ -204,7 +215,7 @@ form textarea{min-height:80px}
 .rf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .rf select,.rf input{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:15px}
 .rf button,.rbtn{height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
-.rbtn.pr{background:var(--red);border-color:var(--red);color:#fff}
+.rbtn.prim{background:var(--red);border-color:var(--red);color:#fff}
 .tfl{display:grid;gap:8px;margin-top:10px}
 .tfl div{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;flex-wrap:wrap}
 .tfl button{height:40px;padding:0 12px;border-radius:10px;border:0;background:#1747a6;color:#fff;font-weight:700}
@@ -463,7 +474,7 @@ function resumo(){
  const ps=Object.entries(pb).sort((a,b)=>b[1]-a[1]),mx=ps[0][1];
  el.innerHTML=`<div class="rg"><div><b>${vs.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(reais(T.valor)))}</b><span>valor dos veículos</span></div><div><b>${esc(brl(reais(T.ent)))}</b><span>entradas</span></div><div><b>${esc(brl(reais(T.fin)))}</b><span>valor liberado</span></div></div>
  <div class="rv">${ps.map(([n,c])=>`<div><span>${esc(n)}</span><i style="width:${Math.max(6,c/mx*100)}%"></i><b>${c}</b></div>`).join('')}</div>
- <div class="rf" style="margin-top:12px"><button class="rbtn pr" id="abreRel">Relatório de vendas</button></div>`;
+ <div class="rf" style="margin-top:12px"><button class="rbtn prim" id="abreRel">Relatório de vendas</button></div>`;
 }
 function render(){
  const r=lista(),vs=vendas();
@@ -472,7 +483,14 @@ function render(){
  $('#cont').textContent=r.length+(r.length===1?' venda':' vendas')+(filtro==='pagos'?' pagas':filtro==='receber'?' a receber':'')+(st.q?` para “${st.q}”`:'');
  $('#lista').innerHTML=r.length?r.map(card).join(''):!carregado&&!V.length?'<div class="vazio">Carregando vendas…</div>':`<div class="vazio">Nada encontrado.${admin?`<br><button class="lnk" id="vzNovo">+ Cadastrar nova venda</button>`:''}</div>`;
  $('#limpa').hidden=!st.q;
- resumo();
+ resumo();totais();
+}
+function totais(){
+ const vs=vendas(),fv=v=>contas(v.venda||{},v.preco).financiado;
+ const g=a=>({n:a.length,t:a.reduce((x,v)=>x+fv(v),0)});
+ const T=g(vs),P=g(vs.filter(v=>v.venda?.pago)),A=g(vs.filter(v=>!v.venda?.pago));
+ const box=(cl,k,tit,o)=>`<div class="${cl}${filtro===k?' on':''}"><span>${tit}</span><b>${esc(brl(reais(o.t)))}</b><small>${o.n} ${o.n===1?'venda':'vendas'} • valor liberado</small></div>`;
+ $('#totais').innerHTML=vs.length?`<div class="tot">${box('','vend','Total vendido',T)}${box('ok','pagos','Total pago',P)}${box('no','receber','Total a receber',A)}</div>`:'';
 }
 $('#q').oninput=e=>{st.q=e.target.value;render()};
 $('#limpa').onclick=()=>{st.q='';$('#q').value='';render();$('#q').focus()};
@@ -653,35 +671,26 @@ $('#eOk').onclick=()=>{
 };
 
 /* ---------- relatório de vendas ---------- */
-let rPer='mes',rTipo='todas';
+let rPer='todos',rTipo='todas';
 function relatorio(){
  const vs=vendas();
- const mes=hoje().slice(0,7);
  const meses=[...new Set(vs.map(v=>(v.venda?.data||'').slice(0,7)).filter(Boolean))].sort().reverse();
- if(rPer==='mes')rPer=meses.includes(mes)?mes:'todos';
  const nomeMes=m=>{const [y,mm]=m.split('-');return new Date(+y,+mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
- let r=vs.filter(v=>rPer==='todos'||(v.venda?.data||'').startsWith(rPer));
- if(rTipo==='tf')r=r.filter(v=>v.venda?.tf);else if(rTipo==='loja')r=r.filter(v=>!v.venda?.tf);
- r.sort((a,b)=>(a.venda?.data||'').localeCompare(b.venda?.data||'')||(a.venda?.ts||0)-(b.venda?.ts||0));
- const T={valor:0,financiado:0,resto:0,pix:0,cartao:0,troca:0,boleto:0,falta:0,repasse:0};
+ const r=vs.filter(v=>rPer==='todos'||(v.venda?.data||'').startsWith(rPer));
+ const fv=v=>reais(contas(v.venda||{},v.preco).financiado),vv=v=>reais(contas(v.venda||{},v.preco).valor),ve=v=>reais(contas(v.venda||{},v.preco).resto);
+ const pagos=r.filter(v=>v.venda?.pago).sort((a,b)=>(a.venda.dataPag||'9').localeCompare(b.venda.dataPag||'9'));
+ const rec=r.filter(v=>!v.venda?.pago).sort((a,b)=>(a.venda?.data||'9').localeCompare(b.venda?.data||'9'));
+ const soma=(a,f)=>a.reduce((x,v)=>x+f(v),0);
  const m=n=>n?brl(n):'—';
- const linhas=r.map(v=>{const s=v.venda||{},c=contas(s,v.preco);
-  const lin={valor:reais(c.valor),financiado:reais(c.financiado),resto:fin(s.forma)?reais(c.resto):0,pix:s.pix||0,cartao:s.cartao||0,troca:s.troca||0,boleto:s.boleto||0,falta:reais(c.falta),repasse:s.repasse||0};
-  Object.keys(T).forEach(k=>T[k]+=lin[k]);
-  return`<tr><td>${esc(dataBR(s.data)||'—')}</td><td class="v">${esc(v.nome)}${s.tf?'<span class="tfb">TF</span>':''}${plateTxt(v.placa)?'<br><small style="color:var(--mut)">'+esc(plateTxt(v.placa))+'</small>':''}</td><td class="v">${esc(String(s.cliente||'').trim()||'—')}</td><td>${esc(s.vendedor||'—')}</td>
-  <td>${m(lin.valor)}</td><td>${esc((s.banco||'—')+(s.forma==='financiamento'?'':' • '+formaTxt(s.forma)))}</td><td>${m(lin.financiado)}</td><td>${m(lin.resto)}</td><td>${m(lin.pix)}</td><td>${m(lin.cartao)}</td><td>${m(lin.troca)}</td><td>${lin.boleto?brl(lin.boleto)+(s.boletoParc?` <small>(${s.boletoParc}x)</small>`:''):'—'}</td>
-  <td class="${lin.falta?'neg':''}">${lin.falta?brl(lin.falta):'✓'}</td><td>${m(lin.repasse)}</td></tr>`}).join('');
- const nTf=r.filter(v=>v.venda?.tf).length,pend=tfPend();
- $('#rel').innerHTML=`<div class="shh"><h2>Relatório de vendas financiadas</h2><button class="x noprint" data-close aria-label="Fechar">×</button></div>
- <div class="fy">GG Veículos • ${esc(rPer==='todos'?'Todo o período':nomeMes(rPer))}${rTipo==='tf'?' • só financiamentos TF':rTipo==='loja'?' • só vendas da loja':''} • emitido em ${esc(new Date().toLocaleString('pt-BR'))}</div>
- <div class="rf noprint"><select id="rPer"><option value="todos">Todo o período</option>${meses.map(x=>`<option value="${x}"${x===rPer?' selected':''}>${esc(nomeMes(x))}</option>`).join('')}</select>
-  <button id="rPrint">Imprimir / PDF</button><button id="rSenha" style="margin-left:auto">Trocar senha</button></div>
- <div class="rg" style="margin-top:14px"><div><b>${r.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(T.valor))}</b><span>total vendido</span></div><div><b>${esc(brl(T.financiado))}</b><span>valor liberado</span></div><div><b>${esc(brl(T.pix+T.cartao))}</b><span>Pix/dinheiro + cartão</span></div><div><b>${esc(brl(T.boleto))}</b><span>no boleto da loja</span></div><div><b>${nTf}</b><span>financiados pela TF</span></div></div>
- <div class="rsc"><table class="rt"><thead><tr><th>Data</th><th>Veículo</th><th>Cliente</th><th>Vendedor</th><th>Valor veículo</th><th>Banco / forma</th><th>Valor liberado</th><th>Entrada</th><th>Pix/dinheiro</th><th>Cartão</th><th>Troca</th><th>Boleto loja</th><th>Falta lançar</th><th>Repasse</th></tr></thead>
- <tbody>${linhas||'<tr><td colspan="14" style="text-align:center;padding:24px;color:var(--mut)">Nenhuma venda neste período.</td></tr>'}</tbody>
- ${r.length?`<tfoot><tr><td colspan="4">Total (${r.length})</td><td>${brl(T.valor)}</td><td></td><td>${brl(T.financiado)}</td><td>${brl(T.resto)}</td><td>${brl(T.pix)}</td><td>${brl(T.cartao)}</td><td>${brl(T.troca)}</td><td>${brl(T.boleto)}</td><td class="${T.falta?'neg':''}">${T.falta?brl(T.falta):'✓'}</td><td>${brl(T.repasse)}</td></tr></tfoot>`:''}</table></div>
- ${false&&pend.length?`<h3 class="big noprint" style="font-size:24px;margin:20px 0 0">Financiamentos da TF sem venda lançada (${pend.length})</h3><p class="fy noprint" style="margin:2px 0 0;font-size:14px">Clientes da GG financiados pela TF. Toque em Lançar venda para completar com o valor do carro e como o cliente pagou o restante.</p>
- <div class="tfl noprint">${pend.map(o=>`<div><span><b>${esc(o.cliente)}</b><br>${esc(o.banco||'Banco não informado')} • financiado ${esc(brl(o.financiado))}${o.data?' • '+esc(dataBR(o.data)):''}${o.veiculo?' • '+esc(o.veiculo):''}</span><button data-tf="${o.id}">Lançar venda</button></div>`).join('')}</div>`:''}`;
+ const tabela=(lista,pago)=>`<div class="rsc"><table class="rt"><thead><tr><th>Veículo</th><th>Cliente</th><th>Venda</th><th>Financiado no</th><th>Recebe na conta</th><th>Valor do veículo</th><th>Entrada</th><th>Valor liberado</th>${pago?'<th>Pago em</th>':''}</tr></thead>
+  <tbody>${lista.map(v=>{const s=v.venda||{};return`<tr><td class="v"><b>${esc(v.nome)}</b>${v.ano?'<br><small>'+esc(v.ano)+'</small>':''}</td><td class="v"><b>${esc(s.cliente||'—')}</b></td><td>${esc(dataDia(s.data)||'—')}</td><td>${s.banco?bancoTag(s.banco):'—'}</td><td>${(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—'}</td><td>${m(vv(v))}</td><td>${m(ve(v))}</td><td class="lib ${pago?'ok':'no'}">${brl(fv(v))}</td>${pago?`<td>${esc(dataDia(s.dataPag)||'—')}</td>`:''}</tr>`}).join('')||`<tr><td colspan="9" class="vz">Nenhuma venda.</td></tr>`}</tbody>
+  ${lista.length?`<tfoot><tr><td colspan="5">Subtotal (${lista.length})</td><td>${m(soma(lista,vv))}</td><td>${m(soma(lista,ve))}</td><td class="lib ${pago?'ok':'no'}">${brl(soma(lista,fv))}</td>${pago?'<td></td>':''}</tr></tfoot>`:''}</table></div>`;
+ const tP=soma(pagos,fv),tR=soma(rec,fv);
+ $('#rel').innerHTML=`<div class="rhd"><img src="/gg-veiculos-logo-256.png" alt="GG Veículos"><div><h2>Relatório de vendas financiadas</h2><div class="fy">${esc(rPer==='todos'?'Todo o período':nomeMes(rPer))} • emitido em ${esc(new Date().toLocaleString('pt-BR'))}</div></div><button class="x noprint" data-close aria-label="Fechar">×</button></div>
+ <div class="rf noprint"><select id="rPer"><option value="todos">Todo o período</option>${meses.map(x=>`<option value="${x}"${x===rPer?' selected':''}>${esc(nomeMes(x))}</option>`).join('')}</select><button id="rPrint" class="rbtn prim">Imprimir / PDF</button><button id="rSenha" style="margin-left:auto">Trocar senha</button></div>
+ <div class="tot rtot"><div><span>Total vendido</span><b>${esc(brl(tP+tR))}</b><small>${r.length} vendas • valor liberado</small></div><div class="ok"><span>Total pago</span><b>${esc(brl(tP))}</b><small>${pagos.length} ${pagos.length===1?'venda':'vendas'}</small></div><div class="no"><span>Total a receber</span><b>${esc(brl(tR))}</b><small>${rec.length} ${rec.length===1?'venda':'vendas'}</small></div></div>
+ <h3 class="rsec ok">✓ Vendidos / pagos <span>${esc(brl(tP))}</span></h3>${tabela(pagos,true)}
+ <h3 class="rsec no">Vendidos / a receber <span>${esc(brl(tR))}</span></h3>${tabela(rec,false)}`;
  abre('#ovR');
 }
 $('#rel').onclick=e=>{
