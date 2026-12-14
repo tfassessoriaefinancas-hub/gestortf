@@ -144,6 +144,31 @@ export async function POST(request: Request) {
       await env.DB.prepare('DELETE FROM app_settings WHERE key=?').bind(K.veiculo(id)).run();
       return json({ ok: true });
     }
+    // Traz para o feirão os financiamentos da TF (parceiro GG Veículos) que ainda não estão lançados. simular=true só lista.
+    if (acao === 'importarTf') {
+      const ops = await financiamentosTf();
+      const rows = await env.DB.prepare("SELECT value FROM app_settings WHERE key LIKE 'feirao:v:%'").all<{ value: string }>();
+      const atuais = rows.results.map(r => parse<Record<string, unknown> | null>(r.value, null)).filter(Boolean) as Record<string, unknown>[];
+      const usados = new Set(atuais.map(v => Number((v.venda as Record<string, unknown> | undefined)?.tfOp) || 0).filter(Boolean));
+      const placas = new Set(atuais.filter(v => v.vendido).map(v => String(v.placa || '')).filter(Boolean));
+      const primeiro = (n: string) => { const p = n.trim().split(/\s+/)[0] || ''; return p ? p[0].toUpperCase() + p.slice(1).toLowerCase() : ''; };
+      const lista = ops.map(o => {
+        const placa = o.placa.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const motivo = usados.has(o.id) ? 'já lançado' : placa && placas.has(placa) ? 'placa já lançada' : '';
+        return { ...o, placa, motivo };
+      });
+      if (body.simular) return json({ lista });
+      const novos = [];
+      for (const o of lista.filter(x => !x.motivo)) {
+        const valor = o.valorBanco || o.financiado;
+        const v = limpaVeiculo({ id: `tf${o.id}`, nome: o.veiculo || 'Veículo a informar', preco: valor, placa: o.placa, cat: 'carro', corpo: 'hatch', vendido: true, criado: Date.now(),
+          venda: { forma: 'financiamento', banco: o.banco.replace(/^\d{3}\s*[—-]\s*/, ''), valor, financiado: o.financiado, cliente: primeiro(o.cliente), data: o.data, tfOp: o.id, tf: true,
+            pago: !/aguard/i.test(o.status), conta: /santander/i.test(o.banco) ? 'Santander' : 'C6 Bank', ts: Date.now() } });
+        await upsert(K.veiculo(String(v.id)), JSON.stringify(v));
+        novos.push(v);
+      }
+      return json({ importados: novos.length });
+    }
     if (acao === 'vendedor') {
       const nome = str(body.nome, 60);
       const lista = parse<string[]>(await read(K.vendedores), []);
