@@ -109,7 +109,7 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .placa i{background:#1747a6;color:#fff;font:700 11px/1 Inter;font-style:normal;text-align:center;padding:4px 0;letter-spacing:.2em}
 .placa b{font:800 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-align:center;padding:4px 14px 6px}
 .placa.no b{font-size:24px;color:#777;letter-spacing:.04em;padding:12px 14px}
-.c.fv{border-top:4px solid var(--red)}
+.c.fv{border-top:4px solid var(--red)}.c.fv .pic{aspect-ratio:16/9}
 .ctop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .bk{display:inline-block;font:800 15px/1 Inter;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;letter-spacing:.02em}
 .bk.no{background:var(--soft);color:var(--mut);border:1px dashed var(--line)}
@@ -415,6 +415,7 @@ function card(v){
  const s=v.venda||{},c=contas(s,v.preco),f=faltando(v);
  const parc=s.parcelas&&s.parcela?`${s.parcelas}x ${brl(s.parcela)}`:s.parcelas?`${s.parcelas}x`:'';
  return `<article class="c fv" data-id="${esc(v.id)}">
+  <div class="pw"><button class="pic" data-a="ver" aria-label="Abrir ficha de ${esc(v.nome)}">${pic(v)}</button>${admin?`<button class="cam" data-a="foto">${CAM}${v.foto?'Trocar foto':'Tirar foto'}</button>`:''}</div>${v.foto?'':'<span class="ref">imagem de referência</span>'}
   <div class="info"><div class="ctop">${s.banco?`<span class="bk">${esc(s.banco)}</span>`:'<span class="bk no">Banco a informar</span>'}<span class="dt">${esc(formaTxt(s.forma))}${s.data?' • '+esc(dataBR(s.data)):''}</span></div>
   <h3 class="nm">${esc(v.nome)}</h3><div class="yr">${esc(v.ano||'Ano não informado')}</div>${placa(v.placa)}
   <div class="cli"><b>${esc(s.cliente||'Cliente a informar')}</b>${s.tel?`<br><span>${esc(s.tel)}</span>`:''}</div>
