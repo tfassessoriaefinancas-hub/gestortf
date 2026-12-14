@@ -1264,3 +1264,31 @@ html body .tf-app .tf-partner-adjustments .tf-partner-additional > header span >
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card .tf-card-product-row .tf-card-bank-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-bank-logo { flex: none; width: 16px; height: 16px; object-fit: contain; border-radius: 4px; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-card-bank-logo.on-brand { padding: 2px; box-sizing: border-box; }
+
+/* 42. Próximos contatos: um modelo único para retornos e cobranças (cartão branco, faixa colorida, data em uma linha) */
+.tf-app .tf-scheduled-board.tf-scheduled-bottom > div { display: flex !important; flex-wrap: wrap !important; gap: 14px !important; align-items: stretch !important; padding: 16px 18px 18px !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event,
+.tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > div > article.tf-gcal-event {
+  flex: 0 1 320px !important; width: 320px !important; min-width: 280px !important; max-width: 340px !important; min-height: 168px;
+  justify-content: space-between !important; gap: 8px !important; padding: 14px 16px !important;
+  border-radius: 12px !important; border: 1px solid #e3e6ea !important; border-left: 5px solid var(--accent, #1a73e8) !important;
+  box-shadow: 0 2px 8px #1c243412 !important; transition: box-shadow .15s ease, transform .15s ease;
+}
+.tf-app .tf-scheduled-board article.tf-gcal-event:hover { box-shadow: 0 6px 16px #1c24341f !important; transform: translateY(-1px); }
+.tf-app .tf-scheduled-board article.tf-gcal-event { --accent: #1a73e8; }
+.tf-app .tf-scheduled-board article.tf-gcal-event.tf-gcal-revenue { --accent: #2e8b4e; --stage-soft: #e6f4eb; --stage-ink: #22683d; --stage: #2e8b4e; }
+.tf-app .tf-scheduled-board article.tf-gcal-event.tf-gcal-revenue.is-late { --accent: #c0392b; --stage-soft: #fbeaea; --stage-ink: #9b2c22; --stage: #c0392b; }
+.tf-app .tf-scheduled-board article .tf-gcal-when,
+.tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > div > article > span.tf-gcal-when { color: var(--accent) !important; font-size: 13px !important; text-transform: none !important; }
+.tf-app .tf-scheduled-board article .tf-gcal-when svg { color: var(--accent) !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > div { flex: 1; align-content: start; gap: 4px !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > div > b { line-height: 1.25; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > div > p strong { color: #111827; font-weight: 800; }
+.tf-app .tf-scheduled-board article.tf-gcal-event > footer { margin-top: 6px !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-revenue > footer button,
+.tf-app #tf-module-workspace .tf-scheduled-board article.tf-gcal-revenue > footer button { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+.tf-app .tf-scheduled-board article.tf-gcal-revenue > footer button:hover { filter: brightness(.92); background: var(--accent) !important; }
+@media (max-width: 640px) {
+  .tf-app .tf-scheduled-board article.tf-gcal-event,
+  .tf-app #tf-module-workspace .tf-scheduled-board.tf-scheduled-bottom > div > article.tf-gcal-event { flex: 1 1 100% !important; width: 100% !important; max-width: none !important; }
+}
