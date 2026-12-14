@@ -120,9 +120,9 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .bko img{max-width:100%;max-height:100%;display:block}
 .svw{position:sticky;bottom:-24px;background:var(--card);padding:12px 0 24px;margin-top:14px;box-shadow:0 -8px 12px -8px rgba(0,0,0,.18)}
 .pg{display:inline-block;font:700 12px/1 Inter;padding:5px 8px;border-radius:6px;margin-top:8px}
-.pg.ok{background:light-dark(#e6f5eb,#13291b);color:var(--ok)}.pg.no{background:#fff4d6;color:#8a6500}
+.pg.ok{background:light-dark(#e6f5eb,#13291b);color:var(--ok)}.pg.no{display:block;background:var(--red);color:#fff;font:800 26px/1.1 'Barlow Condensed',sans-serif;text-align:center;padding:10px 12px;border-radius:10px;letter-spacing:.03em;margin-top:10px}
 #vPago button[data-p="1"][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
-#vPago button[data-p="0"][aria-pressed=true]{background:#f0b400;border-color:#f0b400;color:#111}
+#vPago button[data-p="0"][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .dt{font-size:13px;color:var(--mut);font-weight:600}
 .c.fv .placa{min-width:0;margin-top:8px}.c.fv .placa b{font-size:30px;padding:3px 12px 4px}.c.fv .placa.no b{font-size:16px;padding:8px 12px}
 .cli{margin-top:10px;font-size:15px}.cli b{font-size:17px}.cli span{color:var(--mut);font-size:14px}
@@ -439,7 +439,7 @@ function card(v){
   <div class="cli"><span>Cliente:</span> <b>${esc(String(s.cliente||'').trim()||'a informar')}</b>${s.tel?`<br><span>${esc(s.tel)}</span>`:''}</div>
   <dl class="vg"><div><dt>Valor do veículo</dt><dd>${esc(brl(reais(c.valor)))}</dd></div><div><dt>Entrada</dt><dd>${esc(brl(reais(c.resto)))}</dd></div>
    <div class="fin"><dt>Valor liberado</dt><dd>${esc(brl(reais(c.financiado)))}</dd></div><div><dt>Pago na conta</dt><dd class="ct">${conta?bancoTag(conta):'—'}</dd></div></dl>
-  <span class="pg ${s.pago?'ok':'no'}">${s.pago?'✓ Pago':'Aguardando pagamento'}</span><br>
+  <span class="pg ${s.pago?'ok':'no'}">${s.pago?'✓ Pago':'AGUARDANDO PAGAMENTO'}</span><br>
   ${f.length?`<span class="pend">Falta informar: ${esc(f.join(', '))}</span>`:''}</div>
   <div class="acts"><button data-a="ver">Ver ficha</button>${admin?'<button class="vd" data-a="vend">Editar venda</button>':''}</div>
  </article>`;
@@ -540,7 +540,7 @@ function detalheVenda(v){
  if(s.data)L.push(['Data da venda',esc(dataBR(s.data))]);
  L.push(['Valor da venda',esc(brl(reais(c.valor)))]);
  L.push(['Forma',esc(formaTxt(s.forma)||'—')]);
- if(fin(s.forma)){L.push(['Banco',s.banco?bancoTag(s.banco):'— a informar']);L.push(['Valor liberado',esc(brl(reais(c.financiado)))]);L.push(['Pagamento',s.pago?'<span style="color:var(--ok)">Pago ✓</span>':'<span style="color:#8a6500">Aguardando pagamento</span>']);L.push(['Pago na conta',(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—']);L.push(['Entrada',esc(brl(reais(c.resto)))])}
+ if(fin(s.forma)){L.push(['Banco',s.banco?bancoTag(s.banco):'— a informar']);L.push(['Valor liberado',esc(brl(reais(c.financiado)))]);L.push(['Pagamento',s.pago?'<span style="color:var(--ok)">Pago ✓</span>':'<span style="color:var(--red2);font-size:20px;font-weight:800">AGUARDANDO PAGAMENTO</span>']);L.push(['Pago na conta',(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—']);L.push(['Entrada',esc(brl(reais(c.resto)))])}
  if(s.pix)L.push(['Dinheiro / Pix',esc(brl(s.pix))]);
  if(s.cartao)L.push(['Cartão',esc(brl(s.cartao))]);
  if(s.troca)L.push(['Troca',esc(brl(s.troca))+(s.trocaDesc?' — '+esc(s.trocaDesc):'')]);
