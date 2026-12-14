@@ -203,6 +203,7 @@ form textarea{min-height:80px}
 .rhd{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--red);padding-bottom:12px;margin-bottom:6px}.rhd img{height:54px;width:auto;background:#121212;border-radius:10px;padding:6px}.rhd h2{font:800 30px/1 'Barlow Condensed';margin:0}.rhd .x{margin-left:auto}
 .rtot{margin-top:14px}.rsec{display:flex;justify-content:space-between;align-items:center;font:800 24px 'Barlow Condensed';margin:22px 0 0;padding:8px 14px;border-radius:10px;color:#fff}.rsec.ok{background:var(--ok)}.rsec.no{background:var(--red)}
 #rel .rt th{font-size:13px;font-weight:800;color:#fff;background:#121212;text-transform:uppercase;letter-spacing:.04em;padding:11px 10px;position:static}#rel .rt td{padding:10px;vertical-align:middle}#rel .rt td b{font-size:15px}
+.rt .dd b{display:block;font-size:13px}.rt .dd small{display:block;color:var(--mut);font-size:12px}
 .rt td.lib{font-weight:800;font-size:15px}.rt td.lib.ok{color:var(--ok)}.rt td.lib.no{color:var(--red2)}.rt td.vz{text-align:center!important;padding:20px;color:var(--mut)}
 .rt tbody tr:nth-child(even){background:var(--soft)}.rt .bko{font-size:13px}.rt .bko i{width:48px;height:30px}
 .rt th,.rt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -375,6 +376,7 @@ const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth(
 const dataBR=s=>{if(!s)return'';const [y,m,d]=String(s).split('-');return d?`${d}/${m}/${y}`:s};
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const dataDia=s=>{if(!s)return'';const [y,m,d]=String(s).split('-').map(Number);if(!d)return s;return DIAS[new Date(y,m-1,d).getDay()]+', '+dataBR(s)};
+const dataDia2=s=>{if(!s)return'—';const [y,m,d]=String(s).split('-').map(Number);if(!d)return esc(s);return`<span class="dd"><b>${DIAS[new Date(y,m-1,d).getDay()]}</b><small>${esc(dataBR(s))}</small></span>`};
 const dataTs=t=>t?new Date(t).toLocaleDateString('pt-BR'):'';
 const num=s=>{s=String(s??'').replace(/[^\d,.]/g,'');if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,]/g,'');return parseFloat(s)||0};
 const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}};
@@ -688,7 +690,7 @@ function relatorio(){
  const soma=(a,f)=>a.reduce((x,v)=>x+f(v),0);
  const m=n=>n?brl(n):'—';
  const tabela=(lista,pago)=>`<div class="rsc"><table class="rt"><thead><tr><th>Veículo</th><th>Cliente</th><th>Venda</th><th>Financiado no</th><th>Recebe na conta</th><th>Valor do veículo</th><th>Entrada</th><th>Valor liberado</th>${pago?'<th>Pago em</th>':''}</tr></thead>
-  <tbody>${lista.map(v=>{const s=v.venda||{};return`<tr><td class="v"><b>${esc(v.nome)}</b>${v.ano?'<br><small>'+esc(v.ano)+'</small>':''}</td><td class="v cl">${cliHtml(s.cliente,'—')}</td><td>${esc(dataDia(s.data)||'—')}</td><td>${s.banco?bancoTag(s.banco):'—'}</td><td>${(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—'}</td><td>${m(vv(v))}</td><td>${m(ve(v))}</td><td class="lib ${pago?'ok':'no'}">${brl(fv(v))}</td>${pago?`<td>${esc(dataDia(s.dataPag)||'—')}</td>`:''}</tr>`}).join('')||`<tr><td colspan="9" class="vz">Nenhuma venda.</td></tr>`}</tbody>
+  <tbody>${lista.map(v=>{const s=v.venda||{};return`<tr><td class="v"><b>${esc(v.nome)}</b>${v.ano?'<br><small>'+esc(v.ano)+'</small>':''}</td><td class="v cl">${cliHtml(s.cliente,'—')}</td><td>${dataDia2(s.data)}</td><td>${s.banco?bancoTag(s.banco):'—'}</td><td>${(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—'}</td><td>${m(vv(v))}</td><td>${m(ve(v))}</td><td class="lib ${pago?'ok':'no'}">${brl(fv(v))}</td>${pago?`<td>${dataDia2(s.dataPag)}</td>`:''}</tr>`}).join('')||`<tr><td colspan="9" class="vz">Nenhuma venda.</td></tr>`}</tbody>
   ${lista.length?`<tfoot><tr><td colspan="5">Subtotal (${lista.length})</td><td>${m(soma(lista,vv))}</td><td>${m(soma(lista,ve))}</td><td class="lib ${pago?'ok':'no'}">${brl(soma(lista,fv))}</td>${pago?'<td></td>':''}</tr></tfoot>`:''}</table></div>`;
  const tP=soma(pagos,fv),tR=soma(rec,fv);
  $('#rel').innerHTML=`<div class="rhd"><img src="/gg-veiculos-logo-256.png" alt="GG Veículos"><div><h2>Relatório de vendas financiadas</h2><div class="fy">${esc(rPer==='todos'?'Todo o período':nomeMes(rPer))} • emitido em ${esc(new Date().toLocaleString('pt-BR'))}</div></div><button class="x noprint" data-close aria-label="Fechar">×</button></div>
