@@ -223,6 +223,8 @@ form textarea{min-height:80px}
 .tbox{width:100%;max-width:380px;background:#fff;color:#111;border-radius:20px;padding:24px;text-align:center}
 .tbox h2{font:800 30px "Barlow Condensed";margin:6px 0 0}.tbox p{margin:4px 0 14px;color:#555}
 .tbox input{width:100%;height:58px;border-radius:12px;border:1px solid #ccc;font-size:26px;text-align:center;letter-spacing:.2em;background:#fff;color:#111}
+@page{size:A4 landscape;margin:10mm}
+@media print{#totais,.svw{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rt{font-size:11px!important}.rt .bko i{width:40px;height:24px}.rhd img{height:44px}}
 @media print{header,main,#novo,#toast,.ov:not(#ovR){display:none!important}body{background:#fff}#ovR{position:static;display:block!important;background:none}#ovR .sh{max-height:none;overflow:visible;border:0;padding:0;max-width:none}.noprint{display:none!important}.rsc{overflow:visible;border:0}.rt{min-width:0;font-size:10px}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;background:#111;color:#fff;padding:12px 16px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:20;max-width:92vw}
 #toast button{background:none;border:0;color:#ff7b75;font-weight:700;min-height:40px}
