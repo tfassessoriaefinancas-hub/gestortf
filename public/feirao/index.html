@@ -546,7 +546,6 @@ function contas(s,preco){
 function detalheVenda(v){
  const s=v.venda||{},c=contas(s,v.preco),L=[];
  L.push(['Cliente',esc(String(s.cliente||'').trim()||'— a informar')]);
- if(s.cpf)L.push(['CPF',esc(s.cpf)]);if(s.tel)L.push(['Telefone',esc(s.tel)]);if(s.nasc)L.push(['Nascimento',esc(dataBR(s.nasc))]);
  if(s.data)L.push(['Data da venda',esc(dataDia(s.data))]);
  L.push(['Valor da venda',c.valor?esc(brl(reais(c.valor))):'<span style="color:var(--red2)">R$ 0,00 — a informar</span>']);
  L.push(['Forma',esc(formaTxt(s.forma)||'—')]);
