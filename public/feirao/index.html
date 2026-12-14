@@ -39,6 +39,7 @@ header{background:#121212;color:#fff;padding:12px 16px 16px;position:sticky;top:
 #cad{width:46px;height:46px;flex:none;border-radius:12px;border:1px solid #3a3c3f;background:#222427;color:#fff;display:grid;place-items:center}
 #cad.on{background:var(--red);border-color:var(--red)}
 #cad svg{width:22px;height:22px}
+@media(max-width:460px){.sTot{display:none}}
 @media(max-width:520px){.lg{height:46px}.stats{gap:10px}.stats b{font-size:21px}.stats span{font-size:11px}}
 .srch{position:relative;margin-top:12px}
 #q{width:100%;height:58px;border-radius:12px;border:0;padding:0 52px 0 18px;font-size:20px;background:#fff;color:#111}
@@ -60,10 +61,10 @@ header{background:#121212;color:#fff;padding:12px 16px 16px;position:sticky;top:
 <path d="M520 104L962 100" stroke="#e3140c" stroke-width="3" stroke-linecap="round" opacity=".9"/>
 <text x="392" y="178" fill="#fff" font-family="Kanit,sans-serif" font-weight="900" font-style="italic" font-size="84" textLength="590" lengthAdjust="spacingAndGlyphs">VEICULOS</text>
 <text x="398" y="214" fill="#fff" font-family="Montserrat,sans-serif" font-weight="500" font-size="30" textLength="580" lengthAdjust="spacingAndGlyphs">QUALIDADE E PROCEDÊNCIA</text></svg>
-   <div class="stats"><div><b id="nDisp">–</b><span>à venda</span></div><div><b id="nVend">–</b><span>vendidos</span></div></div>
+   <div class="stats"><div><b id="nDisp">–</b><span>vendas</span></div><div class="sTot"><b id="nVend">–</b><span>financiado</span></div></div>
    <button id="cad" aria-label="Área do dono da loja" title="Área do dono da loja"></button>
   </div>
-  <div class="srch"><input id="q" type="search" placeholder="Digite o carro, moto ou placa…" autocomplete="off" aria-label="Buscar veículo"><button id="limpa" aria-label="Limpar busca" hidden>×</button></div>
+  <div class="srch"><input id="q" type="search" placeholder="Buscar cliente, carro, placa ou banco…" autocomplete="off" aria-label="Buscar venda"><button id="limpa" aria-label="Limpar busca" hidden>×</button></div>
   <div class="chips" id="chips"></div>
   <button id="inst" hidden style="margin-top:10px;height:40px;padding:0 14px;border-radius:20px;border:1px solid #3a3c3f;background:#222427;color:#fff;font-weight:600;font-size:14px">Instalar no celular</button>
   <div id="modo"><button type="button" id="mTroca" style="background:none;border:0;color:#fff;text-decoration:underline;font-size:13px;min-height:32px">Trocar senha</button></div>
@@ -108,12 +109,25 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .placa i{background:#1747a6;color:#fff;font:700 11px/1 Inter;font-style:normal;text-align:center;padding:4px 0;letter-spacing:.2em}
 .placa b{font:800 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-align:center;padding:4px 14px 6px}
 .placa.no b{font-size:24px;color:#777;letter-spacing:.04em;padding:12px 14px}
+.c.fv{border-top:4px solid var(--red)}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.bk{display:inline-block;font:800 15px/1 Inter;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;letter-spacing:.02em}
+.bk.no{background:var(--soft);color:var(--mut);border:1px dashed var(--line)}
+.dt{font-size:13px;color:var(--mut);font-weight:600}
+.c.fv .placa{min-width:0;margin-top:8px}.c.fv .placa b{font-size:30px;padding:3px 12px 4px}.c.fv .placa.no b{font-size:16px;padding:8px 12px}
+.cli{margin-top:10px;font-size:15px}.cli b{font-size:17px}.cli span{color:var(--mut);font-size:14px}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.vg div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.vg dt{font-size:12px;color:var(--mut);font-weight:600}
+.vg dd{margin:0;font:800 24px/1.1 "Barlow Condensed",sans-serif}
+.vg .fin dd{color:var(--red2)}
+.pend{font-size:12px;color:#8a6500;background:#fff4d6;border-radius:8px;padding:4px 8px;display:inline-block;margin-top:8px}
 </style>
 <main>
  <div id="aviso"></div>
  <section id="resumo" aria-label="Resumo das vendas"></section>
- <div class="bar"><span id="cont">Carregando estoque…</span>
-  <select id="ord" aria-label="Ordenar"><option value="nome">Nome A–Z</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option><option value="ano">Mais novo</option><option value="recente">Últimos vendidos/cadastrados</option></select>
+ <div class="bar"><span id="cont">Carregando vendas…</span>
+  <select id="ord" aria-label="Ordenar"><option value="recente">Mais recentes</option><option value="cliente">Cliente A–Z</option><option value="maior">Maior valor financiado</option><option value="menor">Menor valor financiado</option></select>
  </div>
  <div id="lista"></div>
 </main>
@@ -189,7 +203,7 @@ form textarea{min-height:80px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;background:#111;color:#fff;padding:12px 16px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:20;max-width:92vw}
 #toast button{background:none;border:0;color:#ff7b75;font-weight:700;min-height:40px}
 </style>
-<button id="novo" hidden>+ Cadastrar</button>
+<button id="novo" hidden>+ Cadastrar nova venda</button>
 
 <div class="ov" id="ovF"><div class="sh" id="ficha"></div></div>
 
@@ -222,19 +236,30 @@ form textarea{min-height:80px}
 </div></div>
 
 <div class="ov" id="ovV"><div class="sh">
- <div class="shh"><h2>Registrar venda</h2><button class="x" data-close aria-label="Fechar">×</button></div>
+ <div class="shh"><h2 id="vTit">Registrar venda</h2><button class="x" data-close aria-label="Fechar">×</button></div>
  <div id="vNome" class="fy"></div>
  <form id="fv">
+  <span class="lb" style="margin-top:4px">Veículo</span>
+  <label for="vVNome">Nome do veículo *</label><input id="vVNome" required placeholder="Ex.: VW Gol City 1.0 Flex">
+  <div class="g2">
+   <div><label for="vVAno">Ano</label><input id="vVAno" placeholder="2015"></div>
+   <div><label for="vVPlaca">Placa</label><input id="vVPlaca" placeholder="ABC1D23" style="text-transform:uppercase"></div>
+  </div>
   <div id="vTfw"><label for="vTf">Financiamento feito pela TF (opcional)</label><select id="vTf"></select>
    <p class="fy" style="font-size:13px;margin:4px 0 0">Escolha o cliente financiado pela TF e o banco, o valor liberado, o cliente e a data já vêm preenchidos.</p></div>
   <div class="g2">
-   <div><label for="vValor">Valor da venda do veículo (R$)</label><input id="vValor" inputmode="decimal"></div>
+   <div><label for="vValor">Valor do veículo (R$) *</label><input id="vValor" inputmode="decimal"></div>
    <div><label for="vData">Data da venda</label><input id="vData" type="date"></div>
   </div>
   <div class="g2">
    <div><label for="vCli">Cliente</label><input id="vCli" placeholder="Nome do comprador"></div>
    <div><label for="vVend">Vendedor</label><input id="vVend" list="vends" placeholder="Quem vendeu"></div>
   </div>
+  <div class="g2">
+   <div><label for="vCpf">CPF do cliente</label><input id="vCpf" inputmode="numeric" placeholder="000.000.000-00"></div>
+   <div><label for="vTel">Telefone</label><input id="vTel" inputmode="tel" placeholder="(88) 90000-0000"></div>
+  </div>
+  <label for="vNasc">Data de nascimento</label><input id="vNasc" type="date">
   <span class="lb">Como foi a venda</span>
   <div class="seg" id="vForma"></div>
   <div id="vFin" class="bx">
@@ -242,9 +267,13 @@ form textarea{min-height:80px}
     <div><label for="vBanco">Banco</label><input id="vBanco" list="bancos" placeholder="Ex.: Santander, Itaú, BV"></div>
     <div><label for="vFinVal">Valor liberado / financiado (R$)</label><input id="vFinVal" inputmode="decimal" placeholder="Ex.: 56.820"></div>
    </div>
+   <div class="g2">
+    <div><label for="vParcN">Parcelas</label><input id="vParcN" inputmode="numeric" placeholder="Ex.: 48"></div>
+    <div><label for="vParc">Valor da parcela (R$)</label><input id="vParc" inputmode="decimal" placeholder="Ex.: 1.166,65"></div>
+   </div>
   </div>
   <div class="falta" id="vResto"></div>
-  <span class="lb">Como o cliente pagou <span id="vRestoTit">o valor</span></span>
+  <span class="lb">Como o cliente pagou <span id="vRestoTit">o valor</span> (controle da loja, opcional)</span>
   <div class="g2">
    <div><label for="vPix">Dinheiro / Pix (R$)</label><input id="vPix" inputmode="decimal" placeholder="0,00"></div>
    <div><label for="vCartao">Cartão (R$)</label><input id="vCartao" inputmode="decimal" placeholder="0,00"></div>
@@ -326,7 +355,8 @@ const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pars
 const lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
 const CORPOS={carro:[['hatch','Hatch'],['sedan','Sedã'],['suv','SUV'],['picape','Picape média/grande'],['picapep','Picape pequena'],['van','Van / utilitário']],moto:[['moto','Moto de rua'],['trail','Moto trail'],['scooter','Scooter / Biz']],eletrico:[['scooter','Moto elétrica'],['patinete','Patinete'],['bike','Bicicleta'],['outro','Outro']]};
-const FORMAS=[['financiamento','Financiamento'],['avista','À vista'],['troca','Troca + volta'],['consorcio','Consórcio / outro']];
+const FORMAS=[['financiamento','Financiamento'],['consignado','Consignado'],['consorcio','Consórcio / outro'],['avista','À vista'],['troca','Troca + volta']];
+const FORMAS_FIN=FORMAS.slice(0,3);
 const formaTxt=k=>(FORMAS.find(f=>f[0]===k)||[,''])[1];
 
 /* desenhos de referência (de lado) */
@@ -354,59 +384,62 @@ const placa=p=>{const t=plateTxt(p);return t?`<span class="placa"><i>BRASIL</i><
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg>';
 
-let V=[],TF=[],filtro='disp',vendedores=[],admin=true;
+let V=[],TF=[],filtro='todas',vendedores=[],admin=true;
 const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
-const st={q:'',ord:'nome'};
+const st={q:'',ord:'recente'};
 
 /* ---------- lista ---------- */
-const CH=[['disp','À venda'],['carro','Carros'],['moto','Motos'],['eletrico','Elétricos'],['vend','Vendidos'],['todos','Todos'],['rel','📊 Relatório']];
+// Desde 14/12/2026 (pedido do Thiago): o feirão mostra só os carros vendidos por financiamento (financiamento, consignado, consórcio).
+// Os demais veículos continuam guardados no banco, só não aparecem aqui.
+const CH=[['todas','Todas'],['mes','Este mês'],['pend','Faltando dados'],['rel','📊 Relatório']];
 function chips(){$('#chips').innerHTML=CH.map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===filtro}">${t}</button>`).join('')}
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f==='rel'){relatorio();return}filtro=b.dataset.f;if(filtro==='vend'&&st.ord==='nome'){st.ord='recente';$('#ord').value='recente'}chips();render()};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f==='rel'){relatorio();return}filtro=b.dataset.f;chips();render()};
 
-const CO={carro:0,moto:1,eletrico:2};
+const vendas=()=>V.filter(ehFin);
+const faltando=v=>{const s=v.venda||{};return[!s.cliente&&'cliente',!s.banco&&'banco',!s.data&&'data',/a informar/i.test(v.nome)&&'veículo'].filter(Boolean)};
 function lista(){
- const q=norm(st.q).trim(),qp=plateTxt(st.q);
- let r=V.filter(v=>{
-  if(filtro==='vend'&&!v.vendido)return false;
-  if(['carro','moto','eletrico'].includes(filtro)&&(v.cat!==filtro||v.vendido))return false;
-  if(!q)return true;
+ const q=norm(st.q).trim(),qp=plateTxt(st.q),qd=String(st.q).replace(/\D/g,''),mes=hoje().slice(0,7);
+ let r=vendas().filter(v=>{
   const s=v.venda||{};
-  const hay=norm([v.nome,v.ano,v.cor,v.obs,v.comb,v.por,s.vendedor,formaTxt(s.forma),s.banco].join(' '));
-  return q.split(/\s+/).every(w=>hay.includes(w))||(qp.length>=3&&plateTxt(v.placa).includes(qp));
+  if(filtro==='mes'&&!(s.data||'').startsWith(mes))return false;
+  if(filtro==='pend'&&!faltando(v).length)return false;
+  if(!q)return true;
+  const hay=norm([v.nome,v.ano,s.cliente,s.banco,s.vendedor,formaTxt(s.forma),s.tel].join(' '));
+  return q.split(/\s+/).every(w=>hay.includes(w))||(qp.length>=3&&plateTxt(v.placa).includes(qp))||(qd.length>=3&&String(s.cpf||'').replace(/\D/g,'').includes(qd));
  });
- const o=st.ord,rec=v=>v.vendido?(v.venda?.ts||0):(v.criado||0);
- const ord0=(a,b)=>o==='menor'?a.preco-b.preco:o==='maior'?b.preco-a.preco:o==='ano'?anoNum(b.ano)-anoNum(a.ano):o==='recente'?rec(b)-rec(a):(CO[a.cat]-CO[b.cat])||a.nome.localeCompare(b.nome,'pt-BR');
- r.sort((a,b)=>filtro==='disp'&&!!a.vendido!==!!b.vendido?(b.vendido?1:-1):filtro==='disp'&&a.vendido?rec(b)-rec(a):ord0(a,b));
+ const fv=v=>contas(v.venda||{},v.preco).financiado,dk=v=>(v.venda?.data||'')+String(v.venda?.ts||0).padStart(15,'0');
+ r.sort((a,b)=>st.ord==='cliente'?(a.venda?.cliente||'~').localeCompare(b.venda?.cliente||'~','pt-BR'):st.ord==='maior'?fv(b)-fv(a):st.ord==='menor'?fv(a)-fv(b):dk(b).localeCompare(dk(a)));
  return r;
 }
-function vendaLinha(v){const s=v.venda;if(!s)return'<b>Vendido</b>';const p=[s.vendedor?`Vendido por <b>${esc(s.vendedor)}</b>`:'<b>Vendido</b>'];if(s.forma)p.push(esc(formaTxt(s.forma))+(s.banco?' ('+esc(s.banco)+')':''));if(s.data)p.push(esc(dataBR(s.data)));return p.join(' • ')}
 function card(v){
- const info=[v.cor,v.km&&(v.km+' km'),v.comb].filter(Boolean).join(' • ');
- return `<article class="c${v.vendido?' sold':''}" data-id="${esc(v.id)}">
-  <div class="pw"><button class="pic" data-a="ver" aria-label="Abrir ficha de ${esc(v.nome)}">${pic(v)}</button><button class="cam" data-a="foto">${CAM}${v.foto?'Trocar foto':'Tirar foto'}</button></div>${v.foto?'':'<span class="ref">imagem de referência</span>'}${v.vendido?'<span class="tag">VENDIDO</span>':''}
-  <div class="info"><h3 class="nm">${esc(v.nome)}</h3><div class="yr">${esc(v.ano||'Ano não informado')}${info?' • '+esc(info):''}</div>
-  <div class="pr">${brl(v.preco)}</div>${placa(v.placa)}${v.vendido?`<div class="vinfo">${vendaLinha(v)}</div>`:''}</div>
-  <div class="acts"><button data-a="ver">Ver ficha</button>${v.vendido?`<button data-a="venda">Ver venda</button>`:admin?`<button class="vd" data-a="vend">Vender</button>`:''}</div>
+ const s=v.venda||{},c=contas(s,v.preco),f=faltando(v);
+ const parc=s.parcelas&&s.parcela?`${s.parcelas}x ${brl(s.parcela)}`:s.parcelas?`${s.parcelas}x`:'';
+ return `<article class="c fv" data-id="${esc(v.id)}">
+  <div class="info"><div class="ctop">${s.banco?`<span class="bk">${esc(s.banco)}</span>`:'<span class="bk no">Banco a informar</span>'}<span class="dt">${esc(formaTxt(s.forma))}${s.data?' • '+esc(dataBR(s.data)):''}</span></div>
+  <h3 class="nm">${esc(v.nome)}</h3><div class="yr">${esc(v.ano||'Ano não informado')}</div>${placa(v.placa)}
+  <div class="cli"><b>${esc(s.cliente||'Cliente a informar')}</b>${s.tel?`<br><span>${esc(s.tel)}</span>`:''}</div>
+  <dl class="vg"><div><dt>Valor do veículo</dt><dd>${esc(brl(reais(c.valor)))}</dd></div><div><dt>Entrada</dt><dd>${esc(brl(reais(c.resto)))}</dd></div>
+   <div class="fin"><dt>${s.forma==='consignado'?'Valor liberado':'Valor financiado'}</dt><dd>${esc(brl(reais(c.financiado)))}</dd></div>${parc?`<div><dt>Parcelas</dt><dd>${esc(parc)}</dd></div>`:''}</dl>
+  ${f.length?`<span class="pend">Falta informar: ${esc(f.join(', '))}</span>`:''}</div>
+  <div class="acts"><button data-a="ver">Ver ficha</button>${admin?'<button class="vd" data-a="vend">Editar venda</button>':''}</div>
  </article>`;
 }
 function resumo(){
- const el=$('#resumo');if(filtro!=='vend'){el.className='';el.innerHTML='';return}
- const vs=V.filter(v=>v.vendido);el.className='on';
- if(!vs.length){el.innerHTML='<span style="color:var(--mut)">Nenhuma venda registrada ainda.</span><div class="rf" style="margin-top:12px"><button class="rbtn pr" id="abreRel">Relatório de vendas</button></div>';return}
- const tot=vs.reduce((a,v)=>a+(v.venda?.valor||v.preco||0),0);
- const cf=k=>vs.filter(v=>v.venda?.forma===k).length;
- const pv={};vs.forEach(v=>{const n=v.venda?.vendedor||'Sem vendedor';pv[n]=(pv[n]||0)+1});
- const ps=Object.entries(pv).sort((a,b)=>b[1]-a[1]),mx=ps[0][1];
- el.innerHTML=`<div class="rg"><div><b>${vs.length}</b><span>vendidos</span></div><div><b>${esc(brl(tot))}</b><span>total vendido</span></div><div><b>${cf('financiamento')}</b><span>financiados</span></div><div><b>${cf('avista')}</b><span>à vista</span></div>${cf('troca')+cf('consorcio')?`<div><b>${cf('troca')+cf('consorcio')}</b><span>troca / outros</span></div>`:''}</div>
+ const el=$('#resumo'),vs=lista();el.className='on';
+ if(!vs.length){el.className='';el.innerHTML='';return}
+ const T=vs.reduce((a,v)=>{const c=contas(v.venda||{},v.preco);a.valor+=c.valor;a.fin+=c.financiado;a.ent+=c.resto;return a},{valor:0,fin:0,ent:0});
+ const pb={};vs.forEach(v=>{const n=v.venda?.banco||'Banco a informar';pb[n]=(pb[n]||0)+1});
+ const ps=Object.entries(pb).sort((a,b)=>b[1]-a[1]),mx=ps[0][1];
+ el.innerHTML=`<div class="rg"><div><b>${vs.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(reais(T.valor)))}</b><span>valor dos veículos</span></div><div><b>${esc(brl(reais(T.ent)))}</b><span>entradas</span></div><div><b>${esc(brl(reais(T.fin)))}</b><span>financiado / liberado</span></div></div>
  <div class="rv">${ps.map(([n,c])=>`<div><span>${esc(n)}</span><i style="width:${Math.max(6,c/mx*100)}%"></i><b>${c}</b></div>`).join('')}</div>
  <div class="rf" style="margin-top:12px"><button class="rbtn pr" id="abreRel">Relatório de vendas</button>${tfPend().length?`<button class="rbtn" id="abreRel2" style="border-color:#1747a6;color:#1747a6">${tfPend().length} financiamento(s) TF para lançar</button>`:''}</div>`;
 }
 function render(){
- const r=lista();
- $('#nDisp').textContent=V.filter(v=>!v.vendido).length;
- $('#nVend').textContent=V.filter(v=>v.vendido).length;
- $('#cont').textContent=r.length+(r.length===1?' veículo':' veículos')+(st.q?` para “${st.q}”`:'');
- $('#lista').innerHTML=r.length?r.map(card).join(''):`<div class="vazio">Nenhum veículo encontrado.${admin?`<br><button class="lnk" id="vzNovo">+ Cadastrar ${st.q?'“'+esc(st.q)+'”':'veículo'}</button>`:''}</div>`;
+ const r=lista(),vs=vendas();
+ $('#nDisp').textContent=vs.length;
+ $('#nVend').textContent=brl(reais(vs.reduce((a,v)=>a+contas(v.venda||{},v.preco).financiado,0))).replace(/,\d{2}$/,'');
+ $('#cont').textContent=r.length+(r.length===1?' venda':' vendas')+(st.q?` para “${st.q}”`:'');
+ $('#lista').innerHTML=r.length?r.map(card).join(''):`<div class="vazio">Nenhuma venda financiada encontrada.${admin?`<br><button class="lnk" id="vzNovo">+ Cadastrar nova venda</button>`:''}</div>`;
  $('#limpa').hidden=!st.q;
  resumo();
 }
@@ -421,7 +454,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.targ
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaTudo()});
 const byId=id=>V.find(v=>v.id===id);
 
-let fichaId=null,aba='veiculo';
+let fichaId=null,aba='venda';
 function ficha(id,tab){
  const v=byId(id);if(!v)return;fichaId=id;if(tab)aba=tab;
  const info=[['Ano',v.ano],['Cor',v.cor],['KM',v.km],['Combustível / câmbio',v.comb]].filter(x=>x[1]);
@@ -429,16 +462,16 @@ function ficha(id,tab){
  const s=v.venda||{};
  const tabV=`<div class="pic">${pic(v)}${v.foto?'':'<span class="ref">imagem de referência</span>'}<button class="cam" data-fa="foto">${CAM}${v.foto?'Trocar foto':'Tirar foto'}</button></div>
   <h2 class="fn">${esc(v.nome)}</h2><div class="fy">${info.map(x=>esc(x[0])+': '+esc(x[1])).join(' • ')||'&nbsp;'}</div>
-  <div class="fp">${brl(v.preco)}</div>${placa(v.placa)}
+  <div class="fp">${brl(v.venda?.valor||v.preco)}</div>${placa(v.placa)}
   ${v.obs?`<p class="fo">${esc(v.obs)}</p>`:''}
   ${ent?`<p class="fy" style="margin:12px 0 0;font-size:14px">Entrada no estoque: ${esc(ent)}</p>`:''}
-  ${admin?`<div class="fa">${v.vendido?'':'<button class="vd" data-fa="vend">Registrar venda</button>'}<button data-fa="edit">Editar</button><button class="del" data-fa="del">Excluir</button></div>`:''}`;
- const tabS=v.vendido?`<span class="selo">VENDIDO</span>${s.tf?'<span class="selo" style="background:#1747a6;margin-left:6px">FINANCIADO PELA TF</span>':''}<h2 class="fn" style="margin-top:10px">${esc(v.nome)}</h2>
+  ${admin?`<div class="fa"><button class="vd" data-fa="evenda">Editar venda</button><button data-fa="edit">Editar veículo</button><button class="del" data-fa="del">Excluir</button></div>`:''}`;
+ const tabS=v.vendido?`<span class="selo">VENDIDO • ${esc(formaTxt(s.forma).toUpperCase())}</span>${s.tf?'<span class="selo" style="background:#1747a6;margin-left:6px">FINANCIADO PELA TF</span>':''}<h2 class="fn" style="margin-top:10px">${esc(v.nome)}</h2>
   <dl class="dl">${detalheVenda(v).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')}</dl>
   ${s.obs?`<p class="lb" style="margin-top:16px">Observações da venda</p><p class="fo" style="margin:0">${esc(s.obs)}</p>`:''}
-  ${admin?`<div class="fa"><button data-fa="evenda">Editar venda</button><button class="del" data-fa="desf">Voltar à venda</button></div>`:''}`
+  ${admin?`<div class="fa"><button class="vd" data-fa="evenda">Editar venda</button><button class="del" data-fa="desf">Desfazer venda</button></div>`:''}`
   :`<span class="selo disp">DISPONÍVEL</span><p>Este veículo ainda não foi vendido.</p>${admin?'<div class="fa"><button class="vd" data-fa="vend">Registrar venda</button></div>':''}`;
- $('#ficha').innerHTML=`<div class="shh"><div class="tabs" role="tablist"><button role="tab" data-tab="veiculo" aria-selected="${aba==='veiculo'}">Veículo</button><button role="tab" data-tab="venda" aria-selected="${aba==='venda'}">Venda</button></div><button class="x" data-close aria-label="Fechar">×</button></div>${aba==='venda'?tabS:tabV}`;
+ $('#ficha').innerHTML=`<div class="shh"><div class="tabs" role="tablist"><button role="tab" data-tab="venda" aria-selected="${aba==='venda'}">Venda</button><button role="tab" data-tab="veiculo" aria-selected="${aba==='veiculo'}">Veículo</button></div><button class="x" data-close aria-label="Fechar">×</button></div>${aba==='venda'?tabS:tabV}`;
  abre('#ovF');
 }
 $('#ficha').onclick=e=>{
@@ -447,14 +480,14 @@ $('#ficha').onclick=e=>{
  if(a==='foto'){pedeFoto(v.id);return}
  if(a==='vend'||a==='evenda'){$('#ovF').classList.remove('on');vendaForm(v)}
  if(a==='edit'){$('#ovF').classList.remove('on');form(v)}
- if(a==='desf')confirma('Voltar à venda?',`${v.nome} volta para o estoque e os dados da venda são apagados.`,()=>{const bk={...v};const n={...v,vendido:false};delete n.venda;salvar(n);ficha(v.id,'veiculo');toast(`${v.nome}: voltou à venda`,()=>{salvar(bk);ficha(bk.id,'venda')})});
+ if(a==='desf')confirma('Desfazer venda?',`${v.nome} sai desta lista e os dados da venda são apagados.`,()=>{const bk={...v};const n={...v,vendido:false};delete n.venda;salvar(n);ficha(v.id,'veiculo');toast(`${v.nome}: venda desfeita`,()=>{salvar(bk);ficha(bk.id,'venda')})});
  if(a==='del')confirma('Excluir veículo?',`${v.nome} será removido do estoque.`,async()=>{$('#ovF').classList.remove('on');const bk={...v};await remover(v.id);toast('Veículo excluído',()=>salvar(bk))});
 };
 $('#lista').onclick=e=>{
- if(e.target.id==='vzNovo'){form(null,st.q);return}
+ if(e.target.id==='vzNovo'){novaVenda();return}
  const b=e.target.closest('[data-a]');if(!b)return;const v=byId(b.closest('.c').dataset.id);if(!v)return;
  if(b.dataset.a==='foto'){pedeFoto(v.id);return}
- if(b.dataset.a==='ver')ficha(v.id,'veiculo');
+ if(b.dataset.a==='ver')ficha(v.id,'venda');
  else if(b.dataset.a==='venda')ficha(v.id,'venda');
  else if(admin)vendaForm(v);
 };
@@ -466,7 +499,8 @@ let tT;
 function toast(m,undo){$('#tM').textContent=m;const t=$('#toast');t.style.display='flex';$('#tU').style.display=undo?'':'none';$('#tU').onclick=()=>{undo();t.style.display='none'};clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',5000)}
 
 /* ---------- venda ---------- */
-const fin=f=>f==='financiamento'||f==='consorcio';
+const fin=f=>f==='financiamento'||f==='consorcio'||f==='consignado';
+const ehFin=v=>v.vendido&&fin(v.venda?.forma);
 const cents=n=>Math.round((Number(n)||0)*100);
 const reais=c=>c/100;
 const vnum=s=>num(s);
@@ -481,9 +515,12 @@ function contas(s,preco){
 }
 function detalheVenda(v){
  const s=v.venda||{},c=contas(s,v.preco),L=[];
+ L.push(['Cliente',esc(s.cliente||'— a informar')]);
+ if(s.cpf)L.push(['CPF',esc(s.cpf)]);if(s.tel)L.push(['Telefone',esc(s.tel)]);if(s.nasc)L.push(['Nascimento',esc(dataBR(s.nasc))]);
+ if(s.data)L.push(['Data da venda',esc(dataBR(s.data))]);
  L.push(['Valor da venda',esc(brl(reais(c.valor)))]);
  L.push(['Forma',esc(formaTxt(s.forma)||'—')]);
- if(fin(s.forma)){L.push(['Banco',esc(s.banco||'—')]);L.push(['Financiado pelo banco',esc(brl(reais(c.financiado)))]);L.push(['Restante (entrada)',esc(brl(reais(c.resto)))])}
+ if(fin(s.forma)){L.push(['Banco',esc(s.banco||'— a informar')]);L.push([s.forma==='consignado'?'Valor liberado':'Valor financiado',esc(brl(reais(c.financiado)))]);L.push(['Entrada',esc(brl(reais(c.resto)))]);if(s.parcelas)L.push(['Parcelas',esc(s.parcelas+'x'+(s.parcela?' de '+brl(s.parcela):''))])}
  if(s.pix)L.push(['Dinheiro / Pix',esc(brl(s.pix))]);
  if(s.cartao)L.push(['Cartão',esc(brl(s.cartao))]);
  if(s.troca)L.push(['Troca',esc(brl(s.troca))+(s.trocaDesc?' — '+esc(s.trocaDesc):'')]);
@@ -491,16 +528,14 @@ function detalheVenda(v){
  if(c.pago||fin(s.forma))L.push(['Conferência',c.falta===0?'<span style="color:var(--ok)">Fechado ✓</span>':c.falta>0?`<span style="color:var(--red2)">Falta lançar ${esc(brl(reais(c.falta)))}</span>`:`<span style="color:var(--red2)">Lançado a mais ${esc(brl(reais(-c.falta)))}</span>`]);
  if(s.repasse)L.push(['Repasse recebido',esc(brl(s.repasse))+(s.repasseDesc?' — '+esc(s.repasseDesc):'')]);
  L.push(['Vendedor',esc(s.vendedor||'—')]);
- if(s.cliente)L.push(['Cliente',esc(s.cliente)]);
- if(s.data)L.push(['Data',esc(dataBR(s.data))]);
  return L;
 }
 let vendaId=null,vendaNovo=null,forma='';
 const tfUsados=(exceto)=>new Set(V.filter(v=>v.vendido&&v.venda?.tfOp&&v.id!==exceto).map(v=>v.venda.tfOp));
 const tfPend=()=>{const u=tfUsados();return TF.filter(o=>!u.has(o.id))};
 const tfTxt=o=>`${o.cliente} • ${o.banco||'banco?'} • ${brl(o.financiado)}${o.data?' • '+dataBR(o.data):''}`;
-function segs(){$('#vForma').innerHTML=FORMAS.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===forma}">${t}</button>`).join('');$('#vFin').hidden=!fin(forma);conta()}
-$('#vForma').onclick=e=>{const b=e.target.closest('button');if(!b)return;forma=forma===b.dataset.k?'':b.dataset.k;segs()};
+function segs(){$('#vForma').innerHTML=FORMAS_FIN.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===forma}">${t}</button>`).join('');$('#vFin').hidden=false;$('#vForma').style.gridTemplateColumns='repeat(3,1fr)';conta()}
+$('#vForma').onclick=e=>{const b=e.target.closest('button');if(!b)return;forma=b.dataset.k;segs()};
 function lida(){return{valor:vnum($('#vValor').value),forma,financiado:vnum($('#vFinVal').value),pix:vnum($('#vPix').value),cartao:vnum($('#vCartao').value),troca:vnum($('#vTroca').value),boleto:vnum($('#vBol').value)}}
 function conta(){
  const c=contas(lida(),0);
@@ -530,15 +565,18 @@ $('#vTf').onchange=()=>{
  conta();$('#vValor').focus();
 };
 function vendaForm(v,op){
- vendaId=v.id;vendaNovo=byId(v.id)?null:v;const s=v.venda||{};forma=s.forma||(op?'financiamento':'');
- $('#vNome').textContent=`${v.nome}${v.preco?' • preço de tabela '+brl(v.preco):''}`;
+ vendaId=v.id;vendaNovo=byId(v.id)?null:v;const s=v.venda||{};forma=fin(s.forma)?s.forma:'financiamento';
+ $('#vTit').textContent=v.vendido?'Editar venda':'Cadastrar nova venda';
+ $('#vNome').textContent=v.vendido&&!fin(s.forma)?'Esta venda estava como '+formaTxt(s.forma)+'. Ao salvar, entra como venda financiada.':'';
+ $('#vVNome').value=/a informar/i.test(v.nome)?'':v.nome||'';$('#vVAno').value=v.ano||'';$('#vVPlaca').value=v.placa||'';
+ $('#vCpf').value=s.cpf||'';$('#vTel').value=s.tel||'';$('#vNasc').value=s.nasc||'';$('#vParcN').value=s.parcelas||'';$('#vParc').value=vstr(s.parcela);
  opcoesTf(op?op.id:s.tfOp||null);
  $('#vVend').value=s.vendedor||'';$('#vBanco').value=s.banco||'';
  const c=contas(s,v.preco);
- $('#vValor').value=vstr(s.valor||v.preco);$('#vFinVal').value=c.financiado?vstr(reais(c.financiado)):'';
+ $('#vValor').value=vstr(s.valor||v.preco||'');$('#vFinVal').value=c.financiado?vstr(reais(c.financiado)):'';
  $('#vPix').value=vstr(s.pix);$('#vCartao').value=vstr(s.cartao);$('#vTroca').value=vstr(s.troca);$('#vTrocaD').value=s.trocaDesc||'';
  $('#vBol').value=vstr(s.boleto);$('#vBolN').value=s.boletoParc||'';$('#vRep').value=vstr(s.repasse);$('#vRepD').value=s.repasseDesc||'';
- $('#vData').value=s.data||hoje();$('#vCli').value=s.cliente||'';$('#vObs').value=s.obs||'';$('#vMsg').textContent='';
+ $('#vData').value=v.vendido?(s.data||''):hoje();$('#vCli').value=s.cliente||'';$('#vObs').value=s.obs||'';$('#vMsg').textContent='';
  segs();
  if(op)$('#vTf').dispatchEvent(new Event('change'));
  abre('#ovV');
@@ -547,15 +585,18 @@ $('#fv').onsubmit=async e=>{
  e.preventDefault();if(!admin)return;
  const v=byId(vendaId)||vendaNovo;if(!v)return;
  const vend=$('#vVend').value.trim(),f=fin(forma),op=+$('#vTf').value||null;
+ const vnome=$('#vVNome').value.trim();if(!vnome){$('#vMsg').textContent='Informe o nome do veículo.';return}
+ if(!vnum($('#vValor').value)&&!v.preco){$('#vMsg').textContent='Informe o valor do veículo.';return}
  const venda={vendedor:vend,forma:forma||'avista',banco:f?$('#vBanco').value.trim():'',valor:vnum($('#vValor').value)||v.preco,financiado:f?vnum($('#vFinVal').value):0,
   pix:vnum($('#vPix').value),cartao:vnum($('#vCartao').value),troca:vnum($('#vTroca').value),trocaDesc:$('#vTrocaD').value.trim(),
   boleto:vnum($('#vBol').value),boletoParc:parseInt($('#vBolN').value)||0,repasse:vnum($('#vRep').value),repasseDesc:$('#vRepD').value.trim(),
-  tfOp:op,tf:!!op,data:$('#vData').value,cliente:$('#vCli').value.trim(),obs:$('#vObs').value.trim(),ts:v.venda?.ts||Date.now()};
+  tfOp:op,tf:!!op,data:$('#vData').value,cliente:$('#vCli').value.trim(),obs:$('#vObs').value.trim(),ts:v.venda?.ts||Date.now(),
+  cpf:$('#vCpf').value.trim(),tel:$('#vTel').value.trim(),nasc:$('#vNasc').value,parcelas:f?parseInt($('#vParcN').value)||0:0,parcela:f?vnum($('#vParc').value):0};
  if(f&&venda.financiado>venda.valor){$('#vMsg').textContent='O valor financiado não pode ser maior que o valor da venda.';return}
  const bk=byId(v.id)?{...v}:null,novo=!v.vendido;
  $('#ovV').classList.remove('on');
- const ok=await salvar({...v,preco:v.preco||venda.valor,vendido:true,venda});addVendedor(vend);
- if(ok)toast(novo?`${v.nome}: venda registrada`:'Venda atualizada',bk?()=>salvar(bk):null);
+ const ok=await salvar({...v,nome:vnome,ano:$('#vVAno').value.trim(),placa:plateTxt($('#vVPlaca').value),preco:venda.valor||v.preco,vendido:true,venda});addVendedor(vend);
+ if(ok)toast(novo?`${vnome}: venda cadastrada`:'Venda atualizada',bk?()=>salvar(bk):null);
  if($('#ovR').classList.contains('on'))relatorio();
 };
 
@@ -581,7 +622,7 @@ $('#eOk').onclick=()=>{
 /* ---------- relatório de vendas ---------- */
 let rPer='mes',rTipo='todas';
 function relatorio(){
- const vs=V.filter(v=>v.vendido);
+ const vs=vendas();
  const mes=hoje().slice(0,7);
  const meses=[...new Set(vs.map(v=>(v.venda?.data||'').slice(0,7)).filter(Boolean))].sort().reverse();
  if(rPer==='mes')rPer=meses.includes(mes)?mes:'todos';
@@ -595,16 +636,16 @@ function relatorio(){
   const lin={valor:reais(c.valor),financiado:reais(c.financiado),resto:fin(s.forma)?reais(c.resto):0,pix:s.pix||0,cartao:s.cartao||0,troca:s.troca||0,boleto:s.boleto||0,falta:reais(c.falta),repasse:s.repasse||0};
   Object.keys(T).forEach(k=>T[k]+=lin[k]);
   return`<tr><td>${esc(dataBR(s.data)||'—')}</td><td class="v">${esc(v.nome)}${s.tf?'<span class="tfb">TF</span>':''}${plateTxt(v.placa)?'<br><small style="color:var(--mut)">'+esc(plateTxt(v.placa))+'</small>':''}</td><td class="v">${esc(s.cliente||'—')}</td><td>${esc(s.vendedor||'—')}</td>
-  <td>${m(lin.valor)}</td><td>${esc(fin(s.forma)?(s.banco||'—'):formaTxt(s.forma)||'—')}</td><td>${m(lin.financiado)}</td><td>${m(lin.resto)}</td><td>${m(lin.pix)}</td><td>${m(lin.cartao)}</td><td>${m(lin.troca)}</td><td>${lin.boleto?brl(lin.boleto)+(s.boletoParc?` <small>(${s.boletoParc}x)</small>`:''):'—'}</td>
+  <td>${m(lin.valor)}</td><td>${esc((s.banco||'—')+(s.forma==='financiamento'?'':' • '+formaTxt(s.forma)))}</td><td>${m(lin.financiado)}</td><td>${m(lin.resto)}</td><td>${m(lin.pix)}</td><td>${m(lin.cartao)}</td><td>${m(lin.troca)}</td><td>${lin.boleto?brl(lin.boleto)+(s.boletoParc?` <small>(${s.boletoParc}x)</small>`:''):'—'}</td>
   <td class="${lin.falta?'neg':''}">${lin.falta?brl(lin.falta):'✓'}</td><td>${m(lin.repasse)}</td></tr>`}).join('');
  const nTf=r.filter(v=>v.venda?.tf).length,pend=tfPend();
- $('#rel').innerHTML=`<div class="shh"><h2>Relatório de vendas</h2><button class="x noprint" data-close aria-label="Fechar">×</button></div>
+ $('#rel').innerHTML=`<div class="shh"><h2>Relatório de vendas financiadas</h2><button class="x noprint" data-close aria-label="Fechar">×</button></div>
  <div class="fy">GG Veículos • ${esc(rPer==='todos'?'Todo o período':nomeMes(rPer))}${rTipo==='tf'?' • só financiamentos TF':rTipo==='loja'?' • só vendas da loja':''} • emitido em ${esc(new Date().toLocaleString('pt-BR'))}</div>
  <div class="rf noprint"><select id="rPer"><option value="todos">Todo o período</option>${meses.map(x=>`<option value="${x}"${x===rPer?' selected':''}>${esc(nomeMes(x))}</option>`).join('')}</select>
   <select id="rTipo"><option value="todas">Todas as vendas</option><option value="tf"${rTipo==='tf'?' selected':''}>Financiadas pela TF</option><option value="loja"${rTipo==='loja'?' selected':''}>Sem a TF</option></select>
   <button id="rPrint">Imprimir / PDF</button><button id="rSenha" style="margin-left:auto">Trocar senha</button></div>
- <div class="rg" style="margin-top:14px"><div><b>${r.length}</b><span>veículos vendidos</span></div><div><b>${esc(brl(T.valor))}</b><span>total vendido</span></div><div><b>${esc(brl(T.financiado))}</b><span>liberado pelos bancos</span></div><div><b>${esc(brl(T.pix+T.cartao))}</b><span>Pix/dinheiro + cartão</span></div><div><b>${esc(brl(T.boleto))}</b><span>no boleto da loja</span></div><div><b>${nTf}</b><span>financiados pela TF</span></div></div>
- <div class="rsc"><table class="rt"><thead><tr><th>Data</th><th>Veículo</th><th>Cliente</th><th>Vendedor</th><th>Valor venda</th><th>Banco / forma</th><th>Financiado</th><th>Entrada</th><th>Pix/dinheiro</th><th>Cartão</th><th>Troca</th><th>Boleto loja</th><th>Falta lançar</th><th>Repasse</th></tr></thead>
+ <div class="rg" style="margin-top:14px"><div><b>${r.length}</b><span>vendas financiadas</span></div><div><b>${esc(brl(T.valor))}</b><span>total vendido</span></div><div><b>${esc(brl(T.financiado))}</b><span>liberado pelos bancos</span></div><div><b>${esc(brl(T.pix+T.cartao))}</b><span>Pix/dinheiro + cartão</span></div><div><b>${esc(brl(T.boleto))}</b><span>no boleto da loja</span></div><div><b>${nTf}</b><span>financiados pela TF</span></div></div>
+ <div class="rsc"><table class="rt"><thead><tr><th>Data</th><th>Veículo</th><th>Cliente</th><th>Vendedor</th><th>Valor veículo</th><th>Banco / forma</th><th>Financiado</th><th>Entrada</th><th>Pix/dinheiro</th><th>Cartão</th><th>Troca</th><th>Boleto loja</th><th>Falta lançar</th><th>Repasse</th></tr></thead>
  <tbody>${linhas||'<tr><td colspan="14" style="text-align:center;padding:24px;color:var(--mut)">Nenhuma venda neste período.</td></tr>'}</tbody>
  ${r.length?`<tfoot><tr><td colspan="4">Total (${r.length})</td><td>${brl(T.valor)}</td><td></td><td>${brl(T.financiado)}</td><td>${brl(T.resto)}</td><td>${brl(T.pix)}</td><td>${brl(T.cartao)}</td><td>${brl(T.troca)}</td><td>${brl(T.boleto)}</td><td class="${T.falta?'neg':''}">${T.falta?brl(T.falta):'✓'}</td><td>${brl(T.repasse)}</td></tr></tfoot>`:''}</table></div>
  ${pend.length?`<h3 class="big noprint" style="font-size:24px;margin:20px 0 0">Financiamentos da TF sem venda lançada (${pend.length})</h3><p class="fy noprint" style="margin:2px 0 0;font-size:14px">Clientes da GG financiados pela TF. Toque em Lançar venda para completar com o valor do carro e como o cliente pagou o restante.</p>
@@ -653,7 +694,8 @@ $('#fm').onsubmit=async e=>{
  await salvar(v);addVendedor(por);toast(old?'Alterações salvas':'Veículo cadastrado');
  if(!old){st.q='';$('#q').value='';filtro='disp';chips();render()}
 };
-$('#novo').onclick=()=>form(null);
+function novaVenda(){vendaForm({id:'n'+Date.now().toString(36),nome:'',cat:'carro',corpo:'hatch',ano:'',placa:'',preco:0,km:'',cor:'',comb:'',obs:'',por:'',foto:'',vendido:false,criado:Date.now()})}
+$('#novo').onclick=novaVenda;
 
 /* ---------- vendedores ---------- */
 function listaVend(){const s=new Set(vendedores);V.forEach(v=>{v.por&&s.add(v.por);v.venda?.vendedor&&s.add(v.venda.vendedor)});$('#vends').innerHTML=[...s].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>`<option value="${esc(n)}">`).join('')}

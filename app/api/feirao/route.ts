@@ -26,7 +26,7 @@ const bloqueado = () => json({ error: 'Sistema travado. Digite a senha de acesso
 const str = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max);
 const CATS = ['carro', 'moto', 'eletrico'];
 const CORPOS = ['hatch', 'sedan', 'suv', 'picape', 'picapep', 'van', 'moto', 'trail', 'scooter', 'patinete', 'bike', 'outro'];
-const FORMAS = ['financiamento', 'avista', 'troca', 'consorcio'];
+const FORMAS = ['financiamento', 'consignado', 'avista', 'troca', 'consorcio'];
 const inteiro = (v: unknown, max: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 && n <= max ? n : 0; };
 const money = (v: unknown) => { const n = Math.round(Number(v) * 100) / 100; return Number.isFinite(n) && n >= 0 && n < 100_000_000 ? n : 0; };
 
@@ -49,7 +49,7 @@ function limpaVeiculo(v: Record<string, unknown>) {
   if (out.vendido && v.venda && typeof v.venda === 'object') {
     const s = v.venda as Record<string, unknown>;
     const valor = money(s.valor) || preco;
-    const fin = s.forma === 'financiamento' || s.forma === 'consorcio';
+    const fin = s.forma === 'financiamento' || s.forma === 'consorcio' || s.forma === 'consignado';
     const financiado = fin ? Math.min(money(s.financiado), valor) : 0;
     out.venda = {
       vendedor: str(s.vendedor, 60), forma: FORMAS.includes(String(s.forma)) ? s.forma : 'avista',
@@ -60,6 +60,9 @@ function limpaVeiculo(v: Record<string, unknown>) {
       boleto: money(s.boleto), boletoParc: inteiro(s.boletoParc, 120), repasse: money(s.repasse), repasseDesc: str(s.repasseDesc, 120),
       tfOp: inteiro(s.tfOp, 2_000_000_000) || null, tf: s.tf === true || Boolean(inteiro(s.tfOp, 2_000_000_000)),
       data: /^\d{4}-\d{2}-\d{2}$/.test(String(s.data)) ? s.data : '', cliente: str(s.cliente, 80), obs: str(s.obs, 1500),
+      // dados do cliente financiado e das parcelas (controle do Germano; sem comissão)
+      cpf: str(s.cpf, 20), tel: str(s.tel, 30), nasc: /^\d{4}-\d{2}-\d{2}$/.test(String(s.nasc)) ? s.nasc : '',
+      parcelas: fin ? inteiro(s.parcelas, 240) : 0, parcela: fin ? money(s.parcela) : 0,
       ts: Number(s.ts) || Date.now(),
     };  }
   return out;
