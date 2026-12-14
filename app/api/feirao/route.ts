@@ -63,7 +63,7 @@ function limpaVeiculo(v: Record<string, unknown>) {
       data: /^\d{4}-\d{2}-\d{2}$/.test(String(s.data)) ? s.data : '', cliente: str(s.cliente, 80), obs: str(s.obs, 1500),
       // dados do cliente financiado e das parcelas (controle do Germano; sem comissão)
       cpf: str(s.cpf, 20), tel: str(s.tel, 30), nasc: /^\d{4}-\d{2}-\d{2}$/.test(String(s.nasc)) ? s.nasc : '',
-      parcelas: fin ? inteiro(s.parcelas, 240) : 0, parcela: fin ? money(s.parcela) : 0, conta: str(s.conta, 60), pago: s.pago === true,
+      parcelas: fin ? inteiro(s.parcelas, 240) : 0, parcela: fin ? money(s.parcela) : 0, conta: str(s.conta, 60), pago: s.pago === true, dataPag: /^\d{4}-\d{2}-\d{2}$/.test(String(s.dataPag)) ? s.dataPag : '',
       ts: Number(s.ts) || Date.now(),
     };  }
   return out;

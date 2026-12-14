@@ -121,10 +121,10 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
 .svw{position:sticky;bottom:-24px;background:var(--card);padding:12px 0 24px;margin-top:14px;box-shadow:0 -8px 12px -8px rgba(0,0,0,.18)}
 .pg{display:inline-block;font:700 12px/1 Inter;padding:5px 8px;border-radius:6px;margin-top:8px}
 .pg.dsp{background:var(--ink);color:var(--bg)}.c.est{border-top-color:var(--ink)}.c.est .pr{font-size:34px;margin:8px 0}
-.pg.ok{background:light-dark(#e6f5eb,#13291b);color:var(--ok)}.pg.no{display:block;background:var(--red);color:#fff;font:800 26px/1.1 'Barlow Condensed',sans-serif;text-align:center;padding:10px 12px;border-radius:10px;letter-spacing:.03em;margin-top:10px}
+.pg.ok{background:light-dark(#e6f5eb,#13291b);color:var(--ok);font-size:15px;padding:7px 10px}.pg.no{display:block;background:var(--red);color:#fff;font:800 26px/1.1 'Barlow Condensed',sans-serif;text-align:center;padding:10px 12px;border-radius:10px;letter-spacing:.03em;margin-top:10px}
 #vPago button[data-p="1"][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 #vPago button[data-p="0"][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.dt{font-size:13px;color:var(--mut);font-weight:600}
+.dt{font-size:13px;color:var(--mut);font-weight:600;text-align:right}
 .c.fv .placa{min-width:0;margin-top:8px}.c.fv .placa b{font-size:30px;padding:3px 12px 4px}.c.fv .placa.no b{font-size:16px;padding:8px 12px}
 .cli{margin-top:10px;font-size:15px}.cli b{font-size:17px}.cli span{color:var(--mut);font-size:14px}
 .vg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
@@ -138,7 +138,7 @@ main{max-width:1240px;margin:auto;padding:16px 16px 110px}
  <div id="aviso"></div>
  <section id="resumo" aria-label="Resumo das vendas"></section>
  <div class="bar"><span id="cont">Carregando vendas…</span>
-  <select id="ord" aria-label="Ordenar"><option value="recente">Mais recentes</option><option value="cliente">Cliente A–Z</option><option value="maior">Maior valor financiado</option><option value="menor">Menor valor financiado</option></select>
+  <select id="ord" aria-label="Ordenar"><option value="pag">Data do pagamento</option><option value="recente">Data da venda (recentes)</option><option value="cliente">Cliente A–Z</option><option value="maior">Maior valor financiado</option><option value="menor">Menor valor financiado</option></select>
  </div>
  <div id="lista"></div>
 </main>
@@ -275,6 +275,7 @@ form textarea{min-height:80px}
   <div class="seg" id="vForma"></div>
   <span class="lb">O banco já pagou?</span>
   <div class="seg" id="vPago"><button type="button" data-p="1">Pago</button><button type="button" data-p="0">Aguardando pagamento</button></div>
+  <div id="vDPw"><label for="vDPag">Data do pagamento (caiu na conta)</label><input id="vDPag" type="date"><div class="fy" id="vDPdia" style="font-size:13px"></div></div>
   <div id="vFin" class="bx">
    <div class="g2">
     <div><label for="vBanco">Banco do financiamento (onde o cliente fez)</label><input id="vBanco" list="bancos" placeholder="Ex.: Santander, Itaú, BV"></div>
@@ -360,6 +361,8 @@ const plateTxt=p=>String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const anoNum=a=>{const m=String(a||'').match(/\d{4}/g);return m?+m[m.length-1]:0};
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dataBR=s=>{if(!s)return'';const [y,m,d]=String(s).split('-');return d?`${d}/${m}/${y}`:s};
+const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const dataDia=s=>{if(!s)return'';const [y,m,d]=String(s).split('-').map(Number);if(!d)return s;return DIAS[new Date(y,m-1,d).getDay()]+', '+dataBR(s)};
 const dataTs=t=>t?new Date(t).toLocaleDateString('pt-BR'):'';
 const num=s=>{s=String(s??'').replace(/[^\d,.]/g,'');if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,]/g,'');return parseFloat(s)||0};
 const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}};
@@ -405,7 +408,7 @@ const OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 
 let V=[],TF=[],filtro='todas',vendedores=[],admin=true;
 const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
-const st={q:'',ord:'recente'};
+const st={q:'',ord:'pag'};
 
 /* ---------- lista ---------- */
 // Desde 14/12/2026 (pedido do Thiago): o feirão mostra só os carros vendidos por financiamento (financiamento, consignado, consórcio).
@@ -425,7 +428,8 @@ function lista(){
   return q.split(/\s+/).every(w=>hay.includes(w))||(qp.length>=3&&plateTxt(v.placa).includes(qp))||(qd.length>=3&&String(s.cpf||'').replace(/\D/g,'').includes(qd));
  });
  const fv=v=>v.vendido?contas(v.venda||{},v.preco).financiado:cents(v.preco),dk=v=>v.vendido?(v.venda?.data||'')+String(v.venda?.ts||0).padStart(15,'0'):'0'+String(v.criado||0).padStart(15,'0');
- r.sort((a,b)=>(!!b.vendido-!!a.vendido)||(st.ord==='cliente'?(a.venda?.cliente||a.nome||'~').localeCompare(b.venda?.cliente||b.nome||'~','pt-BR'):st.ord==='maior'?fv(b)-fv(a):st.ord==='menor'?fv(a)-fv(b):dk(b).localeCompare(dk(a))));
+ const pk=v=>v.venda?.pago?'0'+(v.venda.dataPag||'9999')+(v.venda.data||''):'1'+(v.venda?.data||'9999');
+ r.sort((a,b)=>(!!b.vendido-!!a.vendido)||(st.ord==='pag'&&a.vendido&&b.vendido?pk(a).localeCompare(pk(b)):0)||(st.ord==='cliente'?(a.venda?.cliente||a.nome||'~').localeCompare(b.venda?.cliente||b.nome||'~','pt-BR'):st.ord==='maior'?fv(b)-fv(a):st.ord==='menor'?fv(a)-fv(b):dk(b).localeCompare(dk(a))));
  return r;
 }
 function cardEstoque(v){
@@ -443,12 +447,12 @@ function card(v){
  const conta=s.conta||contaPadrao(s.banco);
  return `<article class="c fv" data-id="${esc(v.id)}">
   <div class="pw"><button class="pic" data-a="ver" aria-label="Abrir ficha de ${esc(v.nome)}">${pic(v)}</button>${admin?`<button class="cam" data-a="foto">${CAM}${v.foto?'Trocar foto':'Tirar foto'}</button>`:''}</div>${v.foto?'':'<span class="ref">imagem de referência</span>'}
-  <div class="info"><div class="ctop"><span><small style="display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:3px">Financiado no</small>${bancoTag(s.banco)}</span><span class="dt">${esc(formaTxt(s.forma))}${s.data?' • '+esc(dataBR(s.data)):''}</span></div>
+  <div class="info"><div class="ctop"><span><small style="display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:3px">Financiado no</small>${bancoTag(s.banco)}</span><span class="dt">${esc(formaTxt(s.forma))}${s.data?'<br>Venda: '+esc(dataDia(s.data)):''}</span></div>
   <h3 class="nm">${esc(v.nome)}</h3><div class="yr">${esc(v.ano||'Ano não informado')}</div>${placa(v.placa)}
   <div class="cli"><span>Cliente:</span> <b>${esc(String(s.cliente||'').trim()||'a informar')}</b>${s.tel?`<br><span>${esc(s.tel)}</span>`:''}</div>
   <dl class="vg"><div><dt>Valor do veículo</dt><dd>${esc(brl(reais(c.valor)))}</dd></div><div><dt>Entrada</dt><dd>${esc(brl(reais(c.resto)))}</dd></div>
    <div class="fin"><dt>Valor liberado</dt><dd>${esc(brl(reais(c.financiado)))}</dd></div><div><dt>Recebe na conta</dt><dd class="ct">${conta?bancoTag(conta):'—'}</dd></div></dl>
-  <span class="pg ${s.pago?'ok':'no'}">${s.pago?'✓ Pago':'AGUARDANDO PAGAMENTO'}</span><br>
+  <span class="pg ${s.pago?'ok':'no'}">${s.pago?'✓ Pago'+(s.dataPag?' em '+esc(dataDia(s.dataPag)):' — informar a data'):'AGUARDANDO PAGAMENTO'}</span><br>
   ${f.length?`<span class="pend">Falta informar: ${esc(f.join(', '))}</span>`:''}</div>
   <div class="acts"><button data-a="ver">Ver ficha</button></div>
  </article>`;
@@ -546,10 +550,10 @@ function detalheVenda(v){
  const s=v.venda||{},c=contas(s,v.preco),L=[];
  L.push(['Cliente',esc(String(s.cliente||'').trim()||'— a informar')]);
  if(s.cpf)L.push(['CPF',esc(s.cpf)]);if(s.tel)L.push(['Telefone',esc(s.tel)]);if(s.nasc)L.push(['Nascimento',esc(dataBR(s.nasc))]);
- if(s.data)L.push(['Data da venda',esc(dataBR(s.data))]);
+ if(s.data)L.push(['Data da venda',esc(dataDia(s.data))]);
  L.push(['Valor da venda',c.valor?esc(brl(reais(c.valor))):'<span style="color:var(--red2)">R$ 0,00 — a informar</span>']);
  L.push(['Forma',esc(formaTxt(s.forma)||'—')]);
- if(fin(s.forma)){L.push(['Financiado no banco',s.banco?bancoTag(s.banco):'— a informar']);L.push(['Valor liberado',esc(brl(reais(c.financiado)))]);L.push(['Pagamento',s.pago?'<span style="color:var(--ok)">Pago ✓</span>':'<span style="color:var(--red2);font-size:20px;font-weight:800">AGUARDANDO PAGAMENTO</span>']);L.push(['Recebe na conta',(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—']);L.push(['Entrada',esc(brl(reais(c.resto)))])}
+ if(fin(s.forma)){L.push(['Financiado no banco',s.banco?bancoTag(s.banco):'— a informar']);L.push(['Valor liberado',esc(brl(reais(c.financiado)))]);L.push(['Pagamento',s.pago?'<span style="color:var(--ok)">Pago ✓'+(s.dataPag?' em '+esc(dataDia(s.dataPag)):'')+'</span>':'<span style="color:var(--red2);font-size:20px;font-weight:800">AGUARDANDO PAGAMENTO</span>']);L.push(['Recebe na conta',(s.conta||contaPadrao(s.banco))?bancoTag(s.conta||contaPadrao(s.banco)):'—']);L.push(['Entrada',esc(brl(reais(c.resto)))])}
  if(s.pix)L.push(['Dinheiro / Pix',esc(brl(s.pix))]);
  if(s.cartao)L.push(['Cartão',esc(brl(s.cartao))]);
  if(s.troca)L.push(['Troca',esc(brl(s.troca))+(s.trocaDesc?' — '+esc(s.trocaDesc):'')]);
@@ -560,7 +564,8 @@ function detalheVenda(v){
  return L;
 }
 let vendaId=null,vendaNovo=null,forma='',pago=false;
-function segPago(){$('#vPago').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.p==='1')===pago)))}
+function segPago(){$('#vPago').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.p==='1')===pago)));$('#vDPw').hidden=!pago;if(pago&&!$('#vDPag').value)$('#vDPag').value=hoje();$('#vDPdia').textContent=dataDia($('#vDPag').value)}
+$('#vDPag').addEventListener('input',()=>{$('#vDPdia').textContent=dataDia($('#vDPag').value)});
 $('#vPago').onclick=e=>{const b=e.target.closest('button');if(!b)return;pago=b.dataset.p==='1';segPago()};
 const tfUsados=(exceto)=>new Set(V.filter(v=>v.vendido&&v.venda?.tfOp&&v.id!==exceto).map(v=>v.venda.tfOp));
 const tfPend=()=>{const u=tfUsados();return TF.filter(o=>!u.has(o.id))};
@@ -601,7 +606,7 @@ function vendaForm(v,op){
  $('#vTit').textContent=v.vendido?'Editar venda':'Cadastrar nova venda';
  $('#vNome').textContent=v.vendido&&!fin(s.forma)?'Esta venda estava como '+formaTxt(s.forma)+'. Ao salvar, entra como venda financiada.':'';
  $('#vVNome').value=/a informar/i.test(v.nome)?'':v.nome||'';$('#vVAno').value=v.ano||'';$('#vVPlaca').value=v.placa||'';
- $('#vCpf').value=s.cpf||'';$('#vTel').value=s.tel||'';$('#vNasc').value=s.nasc||'';$('#vConta').value=s.conta||contaPadrao(s.banco);pago=s.pago===true;segPago();
+ $('#vCpf').value=s.cpf||'';$('#vTel').value=s.tel||'';$('#vNasc').value=s.nasc||'';$('#vConta').value=s.conta||contaPadrao(s.banco);$('#vDPag').value=s.dataPag||'';pago=s.pago===true;segPago();
  opcoesTf(op?op.id:s.tfOp||null);
  $('#vVend').value=s.vendedor||'';$('#vBanco').value=s.banco||'';
  const c=contas(s,v.preco);
@@ -622,7 +627,7 @@ $('#fv').onsubmit=async e=>{
   pix:vnum($('#vPix').value),cartao:vnum($('#vCartao').value),troca:vnum($('#vTroca').value),trocaDesc:$('#vTrocaD').value.trim(),
   boleto:vnum($('#vBol').value),boletoParc:parseInt($('#vBolN').value)||0,repasse:vnum($('#vRep').value),repasseDesc:$('#vRepD').value.trim(),
   tfOp:op,tf:!!op,data:$('#vData').value,cliente:$('#vCli').value.trim(),obs:$('#vObs').value.trim(),ts:v.venda?.ts||Date.now(),
-  cpf:$('#vCpf').value.trim(),tel:$('#vTel').value.trim(),nasc:$('#vNasc').value,parcelas:s0.parcelas||0,parcela:s0.parcela||0,conta:$('#vConta').value.trim(),pago};
+  cpf:$('#vCpf').value.trim(),tel:$('#vTel').value.trim(),nasc:$('#vNasc').value,parcelas:s0.parcelas||0,parcela:s0.parcela||0,conta:$('#vConta').value.trim(),pago,dataPag:pago?$('#vDPag').value:''};
  if(f&&venda.valor&&venda.financiado>venda.valor){$('#vMsg').textContent='O valor financiado não pode ser maior que o valor da venda.';return}
  const bk=byId(v.id)?{...v}:null,novo=!v.vendido;
  $('#ovV').classList.remove('on');
