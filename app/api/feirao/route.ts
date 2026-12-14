@@ -2,25 +2,32 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { env } from '@/lib/runtime';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { FEIRAO_SEED } from '@/lib/feirao-seed';
-import { getTfOwner } from '../../chatgpt-auth';
 
-// Feirão GG Veículos: estoque compartilhado da equipe; qualquer pessoa com o link consulta, cadastra, edita e registra vendas.
+// Feirão GG Veículos: estoque e vendas da GG. Desde 14/12/2026 (pedido do Thiago) todo o sistema fica travado por senha:
+// só entra quem tiver a senha de acesso (passada pelo Thiago ao Germano). Consulta, cadastro, vendas e relatório exigem o token.
 // Os dados ficam em app_settings com chaves "feirao:*" (um veículo por chave), sem tabela nova.
 export const dynamic = 'force-dynamic';
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'no-store' } });
-const K = { senha: 'feirao:senha', seed: 'feirao:seeded', vendedores: 'feirao:vendedores', veiculo: (id: string) => `feirao:v:${id}` };
+const K = { acesso: 'feirao:acesso', seed: 'feirao:seeded', vendedores: 'feirao:vendedores', veiculo: (id: string) => `feirao:v:${id}` };
 const upsert = (key: string, value: string) => env.DB.prepare('INSERT INTO app_settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key, value).run();
 const read = async (key: string) => (await env.DB.prepare('SELECT value FROM app_settings WHERE key=?').bind(key).first<{ value: string }>())?.value || '';
 const parse = <T>(s: string, d: T): T => { try { return JSON.parse(s) as T; } catch { return d; } };
 const tokenFor = (stored: string) => createHash('sha256').update(`gg-feirao-token:${stored}`).digest('hex');
 const sameToken = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const espera = () => new Promise(r => setTimeout(r, 700));
+// Senha de acesso inicial definida pelo Thiago; pode ser trocada de dentro do feirão (fica só o hash no banco).
+const ACESSO_INICIAL = 'scrypt:988006682908317ce3bacef2fba3cc67:56808acffd7c326673da8c213f3ff783d9d2e6550e50ee37a4628aef3e7ca907d8775e85666241d1d9bb203740f2160cebdd403f59cf29158d08740814000872';
+const hashAcesso = async () => (await read(K.acesso)) || ACESSO_INICIAL;
+const tokenDe = (request: Request, body?: Record<string, unknown>) => String(request.headers.get('x-feirao-token') || body?.token || '');
+const liberado = async (token: string) => Boolean(token) && sameToken(token, tokenFor(await hashAcesso()));
+const bloqueado = () => json({ error: 'Sistema travado. Digite a senha de acesso.', bloqueado: true }, 401);
 
 const str = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max);
 const CATS = ['carro', 'moto', 'eletrico'];
 const CORPOS = ['hatch', 'sedan', 'suv', 'picape', 'picapep', 'van', 'moto', 'trail', 'scooter', 'patinete', 'bike', 'outro'];
 const FORMAS = ['financiamento', 'avista', 'troca', 'consorcio'];
+const inteiro = (v: unknown, max: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 && n <= max ? n : 0; };
 const money = (v: unknown) => { const n = Math.round(Number(v) * 100) / 100; return Number.isFinite(n) && n >= 0 && n < 100_000_000 ? n : 0; };
 
 function limpaVeiculo(v: Record<string, unknown>) {
@@ -41,13 +48,20 @@ function limpaVeiculo(v: Record<string, unknown>) {
   };
   if (out.vendido && v.venda && typeof v.venda === 'object') {
     const s = v.venda as Record<string, unknown>;
+    const valor = money(s.valor) || preco;
+    const fin = s.forma === 'financiamento' || s.forma === 'consorcio';
+    const financiado = fin ? Math.min(money(s.financiado), valor) : 0;
     out.venda = {
       vendedor: str(s.vendedor, 60), forma: FORMAS.includes(String(s.forma)) ? s.forma : 'avista',
-      banco: str(s.banco, 60), entrada: money(s.entrada), valor: money(s.valor) || preco,
+      banco: fin ? str(s.banco, 60) : '', valor, financiado,
+      // entrada = o que ficou para o cliente pagar além do banco (mantido para as vendas antigas)
+      entrada: fin ? Math.round((valor - financiado) * 100) / 100 : money(s.entrada),
+      pix: money(s.pix), cartao: money(s.cartao), troca: money(s.troca), trocaDesc: str(s.trocaDesc, 120),
+      boleto: money(s.boleto), boletoParc: inteiro(s.boletoParc, 120), repasse: money(s.repasse), repasseDesc: str(s.repasseDesc, 120),
+      tfOp: inteiro(s.tfOp, 2_000_000_000) || null, tf: s.tf === true || Boolean(inteiro(s.tfOp, 2_000_000_000)),
       data: /^\d{4}-\d{2}-\d{2}$/.test(String(s.data)) ? s.data : '', cliente: str(s.cliente, 80), obs: str(s.obs, 1500),
       ts: Number(s.ts) || Date.now(),
-    };
-  }
+    };  }
   return out;
 }
 
@@ -58,44 +72,58 @@ async function garanteEstoqueInicial() {
   await upsert(K.seed, new Date().toISOString());
 }
 
-export async function GET() {
+// Financiamentos feitos pela TF para clientes da GG (parceiro GG Veículos no Gestão TF), para o Germano lançar as vendas.
+async function financiamentosTf() {
+  try {
+    const rows = await env.DB.prepare(`SELECT o.id, o.bank, o.value_cents, o.financed_value_cents, o.vehicle_value_cents, o.installment_cents, o.term,
+        o.operation_date, o.vehicle_name, o.vehicle_plate, o.status, c.name AS cliente
+      FROM operations o JOIN clients c ON c.id=o.client_id JOIN partners p ON p.id=o.partner_id
+      WHERE o.deleted_at IS NULL AND lower(p.name)=lower(?) AND (lower(coalesce(o.category,'')) LIKE '%financ%' OR lower(coalesce(o.original_product,'')) LIKE '%financ%')
+      ORDER BY o.operation_date DESC, o.id DESC LIMIT 400`).bind('GG Veículos').all<Record<string, unknown>>();
+    const c = (v: unknown) => Math.round(Number(v) || 0) / 100;
+    return rows.results.map(r => ({
+      id: Number(r.id), cliente: str(r.cliente, 120), banco: str(r.bank, 60),
+      financiado: c(r.financed_value_cents) || c(r.value_cents), valorBanco: c(r.vehicle_value_cents),
+      parcela: c(r.installment_cents), prazo: Number(r.term) || 0, data: str(r.operation_date, 10),
+      veiculo: str(r.vehicle_name, 120), placa: str(r.vehicle_plate, 10), status: str(r.status, 40),
+    }));
+  } catch { return []; }
+}
+
+export async function GET(request: Request) {
+  if (!(await liberado(tokenDe(request)))) { return bloqueado(); }
   await garanteEstoqueInicial();
   const rows = await env.DB.prepare("SELECT key,value FROM app_settings WHERE key LIKE 'feirao:%'").all<{ key: string; value: string }>();
   const veiculos: unknown[] = [];
-  let vendedores: string[] = [], temSenha = false;
+  let vendedores: string[] = [];
   for (const r of rows.results) {
     if (r.key.startsWith('feirao:v:')) { const v = parse<Record<string, unknown> | null>(r.value, null); if (v) veiculos.push(v); }
     else if (r.key === K.vendedores) vendedores = parse<string[]>(r.value, []);
-    else if (r.key === K.senha) temSenha = Boolean(r.value);
   }
-  const dono = Boolean(await getTfOwner().catch(() => null));
-  return json({ veiculos, vendedores, temSenha, dono });
+  return json({ veiculos, vendedores, tf: await financiamentosTf() });
 }
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
   try { body = await request.json() as Record<string, unknown>; } catch { return json({ error: 'Pedido inválido.' }, 400); }
   const acao = String(body.acao || '');
-  const stored = await read(K.senha);
 
   if (acao === 'entrar') {
-    if (!stored) return json({ error: 'A senha do dono ainda não foi criada.' }, 400);
-    if (!(await verifyPassword(String(body.senha || ''), stored))) { await espera(); return json({ error: 'Senha incorreta.' }, 401); }
-    return json({ token: tokenFor(stored) });
-  }
-
-  if (acao === 'definirSenha') {
-    const nova = String(body.nova || '');
-    if (nova.length < 4 || nova.length > 64) return json({ error: 'Use de 4 a 64 caracteres.' }, 400);
-    const dono = await getTfOwner().catch(() => null);
-    const autorizado = Boolean(dono) || (stored && typeof body.token === 'string' && sameToken(body.token, tokenFor(stored)));
-    if (!autorizado) return json({ error: stored ? 'Para trocar a senha, desbloqueie com a senha atual.' : 'A primeira senha é criada pelo dono, entrando no Gestão TF neste aparelho.' }, 403);
-    const hash = await hashPassword(nova);
-    await upsert(K.senha, hash);
+    const senha = String(body.senha || '');
+    const hash = await hashAcesso();
+    if (!senha || !(await verifyPassword(senha, hash))) { await espera(); return json({ error: 'Senha incorreta.' }, 401); }
     return json({ token: tokenFor(hash) });
   }
 
-  // Edição liberada para a equipe (pedido do Thiago em 11/12/2026): salvar, excluir e vendedores não exigem senha.
+  if (!(await liberado(tokenDe(request, body)))) return bloqueado();
+
+  if (acao === 'trocarSenha') {
+    const nova = String(body.nova || '');
+    if (nova.length < 4 || nova.length > 64) return json({ error: 'Use de 4 a 64 caracteres.' }, 400);
+    const hash = await hashPassword(nova);
+    await upsert(K.acesso, hash);
+    return json({ token: tokenFor(hash) });
+  }
 
   try {
     if (acao === 'salvar') {

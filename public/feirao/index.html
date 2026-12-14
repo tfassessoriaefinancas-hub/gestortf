@@ -66,7 +66,7 @@ header{background:#121212;color:#fff;padding:12px 16px 16px;position:sticky;top:
   <div class="srch"><input id="q" type="search" placeholder="Digite o carro, moto ou placa…" autocomplete="off" aria-label="Buscar veículo"><button id="limpa" aria-label="Limpar busca" hidden>×</button></div>
   <div class="chips" id="chips"></div>
   <button id="inst" hidden style="margin-top:10px;height:40px;padding:0 14px;border-radius:20px;border:1px solid #3a3c3f;background:#222427;color:#fff;font-weight:600;font-size:14px">Instalar no celular</button>
-  <div id="modo">Área do dono liberada neste aparelho. Toque no cadeado para bloquear. <button type="button" id="mTroca" style="background:none;border:0;color:#fff;text-decoration:underline;font-size:13px;min-height:32px">Trocar senha</button></div>
+  <div id="modo"><button type="button" id="mTroca" style="background:none;border:0;color:#fff;text-decoration:underline;font-size:13px;min-height:32px">Trocar senha</button></div>
  </div>
 </header>
 
@@ -158,6 +158,34 @@ form textarea{min-height:80px}
 .sv{width:100%;height:56px;border-radius:12px;border:0;background:var(--red);color:#fff;font:800 22px "Barlow Condensed";margin-top:18px}
 .lnk{background:none;border:0;color:var(--red2);font-weight:600;padding:8px 0;min-height:44px}
 .msg{color:var(--red2);font-weight:600;min-height:24px;margin-top:8px}
+.bx{background:var(--soft);border-radius:12px;padding:2px 12px 12px;margin-top:10px}
+.falta{margin-top:12px;font-weight:700;font-size:15px}
+.falta b{font:800 26px "Barlow Condensed";color:var(--red2)}
+.conf{margin-top:12px;border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;background:var(--soft)}
+.conf.ok{background:light-dark(#e6f5eb,#13291b);color:var(--ok)}.conf.no{background:#fff4d6;color:#5a4300}
+.sh.wide{max-width:1100px}
+#ovV,#ovE,#ovQ,#ovP{z-index:12}
+.rt{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
+.rt th,.rt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.rt th:nth-child(-n+4),.rt td:nth-child(-n+4){text-align:left}
+.rt th{font-size:12px;color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+.rt td.v{white-space:normal;min-width:150px}
+.rt tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+.rt .tfb{display:inline-block;font-size:10px;font-weight:800;background:#1747a6;color:#fff;border-radius:4px;padding:1px 5px;margin-left:4px}
+.rt .neg{color:var(--red2)}
+.rsc{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+.rf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.rf select,.rf input{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:15px}
+.rf button,.rbtn{height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.rbtn.pr{background:var(--red);border-color:var(--red);color:#fff}
+.tfl{display:grid;gap:8px;margin-top:10px}
+.tfl div{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;flex-wrap:wrap}
+.tfl button{height:40px;padding:0 12px;border-radius:10px;border:0;background:#1747a6;color:#fff;font-weight:700}
+.trava{position:fixed;inset:0;z-index:50;background:#121212;display:grid;place-items:center;padding:20px}
+.tbox{width:100%;max-width:380px;background:#fff;color:#111;border-radius:20px;padding:24px;text-align:center}
+.tbox h2{font:800 30px "Barlow Condensed";margin:6px 0 0}.tbox p{margin:4px 0 14px;color:#555}
+.tbox input{width:100%;height:58px;border-radius:12px;border:1px solid #ccc;font-size:26px;text-align:center;letter-spacing:.2em;background:#fff;color:#111}
+@media print{header,main,#novo,#toast,.ov:not(#ovR){display:none!important}body{background:#fff}#ovR{position:static;display:block!important;background:none}#ovR .sh{max-height:none;overflow:visible;border:0;padding:0;max-width:none}.noprint{display:none!important}.rsc{overflow:visible;border:0}.rt{min-width:0;font-size:10px}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;background:#111;color:#fff;padding:12px 16px;border-radius:12px;display:none;gap:14px;align-items:center;z-index:20;max-width:92vw}
 #toast button{background:none;border:0;color:#ff7b75;font-weight:700;min-height:40px}
 </style>
@@ -197,33 +225,76 @@ form textarea{min-height:80px}
  <div class="shh"><h2>Registrar venda</h2><button class="x" data-close aria-label="Fechar">×</button></div>
  <div id="vNome" class="fy"></div>
  <form id="fv">
-  <p class="fy" style="font-size:14px;margin:8px 0 0">Tudo aqui é opcional. Para só marcar como vendido, toque direto em Confirmar venda.</p>
-  <label for="vVend">Vendedor (opcional)</label><input id="vVend" list="vends" placeholder="Quem vendeu">
-  <span class="lb">Forma de pagamento (opcional)</span>
-  <div class="seg" id="vForma"></div>
-  <div id="vFin">
-   <div class="g2">
-    <div><label for="vBanco">Banco / financeira</label><input id="vBanco" list="bancos" placeholder="Ex.: BV, Santander"></div>
-    <div><label for="vEnt">Entrada (R$)</label><input id="vEnt" inputmode="decimal" placeholder="Ex.: 15.000"></div>
-   </div>
+  <div id="vTfw"><label for="vTf">Financiamento feito pela TF (opcional)</label><select id="vTf"></select>
+   <p class="fy" style="font-size:13px;margin:4px 0 0">Escolha o cliente financiado pela TF e o banco, o valor liberado, o cliente e a data já vêm preenchidos.</p></div>
+  <div class="g2">
+   <div><label for="vValor">Valor da venda do veículo (R$)</label><input id="vValor" inputmode="decimal"></div>
+   <div><label for="vData">Data da venda</label><input id="vData" type="date"></div>
   </div>
   <div class="g2">
-   <div><label for="vValor">Valor da venda (R$)</label><input id="vValor" inputmode="decimal"></div>
-   <div><label for="vData">Data</label><input id="vData" type="date"></div>
+   <div><label for="vCli">Cliente</label><input id="vCli" placeholder="Nome do comprador"></div>
+   <div><label for="vVend">Vendedor</label><input id="vVend" list="vends" placeholder="Quem vendeu"></div>
   </div>
-  <label for="vCli">Cliente (opcional)</label><input id="vCli" placeholder="Nome do comprador">
-  <label for="vObs">Observações da venda</label><textarea id="vObs" placeholder="Ex.: 48x, troca com Gol 2012, documentação em andamento…"></textarea>
+  <span class="lb">Como foi a venda</span>
+  <div class="seg" id="vForma"></div>
+  <div id="vFin" class="bx">
+   <div class="g2">
+    <div><label for="vBanco">Banco</label><input id="vBanco" list="bancos" placeholder="Ex.: Santander, Itaú, BV"></div>
+    <div><label for="vFinVal">Valor liberado / financiado (R$)</label><input id="vFinVal" inputmode="decimal" placeholder="Ex.: 56.820"></div>
+   </div>
+  </div>
+  <div class="falta" id="vResto"></div>
+  <span class="lb">Como o cliente pagou <span id="vRestoTit">o valor</span></span>
+  <div class="g2">
+   <div><label for="vPix">Dinheiro / Pix (R$)</label><input id="vPix" inputmode="decimal" placeholder="0,00"></div>
+   <div><label for="vCartao">Cartão (R$)</label><input id="vCartao" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+  <div class="g2">
+   <div><label for="vTroca">Veículo na troca (R$)</label><input id="vTroca" inputmode="decimal" placeholder="0,00"></div>
+   <div><label for="vTrocaD">Qual veículo entrou na troca</label><input id="vTrocaD" placeholder="Ex.: Gol 2012"></div>
+  </div>
+  <div class="g2">
+   <div><label for="vBol">Parcelado no boleto da loja (R$)</label><input id="vBol" inputmode="decimal" placeholder="0,00"></div>
+   <div><label for="vBolN">Em quantas vezes</label><input id="vBolN" inputmode="numeric" placeholder="Ex.: 10"><div class="fy" id="vBolP" style="font-size:13px"></div></div>
+  </div>
+  <div class="conf" id="vConf"></div>
+  <div class="g2">
+   <div><label for="vRep">Repasse / retorno recebido (R$)</label><input id="vRep" inputmode="decimal" placeholder="0,00"></div>
+   <div><label for="vRepD">De quem / referente a</label><input id="vRepD" placeholder="Ex.: retorno do banco"></div>
+  </div>
+  <label for="vObs">Observações da venda</label><textarea id="vObs" placeholder="Ex.: documentação em andamento, primeira parcela do boleto em 10/01…"></textarea>
   <div class="msg" id="vMsg"></div>
-  <button class="sv" type="submit" style="background:var(--ok)">Confirmar venda</button>
+  <button class="sv" type="submit" style="background:var(--ok)">Salvar venda</button>
  </form>
 </div></div>
+
+<div class="ov" id="ovR"><div class="sh wide" id="rel"></div></div>
+
+<div class="ov" id="ovE"><div class="sh">
+ <div class="shh"><h2>Lançar venda</h2><button class="x" data-close aria-label="Fechar">×</button></div>
+ <p id="eM" class="fy" style="margin:0"></p>
+ <label for="eV">Qual veículo do estoque foi vendido?</label><select id="eV"></select>
+ <div id="eNw"><label for="eNome">Nome do veículo</label><input id="eNome" placeholder="Ex.: HB20 1.6 2019"></div>
+ <button class="sv" type="button" id="eOk">Continuar</button>
+</div></div>
+
+<div class="trava" id="trava" hidden>
+ <form id="fTrava" class="tbox">
+  <img src="/gg-veiculos-logo-256.png" alt="GG Veículos" style="height:76px;width:auto;margin:0 auto 6px;display:block">
+  <h2>Sistema travado</h2>
+  <p>Digite a senha de acesso da GG Veículos.</p>
+  <input id="tS" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Senha" required aria-label="Senha de acesso">
+  <div class="msg" id="tErr"></div>
+  <button class="sv" type="submit" id="tBtn">Entrar</button>
+ </form>
+</div>
 
 <div class="ov" id="ovP"><div class="sh">
  <div class="shh"><h2 id="pT">Área do dono</h2><button class="x" data-close aria-label="Fechar">×</button></div>
  <p id="pM"></p>
  <form id="fp">
   <label for="pS">Senha</label><input id="pS" type="password" autocomplete="current-password" required>
-  <div id="pS2w"><label for="pS2">Repita a senha</label><input id="pS2" type="password" autocomplete="new-password"></div>
+  <div id="pS2w"><label for="pS2">Repita a nova senha</label><input id="pS2" type="password" autocomplete="new-password" required></div>
   <div class="msg" id="pErr"></div>
   <button class="sv" type="submit" id="pBtn">Desbloquear</button>
  </form>
@@ -278,19 +349,19 @@ const svg=(c)=>`<svg viewBox="0 0 300 120" aria-hidden="true"><defs><linearGradi
 const pic=v=>v.foto?`<img src="${esc(v.foto)}" alt="">`:svg(v.corpo);
 const placa=p=>{const t=plateTxt(p);return t?`<span class="placa"><i>BRASIL</i><b>${esc(t)}</b></span>`:`<span class="placa no"><i>BRASIL</i><b>SEM PLACA</b></span>`};
 
-const BASE=[["Honda HR-V Touring","2023/2024","SAZ-8B19",149900,"carro","suv"],["Chevrolet S10 LS DD4","2023/2024","SYC-9C90",139900,"carro","picape"],["Nissan Frontier ATK X4","2023/2024","SBR-1H94",180000,"carro","picape"],["Fiat Palio Fire Economy","2010/2011","NUO-5286",29900,"carro","hatch"],["VW Polo Track MA","2024/2024","",68900,"carro","hatch"],["Fiat Strada Working CD","2014/2014","",66900,"carro","picapep"],["Jeep Renegade Limited D G","2018/2018","",85900,"carro","suv"],["Jeep Compass Longitude","2020","",93900,"carro","suv"],["Toyota Corolla","2006","",55900,"carro","sedan"],["Palio Attractive 1.0","2014","",45900,"carro","hatch"],["Chevrolet Montana LS 1.4","2012","OIJ6D15",46900,"carro","picapep"],["Fiat Toro Freedom 2.0 Diesel 4x4","2017","PNW0I16",79900,"carro","picape"],["Volkswagen Gol City 1.0 Flex","2015","PMK8820",32900,"carro","hatch"],["Fiat Uno Vivace 1.0","2014","OXA4240",37900,"carro","hatch"],["Fiat Siena EL 1.0 Flex","2014","OSM6E33",32900,"carro","sedan"],["Chevrolet S10 LS 4x4 Diesel","2022","SAB8A60",137900,"carro","picape"],["Prisma 1.4 Maxx","2011","NQR0C96",32900,"carro","sedan"],["Polo 1.6","2009","MZE8C95",37900,"carro","hatch"],["Nissan Kicks Advance","2023","SAW9A58",104000,"carro","suv"],["Corolla XEi 2.0","2018","QGM4727",105000,"carro","sedan"],["Escort 1.8 GL (placa preta)","1996","LXW5E95",39900,"carro","hatch"],["Cerato SX3 automático","2016","PMF4E41",69900,"carro","sedan"],["HB20 1.6","2019","PMW4493",66900,"carro","hatch"],["Saveiro cabine dupla","2023","SLF0C86",105000,"carro","picapep"],["Mobi Like","2020","QUW5G47",51500,"carro","hatch"],["Pajero 3.2 Full 4x4","","PDM1I02",149900,"carro","suv"],["Honda Fan","2024","SBP8C34",17900,"moto","moto"],["Honda Bros 160 ESD","2015","",14900,"moto","trail"],["Biz 110c","2018","",12900,"moto","scooter"],["Moto elétrica 1.000 W","","",10990,"eletrico","scooter"],["Patinete elétrico 1.000 W","","",5000,"eletrico","patinete"],["Bike elétrica 500 W","","",5500,"eletrico","bike"],["Elétrico 1.000 W (tipo a confirmar)","","",10500,"eletrico","outro"]].map((r,i)=>({id:'v'+String(i+1).padStart(2,'0'),nome:r[0],ano:r[1],placa:r[2],preco:r[3],cat:r[4],corpo:r[5],vendido:false}));
+/* o estoque vem só do servidor, depois da senha */
 
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg>';
 
-let V=[],filtro='disp',vendedores=[],admin=true;
+let V=[],TF=[],filtro='disp',vendedores=[],admin=true;
 const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 const st={q:'',ord:'nome'};
 
 /* ---------- lista ---------- */
-const CH=[['disp','À venda'],['carro','Carros'],['moto','Motos'],['eletrico','Elétricos'],['vend','Vendidos'],['todos','Todos']];
+const CH=[['disp','À venda'],['carro','Carros'],['moto','Motos'],['eletrico','Elétricos'],['vend','Vendidos'],['todos','Todos'],['rel','📊 Relatório']];
 function chips(){$('#chips').innerHTML=CH.map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===filtro}">${t}</button>`).join('')}
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filtro=b.dataset.f;if(filtro==='vend'&&st.ord==='nome'){st.ord='recente';$('#ord').value='recente'}chips();render()};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f==='rel'){relatorio();return}filtro=b.dataset.f;if(filtro==='vend'&&st.ord==='nome'){st.ord='recente';$('#ord').value='recente'}chips();render()};
 
 const CO={carro:0,moto:1,eletrico:2};
 function lista(){
@@ -321,13 +392,14 @@ function card(v){
 function resumo(){
  const el=$('#resumo');if(filtro!=='vend'){el.className='';el.innerHTML='';return}
  const vs=V.filter(v=>v.vendido);el.className='on';
- if(!vs.length){el.innerHTML='<span style="color:var(--mut)">Nenhuma venda registrada ainda.</span>';return}
+ if(!vs.length){el.innerHTML='<span style="color:var(--mut)">Nenhuma venda registrada ainda.</span><div class="rf" style="margin-top:12px"><button class="rbtn pr" id="abreRel">Relatório de vendas</button></div>';return}
  const tot=vs.reduce((a,v)=>a+(v.venda?.valor||v.preco||0),0);
  const cf=k=>vs.filter(v=>v.venda?.forma===k).length;
  const pv={};vs.forEach(v=>{const n=v.venda?.vendedor||'Sem vendedor';pv[n]=(pv[n]||0)+1});
  const ps=Object.entries(pv).sort((a,b)=>b[1]-a[1]),mx=ps[0][1];
  el.innerHTML=`<div class="rg"><div><b>${vs.length}</b><span>vendidos</span></div><div><b>${esc(brl(tot))}</b><span>total vendido</span></div><div><b>${cf('financiamento')}</b><span>financiados</span></div><div><b>${cf('avista')}</b><span>à vista</span></div>${cf('troca')+cf('consorcio')?`<div><b>${cf('troca')+cf('consorcio')}</b><span>troca / outros</span></div>`:''}</div>
- <div class="rv">${ps.map(([n,c])=>`<div><span>${esc(n)}</span><i style="width:${Math.max(6,c/mx*100)}%"></i><b>${c}</b></div>`).join('')}</div>`;
+ <div class="rv">${ps.map(([n,c])=>`<div><span>${esc(n)}</span><i style="width:${Math.max(6,c/mx*100)}%"></i><b>${c}</b></div>`).join('')}</div>
+ <div class="rf" style="margin-top:12px"><button class="rbtn pr" id="abreRel">Relatório de vendas</button>${tfPend().length?`<button class="rbtn" id="abreRel2" style="border-color:#1747a6;color:#1747a6">${tfPend().length} financiamento(s) TF para lançar</button>`:''}</div>`;
 }
 function render(){
  const r=lista();
@@ -361,10 +433,8 @@ function ficha(id,tab){
   ${v.obs?`<p class="fo">${esc(v.obs)}</p>`:''}
   ${ent?`<p class="fy" style="margin:12px 0 0;font-size:14px">Entrada no estoque: ${esc(ent)}</p>`:''}
   ${admin?`<div class="fa">${v.vendido?'':'<button class="vd" data-fa="vend">Registrar venda</button>'}<button data-fa="edit">Editar</button><button class="del" data-fa="del">Excluir</button></div>`:''}`;
- const tabS=v.vendido?`<span class="selo">VENDIDO</span><h2 class="fn" style="margin-top:10px">${esc(v.nome)}</h2>
-  <dl class="dl"><dt>Vendedor</dt><dd>${esc(s.vendedor||'—')}</dd><dt>Pagamento</dt><dd>${esc(formaTxt(s.forma)||'—')}</dd>
-  ${s.banco?`<dt>Banco</dt><dd>${esc(s.banco)}</dd>`:''}${s.entrada?`<dt>Entrada</dt><dd>${esc(brl(s.entrada))}</dd>`:''}
-  <dt>Valor da venda</dt><dd>${esc(brl(s.valor||v.preco))}</dd>${s.data?`<dt>Data</dt><dd>${esc(dataBR(s.data))}</dd>`:''}${s.cliente?`<dt>Cliente</dt><dd>${esc(s.cliente)}</dd>`:''}</dl>
+ const tabS=v.vendido?`<span class="selo">VENDIDO</span>${s.tf?'<span class="selo" style="background:#1747a6;margin-left:6px">FINANCIADO PELA TF</span>':''}<h2 class="fn" style="margin-top:10px">${esc(v.nome)}</h2>
+  <dl class="dl">${detalheVenda(v).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')}</dl>
   ${s.obs?`<p class="lb" style="margin-top:16px">Observações da venda</p><p class="fo" style="margin:0">${esc(s.obs)}</p>`:''}
   ${admin?`<div class="fa"><button data-fa="evenda">Editar venda</button><button class="del" data-fa="desf">Voltar à venda</button></div>`:''}`
   :`<span class="selo disp">DISPONÍVEL</span><p>Este veículo ainda não foi vendido.</p>${admin?'<div class="fa"><button class="vd" data-fa="vend">Registrar venda</button></div>':''}`;
@@ -396,27 +466,158 @@ let tT;
 function toast(m,undo){$('#tM').textContent=m;const t=$('#toast');t.style.display='flex';$('#tU').style.display=undo?'':'none';$('#tU').onclick=()=>{undo();t.style.display='none'};clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',5000)}
 
 /* ---------- venda ---------- */
-let vendaId=null,forma='';
-function segs(){$('#vForma').innerHTML=FORMAS.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===forma}">${t}</button>`).join('');$('#vFin').hidden=!(forma==='financiamento'||forma==='consorcio')}
+const fin=f=>f==='financiamento'||f==='consorcio';
+const cents=n=>Math.round((Number(n)||0)*100);
+const reais=c=>c/100;
+const vnum=s=>num(s);
+const vstr=n=>n?Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+// contas da venda (sempre em centavos para não errar arredondamento)
+function contas(s,preco){
+ const valor=cents(s.valor||preco),f=fin(s.forma);
+ const financiado=f?cents(s.financiado!=null?s.financiado:(s.entrada?reais(valor)-s.entrada:0)):0;
+ const resto=Math.max(0,valor-financiado);
+ const pago=cents(s.pix)+cents(s.cartao)+cents(s.troca)+cents(s.boleto);
+ return{valor,financiado,resto,pago,falta:resto-pago};
+}
+function detalheVenda(v){
+ const s=v.venda||{},c=contas(s,v.preco),L=[];
+ L.push(['Valor da venda',esc(brl(reais(c.valor)))]);
+ L.push(['Forma',esc(formaTxt(s.forma)||'—')]);
+ if(fin(s.forma)){L.push(['Banco',esc(s.banco||'—')]);L.push(['Financiado pelo banco',esc(brl(reais(c.financiado)))]);L.push(['Restante (entrada)',esc(brl(reais(c.resto)))])}
+ if(s.pix)L.push(['Dinheiro / Pix',esc(brl(s.pix))]);
+ if(s.cartao)L.push(['Cartão',esc(brl(s.cartao))]);
+ if(s.troca)L.push(['Troca',esc(brl(s.troca))+(s.trocaDesc?' — '+esc(s.trocaDesc):'')]);
+ if(s.boleto)L.push(['Boleto da loja',esc(brl(s.boleto))+(s.boletoParc?` em ${s.boletoParc}x de ${esc(brl(s.boleto/s.boletoParc))}`:'')]);
+ if(c.pago||fin(s.forma))L.push(['Conferência',c.falta===0?'<span style="color:var(--ok)">Fechado ✓</span>':c.falta>0?`<span style="color:var(--red2)">Falta lançar ${esc(brl(reais(c.falta)))}</span>`:`<span style="color:var(--red2)">Lançado a mais ${esc(brl(reais(-c.falta)))}</span>`]);
+ if(s.repasse)L.push(['Repasse recebido',esc(brl(s.repasse))+(s.repasseDesc?' — '+esc(s.repasseDesc):'')]);
+ L.push(['Vendedor',esc(s.vendedor||'—')]);
+ if(s.cliente)L.push(['Cliente',esc(s.cliente)]);
+ if(s.data)L.push(['Data',esc(dataBR(s.data))]);
+ return L;
+}
+let vendaId=null,vendaNovo=null,forma='';
+const tfUsados=(exceto)=>new Set(V.filter(v=>v.vendido&&v.venda?.tfOp&&v.id!==exceto).map(v=>v.venda.tfOp));
+const tfPend=()=>{const u=tfUsados();return TF.filter(o=>!u.has(o.id))};
+const tfTxt=o=>`${o.cliente} • ${o.banco||'banco?'} • ${brl(o.financiado)}${o.data?' • '+dataBR(o.data):''}`;
+function segs(){$('#vForma').innerHTML=FORMAS.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===forma}">${t}</button>`).join('');$('#vFin').hidden=!fin(forma);conta()}
 $('#vForma').onclick=e=>{const b=e.target.closest('button');if(!b)return;forma=forma===b.dataset.k?'':b.dataset.k;segs()};
-function vendaForm(v){
- vendaId=v.id;const s=v.venda||{};forma=s.forma||'';segs();
- $('#vNome').textContent=`${v.nome} • ${brl(v.preco)}`;
- $('#vVend').value=s.vendedor||'';$('#vBanco').value=s.banco||'';$('#vEnt').value=s.entrada?String(s.entrada).replace('.',','):'';
- $('#vValor').value=String(s.valor||v.preco).replace('.',',');$('#vData').value=s.data||hoje();$('#vCli').value=s.cliente||'';$('#vObs').value=s.obs||'';$('#vMsg').textContent='';
+function lida(){return{valor:vnum($('#vValor').value),forma,financiado:vnum($('#vFinVal').value),pix:vnum($('#vPix').value),cartao:vnum($('#vCartao').value),troca:vnum($('#vTroca').value),boleto:vnum($('#vBol').value)}}
+function conta(){
+ const c=contas(lida(),0);
+ $('#vResto').innerHTML=fin(forma)?`Restante depois do banco (entrada): <b>${esc(brl(reais(c.resto)))}</b>`:'';
+ $('#vRestoTit').textContent=fin(forma)?'o restante':'o valor';
+ const n=parseInt($('#vBolN').value)||0,b=vnum($('#vBol').value);
+ $('#vBolP').textContent=n&&b?`${n}x de ${brl(b/n)}`:'';
+ const el=$('#vConf');
+ if(!c.valor){el.className='conf';el.textContent='Informe o valor da venda.';return}
+ if(!c.pago&&!fin(forma)){el.className='conf';el.textContent='Preencha como o cliente pagou.';return}
+ if(c.falta===0){el.className='conf ok';el.textContent='Conta fechada ✓ Tudo lançado.'}
+ else if(c.falta>0){el.className='conf no';el.textContent=`Falta lançar ${brl(reais(c.falta))}`}
+ else{el.className='conf no';el.textContent=`Passou ${brl(reais(-c.falta))} do valor`}
+}
+['#vValor','#vFinVal','#vPix','#vCartao','#vTroca','#vBol','#vBolN'].forEach(id=>$(id).addEventListener('input',conta));
+function opcoesTf(atual){
+ const u=tfUsados(vendaId),lista=TF.filter(o=>!u.has(o.id)||o.id===atual);
+ $('#vTf').innerHTML='<option value="">— Não foi pela TF —</option>'+lista.map(o=>`<option value="${o.id}"${o.id===atual?' selected':''}>${esc(tfTxt(o))}</option>`).join('');
+ $('#vTfw').hidden=!TF.length;
+}
+$('#vTf').onchange=()=>{
+ const o=TF.find(x=>x.id===+$('#vTf').value);if(!o)return;
+ forma='financiamento';segs();
+ $('#vBanco').value=o.banco||'';$('#vFinVal').value=vstr(o.financiado);
+ if(!$('#vCli').value.trim())$('#vCli').value=o.cliente;
+ if(o.data)$('#vData').value=o.data;
+ conta();$('#vValor').focus();
+};
+function vendaForm(v,op){
+ vendaId=v.id;vendaNovo=byId(v.id)?null:v;const s=v.venda||{};forma=s.forma||(op?'financiamento':'');
+ $('#vNome').textContent=`${v.nome}${v.preco?' • preço de tabela '+brl(v.preco):''}`;
+ opcoesTf(op?op.id:s.tfOp||null);
+ $('#vVend').value=s.vendedor||'';$('#vBanco').value=s.banco||'';
+ const c=contas(s,v.preco);
+ $('#vValor').value=vstr(s.valor||v.preco);$('#vFinVal').value=c.financiado?vstr(reais(c.financiado)):'';
+ $('#vPix').value=vstr(s.pix);$('#vCartao').value=vstr(s.cartao);$('#vTroca').value=vstr(s.troca);$('#vTrocaD').value=s.trocaDesc||'';
+ $('#vBol').value=vstr(s.boleto);$('#vBolN').value=s.boletoParc||'';$('#vRep').value=vstr(s.repasse);$('#vRepD').value=s.repasseDesc||'';
+ $('#vData').value=s.data||hoje();$('#vCli').value=s.cliente||'';$('#vObs').value=s.obs||'';$('#vMsg').textContent='';
+ segs();
+ if(op)$('#vTf').dispatchEvent(new Event('change'));
  abre('#ovV');
 }
 $('#fv').onsubmit=async e=>{
  e.preventDefault();if(!admin)return;
- const v=byId(vendaId);if(!v)return;
- const vend=$('#vVend').value.trim();
- const fin=forma==='financiamento'||forma==='consorcio';
- const venda={vendedor:vend,forma,banco:fin?$('#vBanco').value.trim():'',entrada:fin?num($('#vEnt').value):0,valor:num($('#vValor').value)||v.preco,data:$('#vData').value,cliente:$('#vCli').value.trim(),obs:$('#vObs').value.trim(),ts:v.venda?.ts||Date.now()};
- const bk={...v},novo=!v.vendido;
+ const v=byId(vendaId)||vendaNovo;if(!v)return;
+ const vend=$('#vVend').value.trim(),f=fin(forma),op=+$('#vTf').value||null;
+ const venda={vendedor:vend,forma:forma||'avista',banco:f?$('#vBanco').value.trim():'',valor:vnum($('#vValor').value)||v.preco,financiado:f?vnum($('#vFinVal').value):0,
+  pix:vnum($('#vPix').value),cartao:vnum($('#vCartao').value),troca:vnum($('#vTroca').value),trocaDesc:$('#vTrocaD').value.trim(),
+  boleto:vnum($('#vBol').value),boletoParc:parseInt($('#vBolN').value)||0,repasse:vnum($('#vRep').value),repasseDesc:$('#vRepD').value.trim(),
+  tfOp:op,tf:!!op,data:$('#vData').value,cliente:$('#vCli').value.trim(),obs:$('#vObs').value.trim(),ts:v.venda?.ts||Date.now()};
+ if(f&&venda.financiado>venda.valor){$('#vMsg').textContent='O valor financiado não pode ser maior que o valor da venda.';return}
+ const bk=byId(v.id)?{...v}:null,novo=!v.vendido;
  $('#ovV').classList.remove('on');
- await salvar({...v,vendido:true,venda});addVendedor(vend);
- toast(novo?`${v.nome}: vendido${vend?' por '+vend:''}`:'Venda atualizada',()=>salvar(bk));
+ const ok=await salvar({...v,preco:v.preco||venda.valor,vendido:true,venda});addVendedor(vend);
+ if(ok)toast(novo?`${v.nome}: venda registrada`:'Venda atualizada',bk?()=>salvar(bk):null);
+ if($('#ovR').classList.contains('on'))relatorio();
 };
+
+/* ---------- lançar venda a partir de um financiamento TF ---------- */
+let eOp=null;
+function lancaTf(id){
+ const o=TF.find(x=>x.id===id);if(!o)return;eOp=o;
+ $('#eM').textContent=tfTxt(o)+(o.veiculo?' • '+o.veiculo:'');
+ const disp=V.filter(v=>!v.vendido).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+ $('#eV').innerHTML='<option value="">— Veículo não está no estoque —</option>'+disp.map(v=>`<option value="${esc(v.id)}">${esc(v.nome)}${v.placa?' • '+esc(plateTxt(v.placa)):''} • ${esc(brl(v.preco))}</option>`).join('');
+ const pl=plateTxt(o.placa),ac=pl&&disp.find(v=>plateTxt(v.placa)===pl);if(ac)$('#eV').value=ac.id;
+ $('#eNome').value=o.veiculo||'';$('#eNw').hidden=!!$('#eV').value;
+ abre('#ovE');
+}
+$('#eV').onchange=()=>{$('#eNw').hidden=!!$('#eV').value};
+$('#eOk').onclick=()=>{
+ let v=byId($('#eV').value);
+ if(!v){const nome=$('#eNome').value.trim();if(!nome){toast('Informe o nome do veículo');return}
+  v={id:'n'+Date.now().toString(36),nome,cat:'carro',corpo:'hatch',ano:'',placa:plateTxt(eOp.placa),preco:0,km:'',cor:'',comb:'',obs:'',por:'',foto:'',vendido:false,criado:Date.now()}}
+ $('#ovE').classList.remove('on');vendaForm(v,eOp);
+};
+
+/* ---------- relatório de vendas ---------- */
+let rPer='mes',rTipo='todas';
+function relatorio(){
+ const vs=V.filter(v=>v.vendido);
+ const mes=hoje().slice(0,7);
+ const meses=[...new Set(vs.map(v=>(v.venda?.data||'').slice(0,7)).filter(Boolean))].sort().reverse();
+ if(rPer==='mes')rPer=meses.includes(mes)?mes:'todos';
+ const nomeMes=m=>{const [y,mm]=m.split('-');return new Date(+y,+mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
+ let r=vs.filter(v=>rPer==='todos'||(v.venda?.data||'').startsWith(rPer));
+ if(rTipo==='tf')r=r.filter(v=>v.venda?.tf);else if(rTipo==='loja')r=r.filter(v=>!v.venda?.tf);
+ r.sort((a,b)=>(a.venda?.data||'').localeCompare(b.venda?.data||'')||(a.venda?.ts||0)-(b.venda?.ts||0));
+ const T={valor:0,financiado:0,resto:0,pix:0,cartao:0,troca:0,boleto:0,falta:0,repasse:0};
+ const m=n=>n?brl(n):'—';
+ const linhas=r.map(v=>{const s=v.venda||{},c=contas(s,v.preco);
+  const lin={valor:reais(c.valor),financiado:reais(c.financiado),resto:reais(c.resto),pix:s.pix||0,cartao:s.cartao||0,troca:s.troca||0,boleto:s.boleto||0,falta:reais(c.falta),repasse:s.repasse||0};
+  Object.keys(T).forEach(k=>T[k]+=lin[k]);
+  return`<tr><td>${esc(dataBR(s.data)||'—')}</td><td class="v">${esc(v.nome)}${s.tf?'<span class="tfb">TF</span>':''}${plateTxt(v.placa)?'<br><small style="color:var(--mut)">'+esc(plateTxt(v.placa))+'</small>':''}</td><td class="v">${esc(s.cliente||'—')}</td><td>${esc(s.vendedor||'—')}</td>
+  <td>${m(lin.valor)}</td><td>${esc(fin(s.forma)?(s.banco||'—'):formaTxt(s.forma)||'—')}</td><td>${m(lin.financiado)}</td><td>${m(lin.resto)}</td><td>${m(lin.pix)}</td><td>${m(lin.cartao)}</td><td>${m(lin.troca)}</td><td>${lin.boleto?brl(lin.boleto)+(s.boletoParc?` <small>(${s.boletoParc}x)</small>`:''):'—'}</td>
+  <td class="${lin.falta?'neg':''}">${lin.falta?brl(lin.falta):'✓'}</td><td>${m(lin.repasse)}</td></tr>`}).join('');
+ const nTf=r.filter(v=>v.venda?.tf).length,pend=tfPend();
+ $('#rel').innerHTML=`<div class="shh"><h2>Relatório de vendas</h2><button class="x noprint" data-close aria-label="Fechar">×</button></div>
+ <div class="fy">GG Veículos • ${esc(rPer==='todos'?'Todo o período':nomeMes(rPer))}${rTipo==='tf'?' • só financiamentos TF':rTipo==='loja'?' • só vendas da loja':''} • emitido em ${esc(new Date().toLocaleString('pt-BR'))}</div>
+ <div class="rf noprint"><select id="rPer"><option value="todos">Todo o período</option>${meses.map(x=>`<option value="${x}"${x===rPer?' selected':''}>${esc(nomeMes(x))}</option>`).join('')}</select>
+  <select id="rTipo"><option value="todas">Todas as vendas</option><option value="tf"${rTipo==='tf'?' selected':''}>Financiadas pela TF</option><option value="loja"${rTipo==='loja'?' selected':''}>Sem a TF</option></select>
+  <button id="rPrint">Imprimir / PDF</button><button id="rSenha" style="margin-left:auto">Trocar senha</button></div>
+ <div class="rg" style="margin-top:14px"><div><b>${r.length}</b><span>veículos vendidos</span></div><div><b>${esc(brl(T.valor))}</b><span>total vendido</span></div><div><b>${esc(brl(T.financiado))}</b><span>liberado pelos bancos</span></div><div><b>${esc(brl(T.pix+T.cartao))}</b><span>Pix/dinheiro + cartão</span></div><div><b>${esc(brl(T.boleto))}</b><span>no boleto da loja</span></div><div><b>${nTf}</b><span>financiados pela TF</span></div></div>
+ <div class="rsc"><table class="rt"><thead><tr><th>Data</th><th>Veículo</th><th>Cliente</th><th>Vendedor</th><th>Valor venda</th><th>Banco / forma</th><th>Financiado</th><th>Entrada</th><th>Pix/dinheiro</th><th>Cartão</th><th>Troca</th><th>Boleto loja</th><th>Falta lançar</th><th>Repasse</th></tr></thead>
+ <tbody>${linhas||'<tr><td colspan="14" style="text-align:center;padding:24px;color:var(--mut)">Nenhuma venda neste período.</td></tr>'}</tbody>
+ ${r.length?`<tfoot><tr><td colspan="4">Total (${r.length})</td><td>${brl(T.valor)}</td><td></td><td>${brl(T.financiado)}</td><td>${brl(T.resto)}</td><td>${brl(T.pix)}</td><td>${brl(T.cartao)}</td><td>${brl(T.troca)}</td><td>${brl(T.boleto)}</td><td class="${T.falta?'neg':''}">${T.falta?brl(T.falta):'✓'}</td><td>${brl(T.repasse)}</td></tr></tfoot>`:''}</table></div>
+ ${pend.length?`<h3 class="big noprint" style="font-size:24px;margin:20px 0 0">Financiamentos da TF sem venda lançada (${pend.length})</h3><p class="fy noprint" style="margin:2px 0 0;font-size:14px">Clientes da GG financiados pela TF. Toque em Lançar venda para completar com o valor do carro e como o cliente pagou o restante.</p>
+ <div class="tfl noprint">${pend.map(o=>`<div><span><b>${esc(o.cliente)}</b><br>${esc(o.banco||'Banco não informado')} • financiado ${esc(brl(o.financiado))}${o.data?' • '+esc(dataBR(o.data)):''}${o.veiculo?' • '+esc(o.veiculo):''}</span><button data-tf="${o.id}">Lançar venda</button></div>`).join('')}</div>`:''}`;
+ abre('#ovR');
+}
+$('#rel').onclick=e=>{
+ const t=e.target.closest('[data-tf]');if(t){lancaTf(+t.dataset.tf);return}
+ if(e.target.id==='rPrint')window.print();
+ if(e.target.id==='rSenha')senhaTela();
+};
+$('#rel').onchange=e=>{if(e.target.id==='rPer'){rPer=e.target.value;relatorio()}if(e.target.id==='rTipo'){rTipo=e.target.value;relatorio()}};
+document.addEventListener('click',e=>{if(e.target.id==='abreRel')relatorio();if(e.target.id==='abreRel2'){rTipo='todas';relatorio()}});
 
 /* ---------- foto rápida ---------- */
 let fotoId=null;
@@ -461,51 +662,49 @@ async function addVendedor(n){if(!n||vendedores.some(x=>norm(x)===norm(n)))retur
 /* ---------- servidor ---------- */
 const API='/api/feirao';
 async function api(body){
- const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:lsG('gg-token',''),...body})});
+ const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','x-feirao-token':lsG('gg-token','')},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));
+ if(d.bloqueado&&body.acao!=='entrar'){trava('A senha mudou ou o acesso expirou. Digite a senha de novo.');throw new Error(d.error)}
  if(!r.ok)throw new Error(d.error||'Erro de conexão.');
  return d;
 }
 
-/* ---------- senha do dono ---------- */
-function setAdmin(on){admin=true;$('#cad').hidden=true;$('#novo').hidden=false;render();if(fichaId&&$('#ovF').classList.contains('on'))ficha(fichaId);return;$('#cad').innerHTML=on?OPEN:LOCK;$('#cad').classList.toggle('on',on);$('#cad').setAttribute('aria-label',on?'Bloquear área do dono':'Área do dono da loja');$('#novo').hidden=!on;$('#modo').classList.toggle('on',on);render();if(fichaId&&$('#ovF').classList.contains('on'))ficha(fichaId)}
-let pModo='entrar';
-function senhaTela(modo){
- pModo=modo;$('#pErr').textContent='';$('#pS').value='';$('#pS2').value='';
- const nova=modo!=='entrar';
- $('#pT').textContent=modo==='criar'?'Criar senha do dono':modo==='trocar'?'Trocar senha':'Área do dono';
- $('#pM').textContent=modo==='criar'?'Crie agora a senha que só o dono da loja vai saber. Ela libera cadastrar, editar, excluir e registrar vendas em qualquer aparelho.':modo==='trocar'?'Digite a nova senha do dono. Os outros aparelhos desbloqueados serão bloqueados.':'Digite a senha do dono da loja para cadastrar, editar e registrar vendas. Sem senha, o sistema fica só para consulta.';
- $('#pS2w').hidden=!nova;$('#pS2').required=nova;$('#pS').autocomplete=nova?'new-password':'current-password';
- $('#pBtn').textContent=nova?'Salvar senha':'Desbloquear';$('#pBtn').disabled=false;
- abre('#ovP');setTimeout(()=>$('#pS').focus(),50);
+/* ---------- senha de acesso ---------- */
+function setAdmin(){admin=true;$('#cad').innerHTML=LOCK;$('#cad').hidden=false;$('#cad').setAttribute('aria-label','Travar o sistema');$('#cad').title='Travar o sistema';$('#novo').hidden=false;render()}
+function trava(msg){
+ lsS('gg-token','');try{localStorage.removeItem(LK)}catch{}
+ V=[];TF=[];vendedores=[];carregado=false;fechaTudo();render();
+ $('#tErr').textContent=msg||'';$('#tS').value='';$('#tBtn').disabled=false;$('#trava').hidden=false;setTimeout(()=>$('#tS').focus(),50);
 }
-$('#cad').onclick=()=>{
- if(admin){setAdmin(false);toast('Área do dono bloqueada');return}
- if(!carregado){toast('Carregando, tente de novo em instantes');return}
- if(temSenha)senhaTela('entrar');
- else if(souDono)senhaTela('criar');
- else toast('A senha do dono ainda não foi criada. O dono cria entrando no Gestão TF neste aparelho.');
-};
-$('#fp').onsubmit=async e=>{
- e.preventDefault();const s=$('#pS').value;const btn=$('#pBtn');
- if(pModo!=='entrar'){
-  if(s.length<4){$('#pErr').textContent='Use pelo menos 4 caracteres.';return}
-  if(s!==$('#pS2').value){$('#pErr').textContent='As senhas não conferem.';return}
- }
- btn.disabled=true;$('#pErr').textContent='';
- try{
-  const r=pModo==='entrar'?await api({acao:'entrar',senha:s}):await api({acao:'definirSenha',nova:s});
-  lsS('gg-token',r.token);temSenha=true;$('#ovP').classList.remove('on');setAdmin(true);
-  toast(pModo==='entrar'?'Área do dono liberada':pModo==='criar'?'Senha criada. Área do dono liberada':'Senha trocada');
- }catch(err){$('#pErr').textContent=err.message;$('#pS').select()}
+$('#cad').onclick=()=>trava();
+$('#fTrava').onsubmit=async e=>{
+ e.preventDefault();const btn=$('#tBtn');btn.disabled=true;$('#tErr').textContent='';
+ try{const r=await api({acao:'entrar',senha:$('#tS').value});lsS('gg-token',r.token);$('#trava').hidden=true;await carrega();toast('Bem-vindo! Sistema liberado')}
+ catch(err){$('#tErr').textContent=err.message;$('#tS').select()}
  btn.disabled=false;
 };
-$('#mTroca').onclick=()=>senhaTela('trocar');
+function senhaTela(){
+ $('#pErr').textContent='';$('#pS').value='';$('#pS2').value='';
+ $('#pT').textContent='Trocar senha de acesso';
+ $('#pM').textContent='Digite a nova senha. Quem estiver usando com a senha antiga precisará digitar a nova.';
+ $('#pS').autocomplete='new-password';$('#pBtn').textContent='Salvar nova senha';$('#pBtn').disabled=false;
+ abre('#ovP');setTimeout(()=>$('#pS').focus(),50);
+}
+$('#fp').onsubmit=async e=>{
+ e.preventDefault();const s=$('#pS').value;const btn=$('#pBtn');
+ if(s.length<4){$('#pErr').textContent='Use pelo menos 4 caracteres.';return}
+ if(s!==$('#pS2').value){$('#pErr').textContent='As senhas não conferem.';return}
+ btn.disabled=true;$('#pErr').textContent='';
+ try{const r=await api({acao:'trocarSenha',nova:s});lsS('gg-token',r.token);$('#ovP').classList.remove('on');toast('Senha trocada')}
+ catch(err){$('#pErr').textContent=err.message}
+ btn.disabled=false;
+};
+$('#mTroca').onclick=()=>senhaTela();
 
 /* ---------- dados ---------- */
 const LK='gg-feirao-cache';
-let carregado=false,temSenha=false,souDono=false,salvando=0;
-function guardaCache(){lsS(LK,{V,vendedores,em:Date.now()})}
+let carregado=false,salvando=0;
+function guardaCache(){lsS(LK,{V,TF,vendedores,em:Date.now()})}
 async function salvar(v){
  const i=V.findIndex(x=>x.id===v.id),antes=i>=0?V[i]:null;if(i>=0)V[i]=v;else V.push(v);render();
  salvando++;
@@ -518,21 +717,24 @@ async function remover(id){
  try{await api({acao:'excluir',id});guardaCache()}catch(err){V=antes;render();toast('Não excluiu: '+err.message)}finally{salvando--}
 }
 async function carrega(){
- if(salvando)return;
+ if(salvando||!lsG('gg-token',''))return;
  try{
-  const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+  const r=await fetch(API,{cache:'no-store',headers:{'x-feirao-token':lsG('gg-token','')}});
+  if(r.status===401){trava('A senha mudou ou o acesso expirou. Digite a senha de novo.');return}
+  if(!r.ok)throw 0;const d=await r.json();
   if(salvando)return;
-  V=d.veiculos||[];vendedores=d.vendedores||[];temSenha=!!d.temSenha;souDono=!!d.dono;carregado=true;
+  V=d.veiculos||[];TF=d.tf||[];vendedores=d.vendedores||[];carregado=true;
   $('#aviso').style.display='none';guardaCache();listaVend();render();
+  if($('#ovR').classList.contains('on')&&!$('#ovV').classList.contains('on')&&!$('#ovE').classList.contains('on'))relatorio();
  }catch{
   const c=lsG(LK,null);
-  if(!carregado){V=c?.V||BASE.map(v=>({...v}));vendedores=c?.vendedores||[];listaVend();render()}
+  if(!carregado&&c?.V){V=c.V;TF=c.TF||[];vendedores=c.vendedores||[];listaVend();render()}
   const a=$('#aviso');a.textContent='Sem internet agora: mostrando o último estoque salvo neste aparelho'+(c?.em?' ('+new Date(c.em).toLocaleString('pt-BR')+')':'')+'. Atualiza sozinho quando a conexão voltar.';a.style.display='block';
  }
 }
-chips();setAdmin(true);
-{const c=lsG(LK,null);if(c?.V){V=c.V;vendedores=c.vendedores||[];listaVend();render()}}
-carrega();
+chips();setAdmin();
+if(!lsG('gg-token',''))trava();
+else{const c=lsG(LK,null);if(c?.V){V=c.V;TF=c.TF||[];vendedores=c.vendedores||[];listaVend();render()}carrega()}
 setInterval(()=>{if(document.visibilityState==='visible')carrega()},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')carrega()});
 addEventListener('online',carrega);
