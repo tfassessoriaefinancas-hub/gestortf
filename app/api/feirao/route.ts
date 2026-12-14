@@ -170,6 +170,19 @@ export async function POST(request: Request) {
       }
       return json({ importados: novos.length });
     }
+    // Consulta (só leitura) as datas de pagamento no Gestão TF pelos clientes das vendas financiadas do feirão.
+    if (acao === 'datasPagamento') {
+      const nomes = (Array.isArray(body.nomes) ? body.nomes : []).map(n => str(n, 40)).filter(Boolean).slice(0, 40);
+      const out: Record<string, unknown>[] = [];
+      for (const n of nomes) {
+        const rows = await env.DB.prepare(`SELECT o.id, o.bank, o.value_cents, o.financed_value_cents, o.operation_date, o.paid_at, o.completed_at, o.status, c.name AS cliente
+          FROM operations o JOIN clients c ON c.id=o.client_id WHERE o.deleted_at IS NULL AND lower(c.name) LIKE lower(?)
+          AND (lower(coalesce(o.category,'')) LIKE '%financ%' OR lower(coalesce(o.original_product,'')) LIKE '%financ%' OR lower(coalesce(o.category,'')) LIKE '%consig%')
+          ORDER BY o.id DESC LIMIT 5`).bind(`${n}%`).all<Record<string, unknown>>();
+        out.push({ nome: n, ops: rows.results.map(r => ({ id: r.id, cliente: r.cliente, banco: r.bank, data: r.operation_date, pago: r.paid_at, concluido: r.completed_at, status: r.status, fin: Number(r.financed_value_cents || r.value_cents || 0) / 100 })) });
+      }
+      return json({ resultado: out });
+    }
     if (acao === 'vendedor') {
       const nome = str(body.nome, 60);
       const lista = parse<string[]>(await read(K.vendedores), []);
