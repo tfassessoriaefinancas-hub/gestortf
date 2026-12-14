@@ -1258,3 +1258,9 @@ html body .tf-app .tf-partner-adjustments .tf-partner-additional > header span >
 /* Ilustrações 3D do card um pouco maiores (dez/2026). */
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image]::after { width: 72px !important; height: 54px !important; top: 8px !important; right: 8px !important; filter: none !important; }
 .tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card[data-card-image] .tf-card-heading { padding-right: 74px !important; }
+
+/* Card do Kanban (dez/2026): logomarca do banco pequenininha ao lado do nome do banco, sem ficar por cima da ilustração. */
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card .tf-card-product-row .tf-card-bank-name { display: inline-flex !important; align-items: center; gap: 6px; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-deal-card .tf-card-product-row .tf-card-bank-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-bank-logo { flex: none; width: 16px; height: 16px; object-fit: contain; border-radius: 4px; }
+.tf-app.tf-clean .tf-content .tf-kanban .tf-card-bank-logo.on-brand { padding: 2px; box-sizing: border-box; }

@@ -247,16 +247,13 @@ function cardBankLabel(value: string) {
   const info = bankInfo(value);
   return (info && (/^\d{3}\b/.test(value.trim()) || normBank(value) === normBank(info.name)) ? info.name : value.replace(/^\d+\s*—\s*/, ""));
 }
-// Card do Kanban: o nome do banco fica ao lado do serviço e a logomarca num cantinho do card.
+// Card do Kanban: o nome do banco fica embaixo do serviço, com a logomarca pequenininha ao lado.
 // Banco vazio ou "Não informado" não aparece no card: só mostra quando um banco foi escolhido.
 const hasCardBank=(value?:string|null)=>{const v=String(value||"").trim();return Boolean(v)&&!/^n[aã]o\s+informad[oa]$/i.test(v)&&v!=="—";};
 function CardBankChip({ value }: { value: string }) {
-  return <span className="tf-card-bank-name" title={value}>{cardBankLabel(value)}</span>;
-}
-function CardBankCorner({ value }: { value: string }) {
   const info = bankInfo(value);
-  if (!info || !BANK_LOGO_CODES.has(info.code)) return null;
-  return <img className={`tf-card-bank-corner${WHITE_LOGO_CODES.has(info.code) ? " on-brand" : ""}`} src={`/bank-logos/${info.code}.svg`} alt={cardBankLabel(value)} title={cardBankLabel(value)} width={26} height={26} decoding="async" style={WHITE_LOGO_CODES.has(info.code) ? { background: info.color } : undefined} />;
+  const logo = info && BANK_LOGO_CODES.has(info.code);
+  return <span className="tf-card-bank-name" title={value}>{logo && <img className={`tf-card-bank-logo${WHITE_LOGO_CODES.has(info!.code) ? " on-brand" : ""}`} src={`/bank-logos/${info!.code}.svg`} alt="" aria-hidden="true" width={16} height={16} decoding="async" style={WHITE_LOGO_CODES.has(info!.code) ? { background: info!.color } : undefined} />}<span>{cardBankLabel(value)}</span></span>;
 }
 const operationStatusTone=(status?:string)=>/desist|cancel|recus|negad|reprov|perdid/i.test(status||"")?"bad":/finalizado|pago|conclu|averbad|ativo|liberad/i.test(status||"")?"good":"wait";
 function OperationBank({ value }: { value: string }) {
@@ -2255,7 +2252,7 @@ function Kanban({
                     }}
                     className={`tf-deal-card deal-stage-${i} ${stage === "finalizado" && (d.needsCompletion || d.status !== "concluido") ? "needs-completion" : ""}`}
                   >
-                    <div className={`tf-card-body${d.bank&&bankInfo(d.bank)&&BANK_LOGO_CODES.has(bankInfo(d.bank)!.code)?" has-bank-corner":""}`}>{d.bank&&<CardBankCorner value={d.bank}/>}
+                    <div className="tf-card-body">
                     <div className="tf-deal-ribbon"><span>{name}</span></div>
                     <div className="tf-card-heading">
                       <DealProgress step={i} total={columns.length} stage={name} ringOnly/>
