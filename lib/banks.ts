@@ -39,7 +39,7 @@ export const bankCatalog: BankCatalogEntry[] = [
   { code: '047', name: 'Banese', color: '#0e5d9e' },
   { code: '063', name: 'Bradescard', color: '#b41d3a' },
   { code: '065', name: 'Banco AndBank', color: '#1b3f6b' },
-  { code: '069', name: 'Banco Crefisa', color: '#1d58a5' },
+  { code: '069', name: 'Crefisa', color: '#1d58a5' },
   { code: '074', name: 'Banco J. Safra', color: '#a50000' },
   { code: '079', name: 'PicPay Bank', color: '#11c76f' },
   { code: '082', name: 'Banco Topázio', color: '#1d4e89' },
@@ -133,7 +133,7 @@ export function bankLabel(value?: string | null) {
 }
 
 // Logomarcas disponíveis em /public/bank-logos (as brancas aparecem sobre a cor do banco).
-export const bankLogoCodes = new Set(['001','003','004','033','041','070','077','104','237','260','290','318','336','341','389','422','623','655','707','748','756']);
+export const bankLogoCodes = new Set(['001','003','004','033','041','069','070','077','104','237','260','290','318','336','341','389','422','623','655','707','748','756']);
 export const whiteBankLogoCodes = new Set(['077','237','290','318','336','341','422','707']);
 // Instituições que não são bancos mas têm logomarca própria (ex.: Evogard, da proteção auto).
 export const extraInstitutionLogos: { match: RegExp; src: string; name: string }[] = [{ match: /evogard/i, src: '/bank-logos/evogard.png', name: 'Evogard' }];

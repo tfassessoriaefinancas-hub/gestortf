@@ -244,5 +244,17 @@
       "notes": "Símbolo da marca, fundo branco removido e ajustado para 256x256",
       "updatedAt": "2026-12-14"
     }
+  },
+  {
+    "code": "069",
+    "name": "Crefisa",
+    "source": {
+      "type": "openfinance",
+      "org": "BCO CREFISA S.A.",
+      "cnpj": "61033106000186",
+      "uri": "https://www.crefisa.com.br/wp-content/uploads/2019/05/Logo.svg",
+      "sha256": "6d1f7f70293767ef1c60c4ad7bba6d730e91a72780a8ecc44d2894d00f04ac12",
+      "updatedAt": "2026-07-17"
+    }
   }
 ]

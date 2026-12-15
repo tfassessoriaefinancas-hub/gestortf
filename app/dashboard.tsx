@@ -239,7 +239,7 @@ const formatDateBr = (value?: string) => {
 };
 // Logomarcas brancas: aparecem sobre a cor do banco (como ícone de aplicativo), senão somem no fundo branco.
 const WHITE_LOGO_CODES = new Set(["077","237","290","318","336","341","422","707"]);
-const BANK_LOGO_CODES = new Set(["001","003","004","033","041","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
+const BANK_LOGO_CODES = new Set(["001","003","004","033","041","069","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
 // Logomarcas que não são de banco (ex.: Evogard, associação da proteção auto).
 const EXTRA_LOGOS:[RegExp,string,string][]=[[/evogard/i,"/bank-logos/evogard.png","Evogard"]];
 const extraLogo=(value?:string|null)=>{const v=String(value||"");const hit=EXTRA_LOGOS.find(([re])=>re.test(v));return hit?{src:hit[1],name:hit[2]}:null;};

@@ -13,7 +13,7 @@ import "./carteira-pro.css";
 import { bankInfo, normBank } from "../lib/banks";
 
 // Banco com a logomarca ao lado do nome (mesmo padrão do resto do sistema).
-const CW_LOGOS = new Set(["001","003","004","033","041","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
+const CW_LOGOS = new Set(["001","003","004","033","041","069","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
 const CW_WHITE = new Set(["077","237","290","318","336","341","422","707"]);
 // Só a logomarca do banco (sem caixinha); banco sem logomarca aparece só com o nome.
 function CarteiraBankMark({ value }: { value: string }) {

@@ -25,7 +25,7 @@ const formatDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?new Intl.Date
 const sourceGroup=(row:Operation)=>/^TF$/i.test(row.producer)||/^TF Assessoria/i.test(row.origin)?'tf':'gg';
 const byPaidDate=(a:Operation,b:Operation)=>(a.paidDate||a.date||'9999-12-31').localeCompare(b.paidDate||b.date||'9999-12-31')||a.date.localeCompare(b.date)||a.clientName.localeCompare(b.clientName,'pt-BR',{sensitivity:'base'});
 
-const BANK_LOGO_CODES=new Set(["001","003","004","033","041","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
+const BANK_LOGO_CODES=new Set(["001","003","004","033","041","069","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
 const WHITE_LOGO_CODES=new Set(["077","237","290","318","336","341","422","707"]);
 function BankName({value}:{value:string}){
   const info=bankInfo(value),same=info&&(/^\d{3}\b/.test(value.trim())||normBank(value)===normBank(info.name)),label=same&&info?info.name:value.replace(/^\d+\s*[—-]\s*/,'');
