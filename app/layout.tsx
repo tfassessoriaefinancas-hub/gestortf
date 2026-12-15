@@ -23,6 +23,7 @@ import './clean-kanban.css';
 import './legibility.css';
 import './access-panel.css';
 import './vertix-theme.css';
+import './due-notices.css';
 
 const manrope = localFont({
   variable: '--font-ui',

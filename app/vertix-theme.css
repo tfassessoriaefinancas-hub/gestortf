@@ -321,33 +321,3 @@
 .tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-op-bank img { width: 18px !important; height: 18px !important; object-fit: contain; border-radius: 4px; }
 /* Logos largas (ex.: Mercantil) não ficam minúsculas */
 .tf-app.tf-clean.tf-ui-refined .cw-facts-banks .cw-bank-mark:not(.on-brand) { width: auto !important; max-width: 96px; height: 28px !important; }
-
-/* Comissões a receber: mesmo cartão branco dos "Próximos contatos" (verde = no prazo, vermelho = atrasado) */
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal article.tf-due-card {
-  --accent: #2e8b4e; --soft: #e6f4eb; --ink: #22683d;
-  display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 8px !important; padding: 14px 16px !important;
-  background: #fff !important; border: 1px solid #dadce0 !important; border-left: 5px solid var(--accent) !important;
-  border-radius: 12px !important; box-shadow: 0 1px 3px #3c404326 !important;
-}
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal article.tf-due-card.is-late { --accent: #c0392b; --soft: #fbeaea; --ink: #9b2c22; }
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal .tf-due-when { display: inline-flex !important; align-items: center; gap: 6px !important; color: var(--accent) !important; font-size: 13px !important; font-weight: 700 !important; }
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal .tf-due-when svg { width: 16px !important; height: 16px !important; color: inherit !important; }
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal .tf-due-main { display: flex !important; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal .tf-due-main b { flex: 1; min-width: 0; color: #111827 !important; font-size: 15px !important; font-weight: 800 !important; line-height: 1.3; overflow-wrap: anywhere; }
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal .tf-due-main strong { flex: none; color: #111827 !important; font-size: 17px !important; font-weight: 800 !important; line-height: 1.2; white-space: nowrap; }
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal article.tf-due-card footer { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px !important; margin: 2px 0 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal .tf-due-service { display: inline-flex !important; padding: 5px 10px !important; border-radius: 6px !important; background: var(--soft) !important; color: var(--ink) !important; font-size: 12.5px !important; font-weight: 700 !important; }
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal article.tf-due-card footer button {
-  display: inline-flex !important; align-items: center; gap: 6px; width: auto !important; height: auto !important; min-height: 40px; padding: 0 14px !important;
-  border: 0 !important; border-radius: 8px !important; background: #2e8b4e !important; color: #fff !important; font-size: 13px !important; font-weight: 700 !important; box-shadow: none !important; text-shadow: none !important; cursor: pointer;
-}
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal article.tf-due-card footer button:hover { filter: brightness(.93); }
-.tf-app.tf-clean.tf-ui-refined .tf-receivables-modal article.tf-due-card footer button svg { width: 16px !important; height: 16px !important; color: currentColor !important; }
-@media (max-width: 700px) {
-  .tf-app.tf-clean.tf-ui-refined .tf-receivables-modal h2 { font-size: 24px !important; line-height: 1.2 !important; }
-  .tf-app.tf-clean.tf-ui-refined .tf-receivables-modal .tf-due-main b { font-size: 14px !important; }
-  .tf-app.tf-clean.tf-ui-refined .tf-receivables-modal .tf-due-main strong { font-size: 16px !important; }
-  .tf-app.tf-clean.tf-ui-refined .tf-receivables-modal article.tf-due-card footer button { flex: 1 1 100%; justify-content: center; }
-}
-/* O Senhor TF não cobre os botões enquanto o aviso de comissões está aberto */
-body:has(.tf-receivables-modal) .stf-fab { display: none !important; }
