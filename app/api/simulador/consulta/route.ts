@@ -1,7 +1,7 @@
-import { consultarCep, consultarPlaca, fipeAnos, fipeMarcas, fipeModelos, fipePreco } from '@/lib/consultas-veiculo';
+import { consultarCep, fipeAnos, fipeMarcas, fipeModelos, fipePreco } from '@/lib/consultas-veiculo';
 import { getTfAccess, hasTfPermission } from '../../../chatgpt-auth';
 
-// Consultas da proposta completa (CEP, placa e FIPE), feitas pelo servidor para o vendedor nunca sair do Gestão TF.
+// Consultas da proposta completa (CEP e FIPE), feitas pelo servidor para o vendedor nunca sair do Gestão TF.
 export const dynamic = 'force-dynamic';
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'private, no-store' } });
 
@@ -12,10 +12,6 @@ export async function GET(request: Request) {
   if (q('cep')) {
     const endereco = await consultarCep(q('cep'));
     return endereco ? json({ endereco }) : json({ error: 'CEP não encontrado. Preencha o endereço.' }, 404);
-  }
-  if (q('placa')) {
-    const veiculo = await consultarPlaca(q('placa'));
-    return veiculo ? json({ veiculo }) : json({ error: 'Não achei essa placa. Escolha marca, modelo e ano pela FIPE.' }, 404);
   }
   const tipo = q('tipo') === 'moto' ? 'moto' : 'carro';
   switch (q('fipe')) {

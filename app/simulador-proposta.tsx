@@ -1,6 +1,6 @@
 "use client";
 // Proposta completa do simulador, em 4 etapas no padrão das propostas de financiamento dos bancos:
-// 1 Veículo (a placa preenche marca, modelo, versão e anos; sem placa, a tabela FIPE), 2 Cliente, 3 Endereço (pelo CEP) e renda,
+// 1 Veículo (placa digitada; marca, modelo e ano escolhidos na tabela FIPE, que traz o valor FIPE), 2 Cliente, 3 Endereço (pelo CEP) e renda,
 // 4 Documentos e revisão. Nenhum banco aparece para o vendedor; o retorno só aparece para o administrador.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, LoaderCircle, Search, TriangleAlert, Upload, X } from "lucide-react";
@@ -23,7 +23,17 @@ const maskCpf = (v: string) => digits(v).slice(0, 11).replace(/(\d{3})(\d)/, "$1
 const maskCnpj = (v: string) => digits(v).slice(0, 14).replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
 const maskCep = (v: string) => digits(v).slice(0, 8).replace(/(\d{5})(\d)/, "$1-$2");
 const maskPhone = (v: string) => { const d = digits(v).slice(0, 11); if (d.length <= 2) return d; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; };
-const maskPlaca = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+// Placa no padrão antigo (ABC-1234) ou Mercosul (ABC1D23).
+const maskPlaca = (v: string) => {
+  let o = "";
+  for (const c of v.toUpperCase().replace(/[^A-Z0-9]/g, "")) {
+    const i = o.length;
+    if (i < 3 ? /[A-Z]/.test(c) : i === 4 ? true : /\d/.test(c)) o += c;
+    if (o.length === 7) break;
+  }
+  return /^[A-Z]{3}\d{2}/.test(o) ? `${o.slice(0, 3)}-${o.slice(3)}` : o;
+};
+const placaLimpa = (v: string) => v.replace(/[^A-Z0-9]/g, "");
 const idade = (iso: string) => { const d = new Date(`${iso}T12:00:00`); if (!Number.isFinite(d.getTime())) return -1; const h = new Date(); let a = h.getFullYear() - d.getFullYear(); if (h < new Date(h.getFullYear(), d.getMonth(), d.getDate())) a--; return a; };
 const primeiroNome = (v: string) => (v.trim().split(/\s+/)[0] || "").toLocaleLowerCase("pt-BR").replace(/^./, c => c.toLocaleUpperCase("pt-BR"));
 
@@ -77,13 +87,13 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
   const [f, setF] = useState<Form>(VAZIO);
   const [passo, setPasso] = useState(0);
   const [tentou, setTentou] = useState<boolean[]>([false, false, false, false]);
-  const [placaInfo, setPlacaInfo] = useState<{ estado: "" | "buscando" | "ok" | "erro"; texto: string }>({ estado: "", texto: "" });
   const [cepInfo, setCepInfo] = useState<{ estado: "" | "buscando" | "ok" | "erro"; texto: string }>({ estado: "", texto: "" });
-  const [fipe, setFipe] = useState<{ aberto: boolean; marcas: Item[]; modelos: Item[]; anos: Item[]; marca: string; modelo: string; ano: string; carregando: boolean }>({ aberto: false, marcas: [], modelos: [], anos: [], marca: "", modelo: "", ano: "", carregando: false });
+  const [fipe, setFipe] = useState<{ marcas: Item[]; modelos: Item[]; anos: Item[]; marca: string; modelo: string; ano: string; carregando: boolean; falhou: boolean }>({ marcas: [], modelos: [], anos: [], marca: "", modelo: "", ano: "", carregando: false, falhou: false });
+  const [manual, setManual] = useState(false);
   const [docs, setDocs] = useState<Record<string, File[]>>({});
   const [enviando, setEnviando] = useState(false), [erroEnvio, setErroEnvio] = useState("");
   const topo = useRef<HTMLDivElement>(null);
-  const ultimaPlaca = useRef(""), ultimoCep = useRef("");
+  const ultimoCep = useRef("");
 
   const { modalidade, valorVeiculo, entrada, credito, prazo } = valores;
   const refin = modalidade === "refinanciamento", pj = f.tipoPessoa === "pj";
@@ -92,29 +102,6 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
   const muda = (patch: Partial<Valores>) => onValores({ ...valores, ...patch });
   const set = (k: Chave, v: string) => setF(x => ({ ...x, [k]: v }));
   const on = (k: Chave) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => set(k, e.target.value);
-
-  // Placa: com 7 caracteres válidos, busca marca, modelo, versão, anos e valor FIPE sem sair da tela.
-  useEffect(() => {
-    const placa = f.placa;
-    if (!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(placa) || placa === ultimaPlaca.current) return;
-    ultimaPlaca.current = placa;
-    setPlacaInfo({ estado: "buscando", texto: "Buscando os dados do veículo…" });
-    consulta<{ veiculo: Record<string, string | number> }>(`placa=${placa}`).then(r => {
-      if (ultimaPlaca.current !== placa) return;
-      const v = r?.veiculo;
-      if (!v) { setPlacaInfo({ estado: "erro", texto: "Não achei essa placa. Escolha marca, modelo e ano pela tabela FIPE." }); return; }
-      setF(x => ({
-        ...x, tipoVeiculo: String(v.tipo || x.tipoVeiculo), marca: String(v.marca || ""), modelo: String(v.modelo || ""), versao: String(v.versao || ""),
-        anoModelo: String(v.anoModelo || ""), anoFabricacao: String(v.anoFabricacao || v.anoModelo || ""), carroceria: String(v.carroceria || x.carroceria),
-        combustivel: COMBUSTIVEL.find(c => c.toLowerCase().includes(String(v.combustivel || "").toLowerCase().split(/[\s/]/)[0] || "§")) || String(v.combustivel || x.combustivel),
-        cambio: String(v.cambio || x.cambio), ufLicenciamento: String(v.uf || x.ufLicenciamento), fipeCodigo: String(v.fipeCodigo || ""), fipeValor: v.fipeValor ? String(v.fipeValor) : "",
-      }));
-      const fipeCents = Math.round(Number(v.fipeValor || 0) * 100);
-      if (fipeCents > 0 && !valorVeiculo) muda({ valorVeiculo: fipeCents, entrada: Math.min(entrada, fipeCents), credito: Math.min(credito || Math.round(fipeCents * 0.4), fipeCents) });
-      setPlacaInfo({ estado: "ok", texto: "Dados preenchidos pela placa. Confira antes de seguir." });
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [f.placa]);
 
   // CEP: com 8 dígitos, preenche rua, bairro, cidade e estado. Número e complemento ficam com o vendedor.
   useEffect(() => {
@@ -130,25 +117,36 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
     });
   }, [f.cep]);
 
-  const abrirFipe = async () => {
-    setFipe(x => ({ ...x, aberto: true, carregando: true, marca: "", modelo: "", ano: "", modelos: [], anos: [] }));
-    const r = await consulta<{ itens: Item[] }>(`fipe=marcas&tipo=${f.tipoVeiculo}`);
-    setFipe(x => ({ ...x, marcas: r?.itens || [], carregando: false }));
-  };
+  // Tabela FIPE: marca, depois modelo e versão, depois ano. O valor FIPE vem junto.
+  const limpaVeiculo = () => setF(x => ({ ...x, marca: "", modelo: "", versao: "", anoModelo: "", combustivel: "", fipeCodigo: "", fipeValor: "" }));
+  useEffect(() => {
+    let vivo = true;
+    setFipe(x => ({ ...x, marcas: [], modelos: [], anos: [], marca: "", modelo: "", ano: "", carregando: true, falhou: false }));
+    consulta<{ itens: Item[] }>(`fipe=marcas&tipo=${f.tipoVeiculo}`).then(r => {
+      if (!vivo) return;
+      const marcas = r?.itens || [];
+      setFipe(x => ({ ...x, marcas, carregando: false, falhou: !marcas.length }));
+      if (!marcas.length) setManual(true);
+    });
+    return () => { vivo = false; };
+  }, [f.tipoVeiculo]);
   const escolheMarca = async (marca: string) => {
-    setFipe(x => ({ ...x, marca, modelo: "", ano: "", modelos: [], anos: [], carregando: true }));
+    limpaVeiculo();
+    setFipe(x => ({ ...x, marca, modelo: "", ano: "", modelos: [], anos: [], carregando: Boolean(marca) }));
     const r = marca ? await consulta<{ itens: Item[] }>(`fipe=modelos&tipo=${f.tipoVeiculo}&marca=${marca}`) : null;
     setFipe(x => ({ ...x, modelos: r?.itens || [], carregando: false }));
   };
   const escolheModelo = async (modelo: string) => {
-    setFipe(x => ({ ...x, modelo, ano: "", anos: [], carregando: true }));
+    limpaVeiculo();
+    setFipe(x => ({ ...x, modelo, ano: "", anos: [], carregando: Boolean(modelo) }));
     const r = modelo ? await consulta<{ itens: Item[] }>(`fipe=anos&tipo=${f.tipoVeiculo}&marca=${fipe.marca}&modelo=${modelo}`) : null;
     setFipe(x => ({ ...x, anos: r?.itens || [], carregando: false }));
   };
   const escolheAno = async (ano: string) => {
-    setFipe(x => ({ ...x, ano, carregando: true }));
+    limpaVeiculo();
+    setFipe(x => ({ ...x, ano, carregando: Boolean(ano) }));
     const r = ano ? await consulta<{ preco: { codigo: string; modelo: string; marca: string; anoModelo: string; combustivel: string; valor: number } }>(`fipe=preco&tipo=${f.tipoVeiculo}&marca=${fipe.marca}&modelo=${fipe.modelo}&ano=${ano}`) : null;
-    setFipe(x => ({ ...x, carregando: false, aberto: !r?.preco }));
+    setFipe(x => ({ ...x, carregando: false }));
     if (!r?.preco) return;
     const p = r.preco, [modelo, ...resto] = p.modelo.split(/\s+/);
     setF(x => ({ ...x, marca: p.marca.toUpperCase(), modelo: (modelo || "").toUpperCase(), versao: resto.join(" ").toUpperCase(), anoModelo: p.anoModelo, anoFabricacao: x.anoFabricacao || p.anoModelo, combustivel: COMBUSTIVEL.find(c => c.toLowerCase().startsWith(p.combustivel.toLowerCase().slice(0, 4))) || p.combustivel, fipeCodigo: p.codigo, fipeValor: String(p.valor) }));
@@ -167,7 +165,7 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
     const e: Partial<Record<Chave | "valorVeiculo" | "valor" | "prazo", string>>[] = [{}, {}, {}, {}];
     const req = (i: number, k: Chave) => { if (!String(f[k]).trim()) e[i][k] = OBRIGATORIO; };
     const zero = !refin && f.zeroKm === "sim";
-    if (!zero || refin) { if (!f.placa) e[0].placa = OBRIGATORIO; else if (!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(f.placa)) e[0].placa = "Placa inválida"; }
+    if (!zero || refin) { if (!f.placa) e[0].placa = OBRIGATORIO; else if (!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(placaLimpa(f.placa))) e[0].placa = "Placa inválida"; }
     (["marca", "modelo", "anoModelo", "anoFabricacao", "ufLicenciamento"] as Chave[]).forEach(k => req(0, k));
     if (!(valorVeiculo > 0)) e[0].valorVeiculo = OBRIGATORIO;
     if (!(valor > 0)) e[0].valor = refin ? "Informe o crédito desejado" : "A entrada não pode ser o valor todo";
@@ -216,7 +214,7 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
     try {
       const veiculo = [f.marca, f.modelo, f.versao].filter(Boolean).join(" ");
       const proposta = {
-        ...f, modalidade, prazo, cpf: f.documento, veiculo, ano: [f.anoFabricacao, f.anoModelo].filter(Boolean).join("/"), zeroKm: !refin && f.zeroKm === "sim",
+        ...f, placa: placaLimpa(f.placa), modalidade, prazo, cpf: f.documento, veiculo, ano: [f.anoFabricacao, f.anoModelo].filter(Boolean).join("/"), zeroKm: !refin && f.zeroKm === "sim",
         renda: moneyCents(f.renda) / 100, outrasRendas: moneyCents(f.outrasRendas) / 100, fipeValor: Number(f.fipeValor) || 0, cnh: f.cnh === "sim", pep: f.pep === "sim",
         valorVeiculo: valorVeiculo / 100, entrada: refin ? 0 : entrada / 100, credito: refin ? credito / 100 : 0,
       };
@@ -264,28 +262,36 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
       </div>
       <h3>{refin ? "Veículo em garantia" : "Placa e modelo"}</h3>
       <div className="pw-grid">
-        {texto(0, "placa", refin || f.zeroKm !== "sim" ? "Placa" : "Placa (se já tiver)", { placeholder: "ABC1D23", autoCapitalize: "characters" }, false, false, maskPlaca)}
-        {texto(0, "marca", "Marca", {}, false, true, v => v.toUpperCase())}
-        {texto(0, "modelo", "Modelo", {}, false, true, v => v.toUpperCase())}
-        {select(0, "carroceria", "Carroceria", CARROCERIA[f.tipoVeiculo === "moto" ? "moto" : "carro"], false, true)}
-        {texto(0, "anoModelo", "Ano modelo", { inputMode: "numeric", placeholder: "2023" }, false, true, v => digits(v).slice(0, 4))}
-        {texto(0, "anoFabricacao", "Ano de fabricação", { inputMode: "numeric", placeholder: "2022" }, false, true, v => digits(v).slice(0, 4))}
-        {texto(0, "versao", "Versão", {}, false, true, v => v.toUpperCase())}
-        {select(0, "combustivel", "Combustível", COMBUSTIVEL, false, true)}
-        {select(0, "cambio", "Transmissão", CAMBIO, false, true)}
+        {texto(0, "placa", refin || f.zeroKm !== "sim" ? "Placa" : "Placa (se já tiver)", { placeholder: "ABC1D23 ou ABC-1234", autoCapitalize: "characters", maxLength: 8 }, false, true, maskPlaca)}
         {select(0, "ufLicenciamento", "Estado do licenciamento", UFS, false, true)}
       </div>
-      {info(placaInfo)}
-      {!fipe.aberto
-        ? <button type="button" className="pw-link" onClick={abrirFipe}><Search size={15} />Escolher marca, modelo e ano pela tabela FIPE</button>
-        : <div className="pw-fipe">
-          <div className="pw-fipe-head"><b>Tabela FIPE</b>{fipe.carregando && <LoaderCircle size={15} className="pw-spin" />}<button type="button" onClick={() => setFipe(x => ({ ...x, aberto: false }))} aria-label="Fechar tabela FIPE"><X size={16} /></button></div>
+      {!manual
+        ? <div className="pw-fipe">
+          <div className="pw-fipe-head"><b>Tabela FIPE</b>{fipe.carregando && <LoaderCircle size={15} className="pw-spin" />}</div>
           <div className="pw-grid">
-            <Campo id="pw-fipe-marca" rotulo="Marca"><select id="pw-fipe-marca" value={fipe.marca} onChange={e => escolheMarca(e.target.value)}><option value="">{fipe.marcas.length ? "Selecione" : "Carregando…"}</option>{fipe.marcas.map(m => <option key={m.codigo} value={m.codigo}>{m.nome}</option>)}</select></Campo>
-            <Campo id="pw-fipe-modelo" rotulo="Modelo e versão"><select id="pw-fipe-modelo" value={fipe.modelo} disabled={!fipe.marca} onChange={e => escolheModelo(e.target.value)}><option value="">Selecione</option>{fipe.modelos.map(m => <option key={m.codigo} value={m.codigo}>{m.nome}</option>)}</select></Campo>
-            <Campo id="pw-fipe-ano" rotulo="Ano" wide><select id="pw-fipe-ano" value={fipe.ano} disabled={!fipe.modelo} onChange={e => escolheAno(e.target.value)}><option value="">Selecione</option>{fipe.anos.map(m => <option key={m.codigo} value={m.codigo}>{m.nome}</option>)}</select></Campo>
+            <Campo id="pw-fipe-marca" rotulo="Marca" erro={erro(0, "marca")}><select id="pw-fipe-marca" value={fipe.marca} disabled={!fipe.marcas.length} onChange={e => escolheMarca(e.target.value)}><option value="">{fipe.marcas.length ? "Selecione" : "Carregando…"}</option>{fipe.marcas.map(m => <option key={m.codigo} value={m.codigo}>{m.nome}</option>)}</select></Campo>
+            <Campo id="pw-fipe-modelo" rotulo="Modelo e versão" erro={fipe.marca ? erro(0, "modelo") : undefined}><select id="pw-fipe-modelo" value={fipe.modelo} disabled={!fipe.modelos.length} onChange={e => escolheModelo(e.target.value)}><option value="">{fipe.marca && !fipe.modelos.length ? "Carregando…" : "Selecione"}</option>{fipe.modelos.map(m => <option key={m.codigo} value={m.codigo}>{m.nome}</option>)}</select></Campo>
+            <Campo id="pw-fipe-ano" rotulo="Ano modelo e combustível" wide erro={fipe.modelo ? erro(0, "anoModelo") : undefined}><select id="pw-fipe-ano" value={fipe.ano} disabled={!fipe.anos.length} onChange={e => escolheAno(e.target.value)}><option value="">{fipe.modelo && !fipe.anos.length ? "Carregando…" : "Selecione"}</option>{fipe.anos.map(m => <option key={m.codigo} value={m.codigo}>{m.nome}</option>)}</select></Campo>
           </div>
-        </div>}
+          <button type="button" className="pw-link" onClick={() => setManual(true)}>Não achou o veículo? Preencher à mão</button>
+        </div>
+        : <>
+          {fipe.falhou && info({ estado: "erro", texto: "A tabela FIPE não abriu agora. Preencha o veículo à mão." })}
+          <div className="pw-grid">
+            {texto(0, "marca", "Marca", {}, false, true, v => v.toUpperCase())}
+            {texto(0, "modelo", "Modelo", {}, false, true, v => v.toUpperCase())}
+            {texto(0, "versao", "Versão", {}, false, true, v => v.toUpperCase())}
+            {texto(0, "anoModelo", "Ano modelo", { inputMode: "numeric", placeholder: "2023" }, false, true, v => digits(v).slice(0, 4))}
+          </div>
+          {!fipe.falhou && <button type="button" className="pw-link" onClick={() => { setManual(false); limpaVeiculo(); setFipe(x => ({ ...x, marca: "", modelo: "", ano: "", modelos: [], anos: [] })); }}><Search size={15} />Voltar para a tabela FIPE</button>}
+        </>}
+      {!manual && f.marca && <p className="pw-info is-ok" role="status"><Check size={15} />{[f.marca, f.modelo, f.versao].filter(Boolean).join(" ")} {f.anoModelo}</p>}
+      <div className="pw-grid">
+        {texto(0, "anoFabricacao", "Ano de fabricação", { inputMode: "numeric", placeholder: "2022" }, false, true, v => digits(v).slice(0, 4))}
+        {select(0, "combustivel", "Combustível", COMBUSTIVEL, false, true)}
+        {select(0, "cambio", "Transmissão", CAMBIO, false, true)}
+        {select(0, "carroceria", "Carroceria", CARROCERIA[f.tipoVeiculo === "moto" ? "moto" : "carro"], false, true)}
+      </div>
 
       <h3>{refin ? "Refinanciamento" : "Financiamento"}</h3>
       <div className="pw-grid">
@@ -294,7 +300,7 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
           ? dinheiro(0, "Valor do empréstimo", credito, n => muda({ credito: Math.min(n, valorVeiculo) }), "valor")
           : dinheiro(0, "Entrada", entrada, n => muda({ entrada: Math.min(n, valorVeiculo) }), "valor")}
       </div>
-      <p className="pw-fipe-line">{fipeValor > 0 ? <>Valor Fipe: <b>{formatMoney(fipeValor)}</b></> : "Valor Fipe: aparece quando a placa ou a tabela FIPE preenchem o veículo."}</p>
+      <p className="pw-fipe-line">{fipeValor > 0 ? <>Valor Fipe: <b>{formatMoney(fipeValor)}</b></> : "Valor Fipe: aparece quando você escolhe marca, modelo e ano na tabela FIPE."}</p>
       <div className="pf-prazos" role="radiogroup" aria-label="Prazo">{PRAZOS.map(p => <button key={p} type="button" role="radio" aria-checked={prazo === p} className={prazo === p ? "is-on" : ""} onClick={() => muda({ prazo: p })}>{p}x</button>)}</div>
       <div className="pw-estimate"><span>{refin ? "Crédito" : "Financiado"} <b>{formatMoney(valor)}</b></span><span>Parcela estimada <b>{parcela ? `${prazo}x ${formatMoney(parcela)}` : "na análise"}</b></span></div>
     </div>}
