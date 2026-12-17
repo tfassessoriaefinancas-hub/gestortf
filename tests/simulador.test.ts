@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { etapaDaProposta, mediasPorBanco, retornoPrevisto, simular, taxaDaProposta, type TaxaReal } from '../lib/simulador.ts';
+
+const taxa = (banco: string, valor: number): TaxaReal => ({ id: `${banco}${valor}`, banco, taxa: valor, prazo: 48, financiado: 0, parcela: 0, data: '2026-12-17', obs: '', criado: 1 });
+
+test('Simulador usa a média das propostas reais de cada banco', () => {
+  const medias = mediasPorBanco([taxa('C6 Bank', 1.8), taxa('C6 Bank', 2.0), taxa('Itaú', 1.7)]);
+  assert.deepEqual(medias.map(m => [m.banco, m.taxa, m.propostas]), [['Itaú', 1.7, 1], ['C6 Bank', 1.9, 2]]);
+  const resultado = simular(medias, 40000, 48);
+  assert.equal(resultado[0].banco, 'Itaú');
+  assert.ok(resultado[0].parcela < resultado[1].parcela);
+});
+
+test('Taxa tirada da parcela e retorno fixo de 6%', () => {
+  const t = taxaDaProposta(40000, 1277.68, 48);
+  assert.ok(t && Math.abs(t - 1.9) < 0.01, String(t));
+  assert.equal(retornoPrevisto(40000), 2400);
+});
+
+test('Vendedor acompanha a etapa do Kanban', () => {
+  assert.equal(etapaDaProposta('financiamentos', 'aberto').label, 'Pré-análise');
+  assert.equal(etapaDaProposta('assinatura', 'aberto').label, 'Em assinatura');
+  assert.equal(etapaDaProposta('finalizado', 'concluido').label, 'Paga');
+  assert.equal(etapaDaProposta('cancelado', 'cancelado').encerrada, true);
+});

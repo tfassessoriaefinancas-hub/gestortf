@@ -22,6 +22,7 @@ import DealProgress from "./deal-progress";
 import { kanbanImagery, kanbanPhotoAssignments } from "../lib/kanban-imagery";
 import { moduleBackgrounds } from "./module-appearance";
 import Carteira from "./carteira";
+import SimuladorPanel from "./simulador";
 import { prefetchHistory } from "@/lib/carteira-history-cache";
 import {
   House,
@@ -91,6 +92,7 @@ type View =
   | "posvenda"
   | "carteira"
   | "calculadora"
+  | "simulador"
   | "usuarios";
 type Client = {
   id: number;
@@ -543,6 +545,7 @@ const menu: [View, LucideIcon, string][] = [
   ["compromissos", CalendarClock, "Compromissos e negócios"],
   ["atendimento", Columns3, "Atendimento"],
   ["bancos", Landmark, "Bancos e financiamentos"],
+  ["simulador", CarFront, "Simulador de financiamento"],
   ["calculadora", Calculator, "Calculadora financeira"],
   ["clientes", UsersRound, "Clientes"],
   ["carteira", ContactRound, "Carteira"],
@@ -737,6 +740,12 @@ export default function Dashboard({
   const markCommissionReceived=async(id:number)=>{const response=await fetch('/api/records',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({entity:'commission',id,details:{status:'recebida'}})});if(response.ok){setReceivables(current=>current.filter(item=>item.id!==id));refreshData();flash('Crédito marcado como recebido')}else{const data=await response.json().catch(()=>({}));alert(data.error||'Não foi possível atualizar o crédito.')}};
   const can=(section:View)=>section==="carteira"?user.role==="admin"||user.permissions.includes("clientes")||user.permissions.includes("carteira"):(section==="compromissos"||section==="numeros")?user.role==="admin"||user.permissions.includes("inicio"):user.role==="admin"||user.permissions.includes(section);
   useEffect(()=>{if(!can(view))setView('inicio')},[view,user.permissions]);
+  // Propostas do simulador: contador no topo e aviso quando chega uma nova.
+  const finDeals=deals.filter(deal=>deal.stage==="financiamentos");
+  const [finToast,setFinToast]=useState<Deal|null>(null);
+  const latestFinId=finDeals.reduce((max,deal)=>Math.max(max,deal.id),0);
+  useEffect(()=>{if(!latestFinId)return;let seen=0;try{seen=Number(localStorage.getItem("tf_fin_seen")||0)}catch{}if(!seen){try{localStorage.setItem("tf_fin_seen",String(latestFinId))}catch{}return}if(latestFinId>seen){setFinToast(finDeals.find(deal=>deal.id===latestFinId)||null);try{localStorage.setItem("tf_fin_seen",String(latestFinId))}catch{}}},[latestFinId]);
+  useEffect(()=>{if(!finToast)return;const timer=window.setTimeout(()=>setFinToast(null),12000);return()=>window.clearTimeout(timer)},[finToast]);
   if (!gateReady) return <main className="tf-gate-loading" />;
   if (locked)
     return (
@@ -766,6 +775,7 @@ export default function Dashboard({
             />
           </label>
           <div>
+            {finDeals.length>0&&can("atendimento")&&<button type="button" className="tf-fin-chip" title="Propostas de financiamento do simulador" onClick={()=>{setView("atendimento");window.scrollTo(0,0)}}><CarFront aria-hidden="true"/><span>Financiamentos</span><b>{finDeals.length}</b></button>}
             {receivables.length>0&&<button className="tf-receivable-trigger" aria-label={`${receivables.length} comissões e taxas a receber`} title="Comissões a receber" onClick={()=>{setDueReminderRequired(false);setShowReceivables(true)}}><BadgeDollarSign/><span>Comissões a receber</span><b>{receivables.length}</b></button>}
             <button className={`tf-notifications-trigger${dueActivities.length?" has-activities":""}`} aria-label={dueActivities.length?`${dueActivities.length} atividades para hoje ou atrasadas`:"Nenhuma atividade pendente para hoje"} title="Compromissos e negócios" onClick={()=>setView("compromissos")}>
               <Bell />
@@ -814,6 +824,8 @@ export default function Dashboard({
           {view === "carteira" && <Carteira clients={allClients} operations={allOps} isAdmin={user.role==="admin"} cacheKey={user.email||"tf"} openKanban={()=>{setView("atendimento");window.scrollTo(0,0)}} openClient={(client)=>setSelected(allClients.find(item=>item.id===client.id)||null)} onDataChanged={refreshData} />}{" "}
           {view === "compromissos" && <Commitments activities={activities} setActivities={setActivities} clients={allClients} />}{" "}
           {view === "calculadora" && <FinancialCalculator />}{" "}
+          {finToast&&<div className="tf-fin-toast" role="status"><img src="/tf-emblem.png" alt=""/><span><b>Nova proposta de financiamento</b><small>{finToast.name}{(finToast as Deal&{vendedor?:string}).vendedor?` · ${(finToast as Deal&{vendedor?:string}).vendedor}`:""}</small></span><button type="button" onClick={()=>{setFinToast(null);setView("atendimento");window.scrollTo(0,0)}}>Ver</button><button type="button" aria-label="Fechar aviso" onClick={()=>setFinToast(null)}>×</button></div>}
+          {view === "simulador" && <SimuladorPanel admin={user.role==="admin"} nome={user.name||""} />}{" "}
           {view === "atendimento" && (
             <Kanban deals={deals} setDeals={updateDeals} user={user} members={teamMembers} partnerNames={partners.map(partner=>partner.name)} receivables={receivables} catalogOptions={catalogOptions} onCatalogChange={(option)=>setCatalogOptions(current=>option.label?[option,...current.filter(item=>item.id!==option.id)]:current.filter(item=>item.id!==option.id))} newDealRequest={newDealRequest} onMarkReceived={markCommissionReceived} onReceivableCreated={(item)=>setReceivables(items=>[item,...items.filter(existing=>existing.id!==item.id)])} onDataChanged={refreshData} />
           )}{" "}
@@ -1892,7 +1904,8 @@ function Kanban({
     ["finalizado", "Finalizado", "Concluído"],
   ];
   const [columnLabels,setColumnLabels]=useState<Record<string,string>>(()=>{try{return typeof window==="undefined"?{}:JSON.parse(localStorage.getItem("tf_kanban_columns")||"{}")}catch{return {}}});
-  const columns=baseColumns.map(([stage,name,sub])=>[stage,columnLabels[stage]||name,sub]);
+  // Financiamentos: propostas que chegam do simulador, antes do Atendimento e separadas por uma divisória.
+  const columns=[["financiamentos","Financiamentos","Simulador"],...baseColumns].map(([stage,name,sub])=>[stage,columnLabels[stage]||name,sub]);
   const managedOptions=(kind:CatalogOption["kind"],base:string[])=>Array.from(new Set([...base,...catalogOptions.filter(option=>option.kind===kind).map(option=>option.label)].filter(option=>option&&option.toLocaleLowerCase("pt-BR")!=="teste 3"))).sort((a,b)=>a.localeCompare(b,"pt-BR",{sensitivity:"base"}));
   const [form, setForm] = useState(false),
     [formStep, setFormStep] = useState<1 | 2>(1),
@@ -2220,14 +2233,15 @@ function Kanban({
       />
       {todayReturns.length>0&&<button className="tf-return-alert" onClick={()=>setShowReturns(true)}><Clock3/><span><b>{todayReturns.length===1?'Há 1 cliente para atender hoje':`Há ${todayReturns.length} clientes para atender hoje`}</b><small>Abra a lista e escolha em qual etapa cada atendimento deve recomeçar.</small></span></button>}
       {kanbanError&&<p className="tf-kanban-error" role="alert">{kanbanError}</p>}
-      <section className="tf-kanban" ref={boardRef}>
-        {columns.map(([stage, name, sub], i) => {
+      <section className="tf-kanban has-financiamentos" ref={boardRef}>
+        {columns.map(([stage, name, sub], position) => {
           const rows = pipelineDeals.filter((d) => d.stage === stage);
+          const isFin = stage === "financiamentos", i = Math.max(0, position - 1);
           return (
+            <Fragment key={stage}>
             <article
-              key={stage}
               data-stage={stage}
-              className={`stage-${i}`}
+              className={isFin ? "is-financiamentos stage-0" : `stage-${i}`}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
@@ -2276,7 +2290,7 @@ function Kanban({
                     <div className="tf-card-body">
                     <div className="tf-deal-ribbon"><span>{name}</span></div>
                     <div className="tf-card-heading">
-                      <DealProgress step={i} total={columns.length} stage={name} ringOnly/>
+                      <DealProgress step={i} total={columns.length - 1} stage={name} ringOnly/>
                       <div className="tf-card-identity"><strong>{d.name}{hasCardBank(d.bank)&&<CardBankLogo value={d.bank!}/>}</strong></div>
                     </div>
                     <div className="tf-card-facts tf-card-facts-2">
@@ -2286,6 +2300,7 @@ function Kanban({
                     <div className="tf-card-product-row"><span className="tf-card-product"><BriefcaseBusiness aria-hidden="true"/>{productLabel(d.product||"Serviço não informado")}</span>{hasCardBank(d.bank)&&<CardBankChip value={d.bank!} withLogo={false}/>}</div>
                     {isLegalDemand(d.product)&&d.operationType&&d.operationType!==d.product&&<small className="tf-card-detail"><b>Processo:</b> {d.operationType}</small>}
                     {d.product==="Crédito com garantia"&&d.guaranteeType&&<small className="tf-card-detail"><b>Garantia:</b> {d.guaranteeType}</small>}
+                    {d.source==="Simulador"&&<span className="tf-fin-origin"><CarFront aria-hidden="true"/>Simulador{(d as Deal&{vendedor?:string}).vendedor?` · ${(d as Deal&{vendedor?:string}).vendedor}`:""}</span>}
                     {movingIds.has(d.id)&&<span role="status">Salvando etapa…</span>}
                     {d.createdAt&&Number.isFinite(new Date(d.createdAt).getTime())&&<small className="tf-card-included">Incluído em {new Date(d.createdAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'America/Fortaleza'})}</small>}
                     {d.returnAt&&d.returnStatus!=="concluido"&&<span className="tf-card-return"><Clock3/> Retorno · {new Date(d.returnAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})}</span>}
@@ -2352,25 +2367,27 @@ function Kanban({
                     >
                       <Plus />
                     </button>
-                    <span>Nenhum atendimento</span>
+                    <span>{isFin?"Nenhuma proposta do simulador":"Nenhum atendimento"}</span>
                   </div>
                 )}
               </div>
               <footer>
-                <button onClick={()=>openCreate(stage)}>
-                  <Plus />{" "}
-                  {stage === "atendimento"
+                <button onClick={()=>isFin?window.location.assign("/simulador"):openCreate(stage)}>
+                  {isFin?<CarFront />:<Plus />}{" "}
+                  {isFin ? "Abrir simulador" : stage === "atendimento"
                     ? "Novo atendimento"
                     : "Adicionar negócio"}
                 </button>
               </footer>
             </article>
+            {isFin&&<div className="tf-kanban-divider" aria-hidden="true"><span>Funil</span></div>}
+            </Fragment>
           );
         })}
       </section>
       <section className="tf-scheduled-board tf-scheduled-bottom">
         <header><div><small>AGENDA DE ATENDIMENTOS E COBRANÇAS</small><h2>Próximos contatos</h2><p>Retornos de clientes e receitas a cobrar ficam reunidos aqui pela data marcada.</p></div><b>{futureDeals.length+scheduledReceivables.length}</b></header>
-        <div>{scheduledReceivables.map(item=>{const late=item.dueDate<new Date().toISOString().slice(0,10);const due=new Date(`${item.dueDate}T12:00:00`);return <article className={`tf-gcal-event tf-gcal-revenue${late?' is-late':''}`} key={`revenue-${item.id}`}><span className="tf-gcal-when"><BadgeDollarSign/>{due.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'')} · {late?'Atrasado':'A receber'}</span><div><b>{item.name}</b><span className="tf-gcal-service">{productLabel(item.product||"Serviço")} · {item.type}</span><p>Receita prevista de <strong>{brl(item.value)}</strong></p></div><footer><button onClick={()=>onMarkReceived(item.id)}><CheckCircle2/> Marcar recebido</button></footer></article>})}{futureDeals.map(d=><article key={d.id} className={`tf-gcal-event tf-gcal-stage-${Math.max(0,columns.findIndex(([stage])=>stage===d.stage))}`}><span className="tf-gcal-when"><CalendarDays/>{new Date(d.returnAt!).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'')} · {new Date(d.returnAt!).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><div><b>{d.name}</b><span className="tf-gcal-service">{productLabel(d.product||"Serviço não informado")}</span><p>{d.returnReason}</p></div><footer><a href={calendarUrl(d)} target="_blank" rel="noreferrer"><CalendarDays/> Google Agenda <ExternalLink/></a><button onClick={()=>openReturn(d)}><Clock3/> Reagendar</button></footer></article>)}{!futureDeals.length&&!scheduledReceivables.length&&<div className="tf-scheduled-empty"><CalendarDays/><span><b>Nenhum contato futuro</b><small>Retornos e cobranças agendadas aparecerão aqui.</small></span></div>}</div>
+        <div>{scheduledReceivables.map(item=>{const late=item.dueDate<new Date().toISOString().slice(0,10);const due=new Date(`${item.dueDate}T12:00:00`);return <article className={`tf-gcal-event tf-gcal-revenue${late?' is-late':''}`} key={`revenue-${item.id}`}><span className="tf-gcal-when"><BadgeDollarSign/>{due.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'')} · {late?'Atrasado':'A receber'}</span><div><b>{item.name}</b><span className="tf-gcal-service">{productLabel(item.product||"Serviço")} · {item.type}</span><p>Receita prevista de <strong>{brl(item.value)}</strong></p></div><footer><button onClick={()=>onMarkReceived(item.id)}><CheckCircle2/> Marcar recebido</button></footer></article>})}{futureDeals.map(d=><article key={d.id} className={`tf-gcal-event tf-gcal-stage-${Math.max(0,columns.findIndex(([stage])=>stage===d.stage)-1)}`}><span className="tf-gcal-when"><CalendarDays/>{new Date(d.returnAt!).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'')} · {new Date(d.returnAt!).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><div><b>{d.name}</b><span className="tf-gcal-service">{productLabel(d.product||"Serviço não informado")}</span><p>{d.returnReason}</p></div><footer><a href={calendarUrl(d)} target="_blank" rel="noreferrer"><CalendarDays/> Google Agenda <ExternalLink/></a><button onClick={()=>openReturn(d)}><Clock3/> Reagendar</button></footer></article>)}{!futureDeals.length&&!scheduledReceivables.length&&<div className="tf-scheduled-empty"><CalendarDays/><span><b>Nenhum contato futuro</b><small>Retornos e cobranças agendadas aparecerão aqui.</small></span></div>}</div>
       </section>
       {documentsDeal && <DealDocuments deal={documentsDeal} close={() => setDocumentsDeal(null)} />}
       {form && (
@@ -3185,7 +3202,7 @@ function ReportsFiltered({
     </section>
   );
 }
-const permissionLabels:Record<string,string>={inicio:'Início',clientes:'Clientes',atendimento:'Atendimento',producao:'Produção',parceiros:'Parceiros',servicos:'Serviços',financeiro:'Financeiro / Comissões',notas:'Notas fiscais',bancos:'Bancos e financiamentos',calculadora:'Calculadora financeira',relatorios:'Relatórios',posvenda:'Pós-venda',carteira:'Carteira geral'};
+const permissionLabels:Record<string,string>={inicio:'Início',clientes:'Clientes',atendimento:'Atendimento',producao:'Produção',parceiros:'Parceiros',servicos:'Serviços',financeiro:'Financeiro / Comissões',notas:'Notas fiscais',bancos:'Bancos e financiamentos',calculadora:'Calculadora financeira',simulador:'Simulador de financiamento',relatorios:'Relatórios',posvenda:'Pós-venda',carteira:'Carteira geral'};
 function CorbanCodes(){
  const testUrl="https://tf-corban.vercel.app";
  type CorbanCode={code:string;kind:string;label:string;until:number;useBy:number;at:number};
@@ -3220,7 +3237,7 @@ function AccessManagement({members,setMembers,partners}:{members:TeamMember[];se
  const deleteMember=async(member:TeamMember)=>{if(!window.confirm(`Excluir o acesso de ${member.name}? O histórico será preservado e o login será revogado.`))return;const r=await fetch(`/api/access-users?id=${member.id}`,{method:'DELETE'}),x=await r.json();if(r.ok)setMembers(xs=>xs.map(m=>m.id===x.member.id?x.member:m));else setMessage(x.error||'Não foi possível excluir o usuário.')};
  const copyAccessLink=async()=>{try{await navigator.clipboard.writeText(accessUrl);setCopied(true);setTimeout(()=>setCopied(false),2200)}catch{setMessage(`Link de acesso: ${accessUrl}`)}};
  const visiblePermissions=(member:TeamMember)=>member.permissions.filter(p=>p!=='inicio').map(p=>permissionLabels[p]).filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
- return <div className="tf-access-page" id="tf-access-page"><Title over="EQUIPE E SEGURANÇA" title="Usuários e acessos" text="Cadastre funcionários ou parceiros e envie o link do sistema." action={accessTab==="equipe"?"Novo acesso":undefined} onAction={()=>{setAccessTab("equipe");setForm(empty)}}/><nav className="tf-access-tabs" role="tablist"><button type="button" role="tab" aria-selected={accessTab==="equipe"} className={accessTab==="equipe"?"active":""} onClick={()=>setAccessTab("equipe")}>EQUIPE E PARCEIROS</button><button type="button" role="tab" aria-selected={accessTab==="corban"} className={accessTab==="corban"?"active":""} onClick={()=>setAccessTab("corban")}>TF CORBAN · CÓDIGOS</button></nav>{accessTab==="corban"?<CorbanCodes/>:<section className="tf-access-layout"><div className="tf-access-list"><header><div><small>USUÁRIOS CADASTRADOS</small><h2>Equipe e parceiros</h2></div><b>{members.filter(m=>m.active).length} ativos</b></header>{[...members].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'})).map((member,index)=>{const permissions=visiblePermissions(member),partnerName=partners.find(partner=>partner.id===member.partnerId)?.name||member.partnerName;return <article key={member.id} className={`${!member.active?'inactive ':''}member-tone-${index%6}`}><i>{member.name.split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()}</i><div><b>{member.name}</b><small>{member.login||member.email}</small><p>{partnerName?`Parceiro · ${partnerName}`:permissions.length?permissions.join(' · '):'Somente acesso básico'}</p></div><em className={`tf-op-status ${member.active?'good':'wait'}`}>{member.active?'Ativo':'Pausado'}</em><button onClick={()=>setForm({...member,password:''})}>Editar</button><button onClick={()=>toggleActive(member)}>{member.active?'Pausar':'Reativar'}</button><button className="danger" onClick={()=>deleteMember(member)}>Excluir usuário</button></article>})}{!members.length&&<div className="tf-access-empty"><UserRoundCog/><b>Nenhum subacesso criado</b><small>Cadastre o primeiro acesso ao lado.</small></div>}</div><form className="tf-access-form" onSubmit={save}><small>{form.id?'EDITAR ACESSO':'NOVO ACESSO'}</small><h2>{form.id?form.name:'Cadastrar usuário'}</h2><p>Use qualquer e-mail válido. Selecione um parceiro para limitar o acesso somente à produção dele.</p><div className="tf-access-share"><span><b>Link para entrar no Gestão TF</b><small>Depois de salvar, envie o convite diretamente por e-mail ou copie o link.</small></span><code>{accessUrl}</code><button type="button" onClick={copyAccessLink}><Copy/>{copied?'Link copiado':'Copiar link'}</button>{lastInvite&&<a href={`mailto:${lastInvite.email}?subject=${encodeURIComponent('Seu acesso ao Gestão TF')}&body=${encodeURIComponent(`Olá, ${lastInvite.name}! Seu acesso ao Gestão TF está pronto. Entre por este link: ${accessUrl}`)}`}><Send/>Enviar por e-mail</a>}</div><label>Nome<input required value={form.name} onChange={e=>setForm(x=>({...x,name:e.target.value}))} placeholder="Nome do usuário"/></label><label>Login de acesso<input required={Boolean(form.partnerId)} value={form.login||''} onChange={e=>setForm(x=>({...x,login:e.target.value}))} placeholder="Ex.: ggveiculos" autoCapitalize="none" spellCheck={false}/></label><label>E-mail de acesso<input required type="email" value={form.email} onChange={e=>setForm(x=>({...x,email:e.target.value}))} placeholder="nome@empresa.com"/></label><label>{form.id?"Nova senha (opcional)":"Senha de acesso"}<input type="password" autoComplete="new-password" minLength={form.partnerId?6:8} maxLength={256} required={!form.id} value={form.password||''} onChange={e=>setForm(x=>({...x,password:e.target.value}))}/></label><label>Vincular a parceiro<select value={form.partnerId||''} onChange={event=>setForm(current=>({...current,partnerId:event.target.value?Number(event.target.value):null}))}><option value="">Equipe TF · acesso interno</option>{partners.filter(partner=>partner.id>0).map(partner=><option key={partner.id} value={partner.id}>{partner.name}</option>)}</select></label>{form.partnerId?<div className="tf-partner-access-note"><ShieldCheck/><span><b>Acesso restrito ao parceiro</b><small>Este usuário verá somente clientes, produção, relatórios e acertos desse parceiro.</small></span></div>:<fieldset><legend>Áreas autorizadas</legend>{Object.entries(permissionLabels).filter(([id])=>id!=='inicio').sort(([,a],[,b])=>a.localeCompare(b,'pt-BR',{sensitivity:'base'})).map(([id,label])=><label key={id}><input type="checkbox" checked={form.permissions.includes(id as View)} onChange={e=>setForm(x=>({...x,permissions:e.target.checked?[...new Set([...x.permissions,id as View,...(id==='carteira'?['clientes' as View]:[])])]:x.permissions.filter(p=>p!==id&&!(id==='clientes'&&p==='carteira'))}))}/><span><b>{label}</b>{id==='atendimento'&&<small>Atendimento individual, sem visualizar o seu.</small>}{id==='carteira'&&<small>Carteira com todos os clientes e todo o histórico de operações.</small>}</span></label>)}</fieldset>}{message&&<em>{message}</em>}<footer>{form.id?<button type="button" onClick={()=>setForm(empty)}>Cancelar</button>:null}<button className="tf-primary" disabled={saving}>{saving?'Salvando...':'Salvar acesso'}</button></footer></form></section>}</div>;
+ return <div className="tf-access-page" id="tf-access-page"><Title over="EQUIPE E SEGURANÇA" title="Usuários e acessos" text="Cadastre funcionários ou parceiros e envie o link do sistema." action={accessTab==="equipe"?"Novo acesso":undefined} onAction={()=>{setAccessTab("equipe");setForm(empty)}}/><nav className="tf-access-tabs" role="tablist"><button type="button" role="tab" aria-selected={accessTab==="equipe"} className={accessTab==="equipe"?"active":""} onClick={()=>setAccessTab("equipe")}>EQUIPE E PARCEIROS</button><button type="button" role="tab" aria-selected={accessTab==="corban"} className={accessTab==="corban"?"active":""} onClick={()=>setAccessTab("corban")}>TF CORBAN · CÓDIGOS</button></nav>{accessTab==="corban"?<CorbanCodes/>:<section className="tf-access-layout"><div className="tf-access-list"><header><div><small>USUÁRIOS CADASTRADOS</small><h2>Equipe e parceiros</h2></div><b>{members.filter(m=>m.active).length} ativos</b></header>{[...members].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'})).map((member,index)=>{const permissions=visiblePermissions(member),partnerName=partners.find(partner=>partner.id===member.partnerId)?.name||member.partnerName;return <article key={member.id} className={`${!member.active?'inactive ':''}member-tone-${index%6}`}><i>{member.name.split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()}</i><div><b>{member.name}</b><small>{member.login||member.email}</small><p>{partnerName?`Parceiro · ${partnerName}`:permissions.length?permissions.join(' · '):'Somente acesso básico'}</p></div><em className={`tf-op-status ${member.active?'good':'wait'}`}>{member.active?'Ativo':'Pausado'}</em><button onClick={()=>setForm({...member,password:''})}>Editar</button><button onClick={()=>toggleActive(member)}>{member.active?'Pausar':'Reativar'}</button><button className="danger" onClick={()=>deleteMember(member)}>Excluir usuário</button></article>})}{!members.length&&<div className="tf-access-empty"><UserRoundCog/><b>Nenhum subacesso criado</b><small>Cadastre o primeiro acesso ao lado.</small></div>}</div><form className="tf-access-form" onSubmit={save}><small>{form.id?'EDITAR ACESSO':'NOVO ACESSO'}</small><h2>{form.id?form.name:'Cadastrar usuário'}</h2><p>Use qualquer e-mail válido. Selecione um parceiro para limitar o acesso somente à produção dele.</p><div className="tf-access-share"><span><b>Link para entrar no Gestão TF</b><small>Depois de salvar, envie o convite diretamente por e-mail ou copie o link.</small></span><code>{accessUrl}</code><button type="button" onClick={copyAccessLink}><Copy/>{copied?'Link copiado':'Copiar link'}</button>{lastInvite&&<a href={`mailto:${lastInvite.email}?subject=${encodeURIComponent('Seu acesso ao Gestão TF')}&body=${encodeURIComponent(`Olá, ${lastInvite.name}! Seu acesso ao Gestão TF está pronto. Entre por este link: ${accessUrl}`)}`}><Send/>Enviar por e-mail</a>}</div><label>Nome<input required value={form.name} onChange={e=>setForm(x=>({...x,name:e.target.value}))} placeholder="Nome do usuário"/></label><label>Login de acesso<input required={Boolean(form.partnerId)} value={form.login||''} onChange={e=>setForm(x=>({...x,login:e.target.value}))} placeholder="Ex.: ggveiculos" autoCapitalize="none" spellCheck={false}/></label><label>E-mail de acesso<input required type="email" value={form.email} onChange={e=>setForm(x=>({...x,email:e.target.value}))} placeholder="nome@empresa.com"/></label><label>{form.id?"Nova senha (opcional)":"Senha de acesso"}<input type="password" autoComplete="new-password" minLength={form.partnerId?6:8} maxLength={256} required={!form.id} value={form.password||''} onChange={e=>setForm(x=>({...x,password:e.target.value}))}/></label><label>Vincular a parceiro<select value={form.partnerId||''} onChange={event=>setForm(current=>({...current,partnerId:event.target.value?Number(event.target.value):null}))}><option value="">Equipe TF · acesso interno</option>{partners.filter(partner=>partner.id>0).map(partner=><option key={partner.id} value={partner.id}>{partner.name}</option>)}</select></label>{form.partnerId?<div className="tf-partner-access-note"><ShieldCheck/><span><b>Acesso restrito ao parceiro</b><small>Este usuário verá somente clientes, produção, relatórios e acertos desse parceiro.</small></span></div>:<fieldset><legend>Áreas autorizadas</legend>{Object.entries(permissionLabels).filter(([id])=>id!=='inicio').sort(([,a],[,b])=>a.localeCompare(b,'pt-BR',{sensitivity:'base'})).map(([id,label])=><label key={id}><input type="checkbox" checked={form.permissions.includes(id as View)} onChange={e=>setForm(x=>({...x,permissions:e.target.checked?[...new Set([...x.permissions,id as View,...(id==='carteira'?['clientes' as View]:[])])]:x.permissions.filter(p=>p!==id&&!(id==='clientes'&&p==='carteira'))}))}/><span><b>{label}</b>{id==='atendimento'&&<small>Atendimento individual, sem visualizar o seu.</small>}{id==='carteira'&&<small>Carteira com todos os clientes e todo o histórico de operações.</small>}{id==='simulador'&&<small>Marcado sozinho, o vendedor entra direto no simulador: simula, envia propostas e acompanha as dele.</small>}</span></label>)}</fieldset>}{message&&<em>{message}</em>}<footer>{form.id?<button type="button" onClick={()=>setForm(empty)}>Cancelar</button>:null}<button className="tf-primary" disabled={saving}>{saving?'Salvando...':'Salvar acesso'}</button></footer></form></section>}</div>;
 }
 
 function SettingsPanel({ close, serverAuthenticated }: { close: () => void; serverAuthenticated?: boolean }) {

@@ -1,4 +1,4 @@
-import { chatGPTSignOutPath, getTfAccess, requireChatGPTUser } from './chatgpt-auth';
+import { chatGPTSignOutPath, getTfAccess, isSimuladorSeller, requireChatGPTUser } from './chatgpt-auth';
 import Dashboard from './dashboard';
 import SenhorTF from './senhor-tf';
 import { redirect } from 'next/navigation';
@@ -21,6 +21,8 @@ export default async function Home({searchParams}:{searchParams:Promise<{atendim
         </section>
       </main>
     );
+  // Vendedor do simulador vai direto para o painel dele (só simulação e propostas).
+  if (isSimuladorSeller(access)) redirect('/simulador');
   if (access.partnerId && query.atendimento!=="1") redirect(`/germano?partner=${access.partnerId}`);
   return <><Dashboard user={{ name: access.displayName, email: access.email, role: access.role, memberId: access.memberId, partnerId:access.partnerId, permissions: access.permissions, serverAuthenticated: access.serverAuthenticated }} />{access.permissions.includes('clientes') && <SenhorTF />}</>;
 }
