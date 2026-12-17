@@ -1,9 +1,18 @@
-// Simulador multibanco de financiamento de veículo (pedido do Thiago, 17/12/2026).
-// Sem tabela fixa de taxas: cada banco usa a média das taxas tiradas de propostas reais que o Thiago cadastra.
+// Simulador de financiamento e refinanciamento de veículo (pedido do Thiago, 17/12/2026).
+// Sem tabela fixa de taxas: o Thiago cadastra propostas reais por banco e modalidade, e a média forma a simulação.
+// O vendedor nunca vê bancos: vê só a simulação (parcelas) e envia a proposta. O banco o Thiago diz ao cliente quando aprovar.
 // O retorno da TF é sempre 6% e nunca aparece para o vendedor que simula.
 import { implicitMonthlyRate, pricePayment } from './financial-calculator.ts';
 
 export const RETORNO_PERCENT = 6;
+
+export type Modalidade = 'financiamento' | 'refinanciamento';
+export const MODALIDADES: { id: Modalidade; label: string; curto: string; descricao: string }[] = [
+  { id: 'financiamento', label: 'Financiamento', curto: 'Financiamento', descricao: 'Compra de veículo com entrada' },
+  { id: 'refinanciamento', label: 'Refinanciamento', curto: 'Refin', descricao: 'Crédito com o veículo quitado do cliente como garantia' },
+];
+export const modalidadeDe = (valor: unknown): Modalidade => valor === 'refinanciamento' ? 'refinanciamento' : 'financiamento';
+export const nomeModalidade = (valor: unknown) => modalidadeDe(valor) === 'refinanciamento' ? 'Refinanciamento' : 'Financiamento';
 export const PRAZOS = [12, 18, 24, 36, 48, 60] as const;
 
 // Bancos sugeridos para cadastrar as taxas (os mais usados em financiamento de veículo).
@@ -20,6 +29,7 @@ export type TaxaReal = {
   obs: string;
   opId?: number | null;
   criado: number;
+  modalidade?: Modalidade; // registros antigos sem modalidade contam como financiamento
 };
 
 export type MediaBanco = { banco: string; taxa: number; propostas: number; menor: number; maior: number; ultima: string };
@@ -54,10 +64,11 @@ export function taxaDaProposta(financiado: number, parcela: number, prazo: numbe
   return taxa == null || !Number.isFinite(taxa) || taxa <= 0 || taxa > 15 ? null : arred(taxa, 4);
 }
 
-export function mediasPorBanco(taxas: TaxaReal[]): MediaBanco[] {
+export function mediasPorBanco(taxas: TaxaReal[], modalidade?: Modalidade): MediaBanco[] {
   const grupos = new Map<string, TaxaReal[]>();
   for (const item of taxas) {
     if (!(item.taxa > 0)) continue;
+    if (modalidade && modalidadeDe(item.modalidade) !== modalidade) continue;
     const chave = item.banco.trim();
     grupos.set(chave, [...(grupos.get(chave) || []), item]);
   }
@@ -84,3 +95,15 @@ export function simular(medias: Pick<MediaBanco, 'banco' | 'taxa' | 'propostas' 
 }
 
 export const retornoPrevisto = (financiado: number) => arred(financiado * RETORNO_PERCENT / 100);
+
+// Taxa que o vendedor usa: média de todas as propostas reais da modalidade, sem dizer de qual banco veio.
+export function taxaMedia(taxas: TaxaReal[], modalidade: Modalidade): number | null {
+  const valores = taxas.filter(item => item.taxa > 0 && modalidadeDe(item.modalidade) === modalidade).map(item => item.taxa);
+  return valores.length ? arred(valores.reduce((soma, valor) => soma + valor, 0) / valores.length, 4) : null;
+}
+
+export type LinhaPrazo = { prazo: number; parcela: number; total: number };
+export function simularPrazos(taxa: number | null, valor: number, prazos: readonly number[] = PRAZOS): LinhaPrazo[] {
+  if (!taxa || !(taxa > 0) || !(valor > 0)) return [];
+  return prazos.map(prazo => { const parcela = pricePayment(valor, taxa, prazo); return { prazo, parcela, total: arred(parcela * prazo) }; }).filter(item => item.parcela > 0);
+}

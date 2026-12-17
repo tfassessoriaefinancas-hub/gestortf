@@ -1,11 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { env } from '@/lib/runtime';
 import { toCents } from '@/lib/money';
-import { mediasPorBanco, retornoPrevisto, RETORNO_PERCENT, taxaDaProposta, type TaxaReal } from '@/lib/simulador';
+import { mediasPorBanco, modalidadeDe, nomeModalidade, retornoPrevisto, RETORNO_PERCENT, taxaDaProposta, taxaMedia, type Modalidade, type TaxaReal } from '@/lib/simulador';
+import { pricePayment } from '@/lib/financial-calculator';
 import { getTfAccess, hasTfPermission, type TfAccess } from '../../chatgpt-auth';
 
-// Simulador multibanco de financiamento de veículo.
-// Taxas: propostas reais cadastradas pelo Thiago em app_settings ("simulador:taxa:*"), sem tabela nova.
+// Simulador de financiamento e refinanciamento de veículo.
+// Taxas: propostas reais cadastradas pelo Thiago em app_settings ("simulador:taxa:*"), por banco e modalidade, sem tabela nova.
+// O vendedor nunca recebe nome de banco: só a taxa média geral de cada modalidade, para simular, e as propostas dele.
 // Propostas dos vendedores: entram como atendimento na coluna "Financiamentos" do Kanban (origem "Simulador").
 // O retorno (6%) só é calculado e mostrado para o administrador.
 export const dynamic = 'force-dynamic';
@@ -41,30 +43,39 @@ async function lerPropostas(user: TfAccess) {
     return {
       id: Number(row.id), stage: String(row.stage || ''), status: String(row.status || ''),
       criado: Number(row.created_at) || 0, atualizado: Number(row.updated_at) || 0,
-      cliente: str(p.name, 120), cpf: str(p.cpf, 20), telefone: str(p.phone, 30), banco: str(p.bank, 80),
+      modalidade: modalidadeDe(p.modalidade),
+      cliente: str(p.name, 120), cpf: str(p.cpf, 20), telefone: str(p.phone, 30),
       veiculo: str(p.vehicleName, 120), ano: str(p.vehicleYear, 12),
       valorVeiculo: Number(p.vehicleValue) || 0, entrada: Number(p.downPayment) || 0, financiado: Number(p.financedValue) || 0,
       prazo: Number(sim.prazo) || 0, parcela: Number(sim.parcela) || 0,
       vendedor: str(p.vendedor || row.assigned_name, 80),
-      ...(doVendedor ? {} : { retorno: Number(sim.retornoValor) || retornoPrevisto(Number(p.financedValue) || 0) }),
+      // Banco e retorno só para o administrador: o vendedor não vê banco.
+      ...(doVendedor ? {} : { banco: str(p.bank, 80), retorno: Number(sim.retornoValor) || retornoPrevisto(Number(p.financedValue) || 0) }),
     };
   });
 }
 
+// Refinanciamento de veículo é lançado como crédito com garantia (ou "refin" de veículo); imóvel fica de fora.
+const ehRefin = (row: Record<string, unknown>) => {
+  const texto = norm(`${row.category || ''} ${row.original_product || ''}`);
+  return !/imov|home equity/.test(texto) && (/garantia/.test(texto) || /refin/.test(texto));
+};
+
 async function sugestoesDasOperacoes(user: TfAccess, taxas: TaxaReal[]) {
   try {
     const usados = new Set(taxas.map(item => Number(item.opId) || 0).filter(Boolean));
-    const rows = await env.DB.prepare(`SELECT o.id,o.bank,o.financed_value_cents,o.value_cents,o.installment_cents,o.term,o.operation_date,c.name cliente
+    const rows = await env.DB.prepare(`SELECT o.id,o.bank,o.category,o.original_product,o.financed_value_cents,o.value_cents,o.installment_cents,o.term,o.operation_date,c.name cliente
       FROM operations o LEFT JOIN clients c ON c.id=o.client_id
       WHERE o.owner_id IN (?,?) AND o.deleted_at IS NULL AND coalesce(o.bank,'')<>'' AND coalesce(o.installment_cents,0)>0 AND coalesce(o.term,0)>0
-        AND (lower(coalesce(o.category,'')) LIKE '%financ%' OR lower(coalesce(o.original_product,'')) LIKE '%financ%')
-      ORDER BY o.operation_date DESC, o.id DESC LIMIT 120`).bind(user.ownerKeys[0], user.ownerKeys[1]).all<Record<string, unknown>>();
-    return rows.results.filter(row => !usados.has(Number(row.id))).map(row => {
+        AND coalesce(o.origin,'')<>'Simulador'
+        AND (lower(coalesce(o.category,'')) LIKE '%financ%' OR lower(coalesce(o.original_product,'')) LIKE '%financ%' OR lower(coalesce(o.category,'')) LIKE '%garantia%' OR lower(coalesce(o.original_product,'')) LIKE '%refin%')
+      ORDER BY o.operation_date DESC, o.id DESC LIMIT 200`).bind(user.ownerKeys[0], user.ownerKeys[1]).all<Record<string, unknown>>();
+    return rows.results.filter(row => !usados.has(Number(row.id))).filter(row => !/imov|home equity/.test(norm(`${row.category || ''} ${row.original_product || ''}`))).map(row => {
       const financiado = (Number(row.financed_value_cents) || Number(row.value_cents) || 0) / 100;
       const parcela = (Number(row.installment_cents) || 0) / 100, prazo = Number(row.term) || 0;
       const taxa = taxaDaProposta(financiado, parcela, prazo);
-      return taxa ? { opId: Number(row.id), banco: str(row.bank, 80).replace(/^\d{3}\s*[—-]\s*/, ''), financiado, parcela, prazo, taxa, data: str(row.operation_date, 10), cliente: str(row.cliente, 80).split(/\s+/)[0] || '' } : null;
-    }).filter(Boolean).slice(0, 40);
+      return taxa ? { opId: Number(row.id), modalidade: (ehRefin(row) ? 'refinanciamento' : 'financiamento') as Modalidade, banco: str(row.bank, 80).replace(/^\d{3}\s*[—-]\s*/, ''), financiado, parcela, prazo, taxa, data: str(row.operation_date, 10), cliente: str(row.cliente, 80).split(/\s+/)[0] || '' } : null;
+    }).filter(Boolean).slice(0, 60);
   } catch (error) {
     console.error('Simulador: falha ao ler operações para sugestão de taxas.', error);
     return [];
@@ -75,10 +86,12 @@ export async function GET() {
   const user = await getTfAccess();
   if (!user || !podeSimular(user)) return json({ error: 'Não autorizado.' }, 401);
   const taxas = await lerTaxas();
-  const medias = mediasPorBanco(taxas);
+  const taxasMedias = { financiamento: taxaMedia(taxas, 'financiamento'), refinanciamento: taxaMedia(taxas, 'refinanciamento') };
   const propostas = await lerPropostas(user);
-  if (user.role !== 'admin') return json({ vendedor: user.displayName, medias: medias.map(({ banco, taxa, propostas: n }) => ({ banco, taxa, propostas: n, menor: taxa, maior: taxa, ultima: '' })), propostas });
-  return json({ vendedor: user.displayName, admin: true, retornoPercent: RETORNO_PERCENT, medias, taxas, propostas, sugestoes: await sugestoesDasOperacoes(user, taxas) });
+  // Vendedor: só a taxa média de cada modalidade, sem nome de banco.
+  if (user.role !== 'admin') return json({ vendedor: user.displayName, taxasMedias, propostas });
+  const medias = { financiamento: mediasPorBanco(taxas, 'financiamento'), refinanciamento: mediasPorBanco(taxas, 'refinanciamento') };
+  return json({ vendedor: user.displayName, admin: true, retornoPercent: RETORNO_PERCENT, taxasMedias, medias, taxas, propostas, sugestoes: await sugestoesDasOperacoes(user, taxas) });
 }
 
 function limpaTaxa(body: Record<string, unknown>): TaxaReal {
@@ -93,6 +106,7 @@ function limpaTaxa(body: Record<string, unknown>): TaxaReal {
   return {
     id, banco, taxa, prazo: prazo > 0 && prazo <= 120 ? prazo : 0, financiado: financiado > 0 ? financiado : 0, parcela: parcela > 0 ? parcela : 0,
     data: isoDate(body.data) || new Date().toISOString().slice(0, 10), obs: str(body.obs, 240), opId: Number(body.opId) || null, criado: Number(body.criado) || Date.now(),
+    modalidade: modalidadeDe(body.modalidade),
   };
 }
 
@@ -126,19 +140,21 @@ export async function POST(request: Request) {
     if (name.length < 3) return json({ error: 'Informe o nome completo do cliente.' }, 400);
     if (cpf.length !== 11) return json({ error: 'Confira o CPF do cliente.' }, 400);
     if (!phone) return json({ error: 'Informe o telefone com DDD.' }, 400);
-    const valorVeiculo = money(d.valorVeiculo), entrada = money(d.entrada), prazo = Math.round(num(d.prazo));
-    const financiado = Math.max(0, Math.round((valorVeiculo - entrada) * 100) / 100);
-    if (!(valorVeiculo > 0) || !(financiado > 0)) return json({ error: 'Informe o valor do veículo e a entrada.' }, 400);
+    const modalidade = modalidadeDe(d.modalidade), refin = modalidade === 'refinanciamento';
+    const valorVeiculo = money(d.valorVeiculo), prazo = Math.round(num(d.prazo));
+    // Financiamento: valor do veículo menos a entrada. Refinanciamento: o crédito pedido sobre o veículo do cliente.
+    const entrada = refin ? 0 : money(d.entrada), credito = refin ? money(d.credito) : 0;
+    const financiado = refin ? credito : Math.max(0, Math.round((valorVeiculo - entrada) * 100) / 100);
+    if (!(valorVeiculo > 0) || !(financiado > 0)) return json({ error: refin ? 'Informe o valor do veículo e o crédito desejado.' : 'Informe o valor do veículo e a entrada.' }, 400);
+    if (refin && financiado > valorVeiculo) return json({ error: 'O crédito desejado não pode passar do valor do veículo.' }, 400);
     if (!(prazo >= 6 && prazo <= 72)) return json({ error: 'Escolha o prazo.' }, 400);
-    const medias = mediasPorBanco(await lerTaxas());
-    const bancos = (Array.isArray(d.bancos) ? d.bancos : []).map(item => str(item, 80)).filter(Boolean).slice(0, 8);
-    const escolhido = medias.find(m => m.banco === bancos[0]);
-    const { pricePayment } = await import('@/lib/financial-calculator');
-    const parcela = escolhido ? pricePayment(financiado, escolhido.taxa, prazo) : 0;
+    const taxa = taxaMedia(await lerTaxas(), modalidade);
+    const parcela = taxa ? pricePayment(financiado, taxa, prazo) : 0;
     const vendedor = user.role === 'admin' ? 'Thiago' : user.displayName;
     const simulacao = {
-      prazo, parcela, taxa: escolhido?.taxa || 0, bancos, retornoPercent: RETORNO_PERCENT, retornoValor: retornoPrevisto(financiado), em: Date.now(),
+      modalidade, prazo, parcela, taxa: taxa || 0, retornoPercent: RETORNO_PERCENT, retornoValor: retornoPrevisto(financiado), em: Date.now(),
     };
+    const produto = refin ? 'Crédito com garantia' : 'Financiamento', tipo = refin ? 'Refinanciamento de veículo' : 'Financiamento';
     const extras = {
       email: str(d.email, 120), renda: money(d.renda), profissao: str(d.profissao, 80), cnh: d.cnh === true, cidade: str(d.cidade, 80),
       vehicleName: str(d.veiculo, 120), vehicleYear: str(d.ano, 12), vehiclePlate: str(d.placa, 10).toUpperCase().replace(/[^A-Z0-9]/g, ''),
@@ -153,20 +169,20 @@ export async function POST(request: Request) {
         const customer = existing
           ? (await client.query("UPDATE clients SET birth_date=CASE WHEN birth_date IS NULL OR birth_date='' OR birth_date LIKE '1900-%' THEN COALESCE($1,birth_date) ELSE birth_date END,phone=COALESCE($2,phone),email=CASE WHEN email IS NULL OR email='' THEN COALESCE($3,email) ELSE email END,updated_at=$4 WHERE id=$5 RETURNING id,name,cpf,birth_date,phone", [birthDate || null, phone || null, extras.email || null, now, existing.id])).rows[0]
           : (await client.query("INSERT INTO clients (owner_id,name,normalized_name,cpf,birth_date,phone,email,city,notes,source_row,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'Simulador',$10,$10) RETURNING id,name,cpf,birth_date,phone", [user.ownerKey, name, norm(name), cpf, birthDate || null, phone || null, extras.email || null, extras.cidade || null, `Proposta do simulador enviada por ${vendedor}`, now])).rows[0];
-        const notes = JSON.stringify({ agreement: 'Veículo', simulador: true });
-        const operation = (await client.query("INSERT INTO operations (owner_id,assigned_user_id,client_id,bank,original_product,category,producer,origin,value_cents,installment_cents,term,operation_date,status,vehicle_plate,vehicle_value_cents,financed_value_cents,down_payment_cents,notes,created_at,updated_at) VALUES ($1,$2,$3,$4,'Financiamento','Financiamento',$5,'Simulador',$6,$7,$8,$9,'financiamentos',$10,$11,$6,$12,$13,$14,$14) RETURNING id",
-          [user.ownerKey, assignedUserId, customer.id, bancos[0] || null, vendedor, Math.round(financiado * 100), Math.round(parcela * 100), prazo, today, extras.vehiclePlate || null, Math.round(valorVeiculo * 100), Math.round(entrada * 100), notes, now])).rows[0];
+        const notes = JSON.stringify({ agreement: 'Veículo', simulador: true, modalidade });
+        const operation = (await client.query("INSERT INTO operations (owner_id,assigned_user_id,client_id,bank,original_product,category,producer,origin,value_cents,installment_cents,term,operation_date,status,vehicle_plate,vehicle_value_cents,financed_value_cents,down_payment_cents,notes,created_at,updated_at) VALUES ($1,$2,$3,NULL,$4,$4,$5,'Simulador',$6,$7,$8,$9,'financiamentos',$10,$11,$6,$12,$13,$14,$14) RETURNING id",
+          [user.ownerKey, assignedUserId, customer.id, produto, vendedor, Math.round(financiado * 100), Math.round(parcela * 100), prazo, today, extras.vehiclePlate || null, Math.round(valorVeiculo * 100), Math.round(entrada * 100), notes, now])).rows[0];
         const payload = {
-          bank: bancos[0] || '', name: customer.name, cpf: customer.cpf || cpf, birthDate: customer.birth_date || birthDate, phone: customer.phone || phone,
-          product: 'Financiamento', operationType: 'Financiamento', guaranteeType: '',
-          vehicleValue: valorVeiculo, downPayment: entrada, financedValue: financiado, desiredCredit: 0, loanValue: 0, value: financiado,
+          bank: '', name: customer.name, cpf: customer.cpf || cpf, birthDate: customer.birth_date || birthDate, phone: customer.phone || phone,
+          product: produto, operationType: tipo, guaranteeType: refin ? 'Veículo' : '', modalidade,
+          vehicleValue: valorVeiculo, downPayment: entrada, financedValue: financiado, desiredCredit: credito, loanValue: 0, value: financiado,
           returnAt: '', returnReason: '', returnNotes: '', returnStatus: '', lastConversation: extras.obs, history: [],
           vendedor, simulacao, ...extras,
         };
         const row = (await client.query("INSERT INTO deals (owner_id,assigned_user_id,client_id,operation_id,title,payload_json,stage,status,updated_at,created_at,needs_completion,source,probability) VALUES ($1,$2,$3,$4,$5,$5,'financiamentos','aberto',$6,$6,0,'Simulador',0) RETURNING id",
           [user.ownerKey, assignedUserId, customer.id, operation.id, JSON.stringify(payload), now])).rows[0];
         await client.query("INSERT INTO deal_history (owner_id,deal_id,operation_id,event_type,description,after_json,source,created_at) VALUES ($1,$2,$3,'criacao',$4,$5,'Simulador',$6)",
-          [user.ownerKey, row.id, operation.id, `Proposta de financiamento enviada pelo simulador (${vendedor}).`, JSON.stringify({ stage: 'financiamentos', bancos, prazo }), now]);
+          [user.ownerKey, row.id, operation.id, `Proposta de ${nomeModalidade(modalidade).toLowerCase()} enviada pelo simulador (${vendedor}).`, JSON.stringify({ stage: 'financiamentos', modalidade, prazo }), now]);
         return { id: Number(row.id) };
       });
       return json({ ok: true, id: deal.id }, 201);
