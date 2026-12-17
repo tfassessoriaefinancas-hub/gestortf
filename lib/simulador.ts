@@ -107,3 +107,18 @@ export function simularPrazos(taxa: number | null, valor: number, prazos: readon
   if (!taxa || !(taxa > 0) || !(valor > 0)) return [];
   return prazos.map(prazo => { const parcela = pricePayment(valor, taxa, prazo); return { prazo, parcela, total: arred(parcela * prazo) }; }).filter(item => item.parcela > 0);
 }
+
+// Validação dos documentos do cliente na proposta completa (dígitos verificadores).
+export function cpfValido(valor: string) {
+  const d = String(valor || '').replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const dv = (n: number) => { let s = 0; for (let i = 0; i < n; i++) s += Number(d[i]) * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
+}
+
+export function cnpjValido(valor: string) {
+  const d = String(valor || '').replace(/\D/g, '');
+  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  const dv = (n: number) => { const pesos = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; const s = pesos.reduce((t, p, i) => t + Number(d[i]) * p, 0) % 11; return s < 2 ? 0 : 11 - s; };
+  return dv(12) === Number(d[12]) && dv(13) === Number(d[13]);
+}

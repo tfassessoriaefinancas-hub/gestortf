@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { env } from '@/lib/runtime';
 import { toCents } from '@/lib/money';
-import { mediasPorBanco, modalidadeDe, nomeModalidade, retornoPrevisto, RETORNO_PERCENT, taxaDaProposta, taxaMedia, type Modalidade, type TaxaReal } from '@/lib/simulador';
+import { cnpjValido, cpfValido, mediasPorBanco, modalidadeDe, nomeModalidade, retornoPrevisto, RETORNO_PERCENT, taxaDaProposta, taxaMedia, type Modalidade, type TaxaReal } from '@/lib/simulador';
 import { pricePayment } from '@/lib/financial-calculator';
 import { getTfAccess, hasTfPermission, type TfAccess } from '../../chatgpt-auth';
 
@@ -137,8 +137,9 @@ export async function POST(request: Request) {
   if (acao === 'proposta') {
     const d = (body.proposta || {}) as Record<string, unknown>;
     const name = str(d.nome, 120).toLocaleUpperCase('pt-BR'), cpf = cleanCpf(d.cpf), phone = phoneBr(d.telefone), birthDate = isoDate(d.nascimento);
-    if (name.length < 3) return json({ error: 'Informe o nome completo do cliente.' }, 400);
-    if (cpf.length !== 11) return json({ error: 'Confira o CPF do cliente.' }, 400);
+    const pj = d.tipoPessoa === 'pj';
+    if (name.length < 3) return json({ error: pj ? 'Informe a razão social.' : 'Informe o nome completo do cliente.' }, 400);
+    if (pj ? !cnpjValido(cpf) : !cpfValido(cpf)) return json({ error: pj ? 'Confira o CNPJ do cliente.' : 'Confira o CPF do cliente.' }, 400);
     if (!phone) return json({ error: 'Informe o telefone com DDD.' }, 400);
     const modalidade = modalidadeDe(d.modalidade), refin = modalidade === 'refinanciamento';
     const valorVeiculo = money(d.valorVeiculo), prazo = Math.round(num(d.prazo));
@@ -155,10 +156,23 @@ export async function POST(request: Request) {
       modalidade, prazo, parcela, taxa: taxa || 0, retornoPercent: RETORNO_PERCENT, retornoValor: retornoPrevisto(financiado), em: Date.now(),
     };
     const produto = refin ? 'Crédito com garantia' : 'Financiamento', tipo = refin ? 'Refinanciamento de veículo' : 'Financiamento';
+    const sim = (v: unknown) => v === true || v === 'sim';
     const extras = {
-      email: str(d.email, 120), renda: money(d.renda), profissao: str(d.profissao, 80), cnh: d.cnh === true, cidade: str(d.cidade, 80),
+      email: str(d.email, 120), renda: money(d.renda), outrasRendas: money(d.outrasRendas), profissao: str(d.profissao, 80), ocupacao: str(d.ocupacao, 60),
+      empresa: str(d.empresa, 120), admissao: str(d.admissao, 7), pep: sim(d.pep), cnh: sim(d.cnh), tipoPessoa: pj ? 'PJ' : 'PF',
+      sexo: str(d.sexo, 20), rg: str(d.rg, 20), rgOrgao: str(d.rgOrgao, 12), motherName: str(d.mae, 120), estadoCivil: str(d.estadoCivil, 30), escolaridade: str(d.escolaridade, 40),
+      naturalidade: [str(d.naturalidadeCidade, 80), str(d.naturalidadeUf, 2)].filter(Boolean).join('/'), responsavelNome: str(d.responsavelNome, 120), responsavelCpf: cleanCpf(d.responsavelCpf).slice(0, 11),
+      referencia: { nome: str(d.refNome, 120), telefone: phoneBr(d.refTelefone) },
+      endereco: { cep: cleanCpf(d.cep).slice(0, 8), logradouro: str(d.logradouro, 120), numero: str(d.numero, 10), complemento: str(d.complemento, 60), bairro: str(d.bairro, 80), cidade: str(d.cidade, 80), uf: str(d.uf, 2).toUpperCase() },
+      tipoResidencia: str(d.tipoResidencia, 40), tempoResidencia: str(d.tempoResidencia, 30), cidade: str(d.cidade, 80),
       vehicleName: str(d.veiculo, 120), vehicleYear: str(d.ano, 12), vehiclePlate: str(d.placa, 10).toUpperCase().replace(/[^A-Z0-9]/g, ''),
-      vehicleCondition: d.zeroKm === true ? '0 km' : 'Seminovo', obs: str(d.obs, 1200),
+      vehicleCondition: d.zeroKm === true ? '0 km' : 'Seminovo',
+      veiculoDetalhes: {
+        tipo: d.tipoVeiculo === 'moto' ? 'Moto' : 'Carro', marca: str(d.marca, 60), modelo: str(d.modelo, 60), versao: str(d.versao, 120), carroceria: str(d.carroceria, 30),
+        anoModelo: str(d.anoModelo, 4), anoFabricacao: str(d.anoFabricacao, 4), combustivel: str(d.combustivel, 40), cambio: str(d.cambio, 30), ufLicenciamento: str(d.ufLicenciamento, 2).toUpperCase(),
+        fipeCodigo: str(d.fipeCodigo, 20), fipeValor: money(d.fipeValor),
+      },
+      obs: str(d.obs, 1200),
     };
     const assignedUserId = user.role === 'admin' ? null : user.memberId;
     const now = Date.now(), today = new Date().toISOString().slice(0, 10);

@@ -3,7 +3,7 @@
 // Vendedor: Simular, Proposta completa e Minhas propostas (com o andamento do Kanban). Nunca vê banco nem retorno.
 // Administrador: o mesmo painel + Taxas dos bancos (propostas reais por banco e modalidade que formam as médias) e o retorno de 6%.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CarFront, KeyRound } from "lucide-react";
+import PropostaWizard from "./simulador-proposta";
 import { bankDisplay } from "@/lib/banks";
 import { formatMoney } from "@/lib/money";
 import { BANCOS_FINANCIAMENTO, ETAPAS, MODALIDADES, PRAZOS, RETORNO_PERCENT, etapaDaProposta, modalidadeDe, nomeModalidade, retornoPrevisto, simular, simularPrazos, taxaDaProposta, type MediaBanco, type Modalidade, type TaxaReal } from "@/lib/simulador";
@@ -19,8 +19,6 @@ const digits = (v: string) => v.replace(/\D/g, "");
 const centsToMoney = (cents: number) => formatMoney(cents / 100);
 const moneyFromInput = (v: string) => Number(digits(v) || 0) / 100;
 const maskMoney = (v: string) => (digits(v) ? centsToMoney(Number(digits(v).slice(0, 12))) : "");
-const maskCpf = (v: string) => digits(v).slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-const maskPhone = (v: string) => { const d = digits(v).slice(0, 11); if (d.length <= 2) return d; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; };
 const pct = (v: number, casas = 2) => `${v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas })}%`;
 const dataBr = (v: string | number) => { const d = typeof v === "number" ? new Date(v) : new Date(`${v}T12:00:00`); return Number.isFinite(d.getTime()) ? d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Fortaleza" }).replace(".", "") : "—"; };
 const primeiroNome = (v: string) => (v.trim().split(/\s+/)[0] || "").toLocaleLowerCase("pt-BR").replace(/^./, c => c.toLocaleUpperCase("pt-BR"));
@@ -69,7 +67,7 @@ const fill = (v: number, min: number, max: number) => `${Math.max(0, Math.min(10
 function ModoSwitch({ value, onChange, compact = false }: { value: Modalidade; onChange: (m: Modalidade) => void; compact?: boolean }) {
   return <div className={`sm-mode${compact ? " compact" : ""}`} role="radiogroup" aria-label="Modalidade">
     {MODALIDADES.map(m => <button key={m.id} type="button" role="radio" aria-checked={value === m.id} className={value === m.id ? "is-on" : ""} onClick={() => onChange(m.id)}>
-      <i aria-hidden="true">{m.id === "financiamento" ? <CarFront size={20} /> : <KeyRound size={20} />}</i><span><b>{m.label}</b>{!compact && <small>{m.descricao}</small>}</span>
+      <b>{m.label}</b>
     </button>)}
   </div>;
 }
@@ -119,8 +117,8 @@ export default function SimuladorPanel({ admin = false, nome = "" }: { admin?: b
     <header className="sm-hero">
       <div>
         <small>{isAdmin ? "FINANCIAMENTO E REFINANCIAMENTO DE VEÍCULOS" : `OLÁ, ${(primeiroNome(nome || dados?.vendedor || "")).toLocaleUpperCase("pt-BR")}`}</small>
-        <h1>Simulador de crédito veicular</h1>
-        <p>Simule financiamento ou refinanciamento em segundos, envie a proposta completa e acompanhe cada etapa até o pagamento.</p>
+        <h1>Simulador de Financiamento</h1>
+        <p>Simule Financiamento ou Refinanciamento em segundos, envie a proposta completa e acompanhe cada etapa até o pagamento.</p>
       </div>
       <div className="sm-hero-stats">
         <span className="tile-green"><b>{dados ? liberadas : "—"}</b><small>{liberadas === 1 ? "modalidade" : "modalidades"}</small></span>
@@ -178,16 +176,14 @@ export default function SimuladorPanel({ admin = false, nome = "" }: { admin?: b
               <dl>
                 <div><dt>{refin ? "Crédito liberado" : "Valor financiado"}</dt><dd>{formatMoney(valor)}</dd></div>
                 <div><dt>{refin ? "Veículo em garantia" : "Entrada"}</dt><dd>{refin ? centsToMoney(v.valorVeiculo) : centsToMoney(v.entrada)}</dd></div>
-                <div><dt>Total a pagar</dt><dd>{atual ? formatMoney(atual.total) : "—"}</dd></div>
               </dl>
               {isAdmin && <p className="sm-admin-line"><span>Taxa média {taxa ? pct(taxa) : "—"} a.m.</span><span className="sm-retorno">Retorno {RETORNO_PERCENT}% · {formatMoney(retornoPrevisto(valor))}</span></p>}
-              <button type="button" className="sm-primary sm-send" onClick={irParaProposta}>Enviar proposta completa</button>
-              <small className="sm-hint">Valores estimados pela média de propostas reais. Taxa, banco e aprovação dependem da análise de crédito.</small>
+              <button type="button" className="sm-primary sm-send sm-send-hot" onClick={irParaProposta}>Enviar proposta completa →</button>
             </div>
             <div className="sm-card sm-terms">
               <h2>Compare os prazos</h2>
               <ol>{linhas.map(l => <li key={l.prazo}><button type="button" className={l.prazo === v.prazo ? "is-on" : ""} onClick={() => setV(x => ({ ...x, prazo: l.prazo }))} aria-pressed={l.prazo === v.prazo}>
-                <b>{l.prazo}x</b><span>{formatMoney(l.parcela)}</span><small>total {formatMoney(l.total)}</small>
+                <b>{l.prazo}x</b><span>{formatMoney(l.parcela)}</span>
               </button></li>)}</ol>
             </div>
             {isAdmin && porBanco.length > 0 && <div className="sm-card sm-admin-banks">
@@ -204,7 +200,8 @@ export default function SimuladorPanel({ admin = false, nome = "" }: { admin?: b
 
     {dados && aba === "proposta" && (envio
       ? <Sucesso envio={envio} onNova={() => { setEnvio(null); setAba("simular"); }} onVer={() => setAba("propostas")} />
-      : <PropostaForm taxasMedias={dados.taxasMedias} valores={v} onValores={setV} onEnviado={(id, cliente) => { setEnvio({ id, cliente, modalidade: v.modalidade }); void carregar(); }} admin={isAdmin} />)}
+      : <PropostaWizard taxasMedias={dados.taxasMedias} valores={v} onValores={setV} admin={isAdmin} propostas={dados.propostas}
+        onEnviado={(id, cliente) => { setEnvio({ id, cliente, modalidade: v.modalidade }); void carregar(); }} onCancelar={() => setAba("simular")} onVerPropostas={() => setAba("propostas")} />)}
 
     {dados && aba === "propostas" && <Propostas propostas={dados.propostas} admin={isAdmin} onNova={() => setAba("simular")} />}
 
@@ -219,86 +216,6 @@ function Sucesso({ envio, onNova, onVer }: { envio: { id: number; cliente: strin
     <p>A proposta de {nomeModalidade(envio.modalidade).toLowerCase()} de <b>{envio.cliente}</b> chegou para a TF em <b>Pré-análise</b>. Você acompanha cada etapa em Minhas propostas.</p>
     <div className="sm-actions"><button type="button" className="sm-primary" onClick={onVer}>Acompanhar proposta</button><button type="button" className="sm-soft" onClick={onNova}>Nova simulação</button></div>
   </section>;
-}
-
-function PropostaForm({ taxasMedias, valores, onValores, onEnviado, admin }: { taxasMedias: PorModalidade<number | null>; valores: Valores; onValores: (v: Valores) => void; onEnviado: (id: number, cliente: string) => void; admin: boolean }) {
-  const [f, setF] = useState({ nome: "", cpf: "", nascimento: "", telefone: "", email: "", renda: "", profissao: "", cidade: "", cnh: true, veiculo: "", ano: "", placa: "", zeroKm: false, obs: "" });
-  const [enviando, setEnviando] = useState(false), [erro, setErro] = useState("");
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF(x => ({ ...x, [k]: e.target.value }));
-  const { modalidade, valorVeiculo, entrada, credito, prazo } = valores;
-  const refin = modalidade === "refinanciamento";
-  const valor = valorDaOperacao(valores);
-  const parcela = simularPrazos(taxasMedias?.[modalidade] ?? null, valor, [prazo])[0]?.parcela || 0;
-  const mostrada = useCountUp(parcela);
-  const muda = (patch: Partial<Valores>) => onValores({ ...valores, ...patch });
-  const passos = [f.nome.trim().split(/\s+/).length >= 2 && digits(f.cpf).length === 11 && digits(f.telefone).length >= 10, Boolean(f.veiculo.trim()) && (!refin || Boolean(f.placa.trim())), valor > 0];
-
-  const enviar = async (e: React.FormEvent) => {
-    e.preventDefault(); if (enviando) return;
-    setErro(""); setEnviando(true);
-    try {
-      const response = await fetch("/api/simulador", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "proposta", proposta: { ...f, zeroKm: refin ? false : f.zeroKm, renda: moneyFromInput(f.renda), modalidade, valorVeiculo: valorVeiculo / 100, entrada: refin ? 0 : entrada / 100, credito: refin ? credito / 100 : 0, prazo } }) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Não foi possível enviar.");
-      onEnviado(data.id, primeiroNome(f.nome));
-    } catch (error) { setErro(error instanceof Error ? error.message : "Não foi possível enviar."); }
-    finally { setEnviando(false); }
-  };
-
-  return <form className="sm-grid sm-form" onSubmit={enviar}>
-    <div className="sm-form-main">
-      <ModoSwitch value={modalidade} compact onChange={m => muda({ modalidade: m, credito: Math.min(credito || Math.round(valorVeiculo * 0.4), valorVeiculo) })} />
-      <fieldset className="sm-card tile-edge-blue">
-        <legend><em className={passos[0] ? "ok" : ""}>1</em>Cliente</legend>
-        <div className="sm-row">
-          <label className="sm-field wide">Nome completo<input required value={f.nome} onChange={set("nome")} placeholder="Como está no documento" autoComplete="off" /></label>
-          <label className="sm-field">CPF<input required inputMode="numeric" value={f.cpf} onChange={e => setF(x => ({ ...x, cpf: maskCpf(e.target.value) }))} placeholder="000.000.000-00" /></label>
-          <label className="sm-field">Nascimento<input type="date" value={f.nascimento} onChange={set("nascimento")} /></label>
-          <label className="sm-field">Telefone / WhatsApp<input required inputMode="tel" value={f.telefone} onChange={e => setF(x => ({ ...x, telefone: maskPhone(e.target.value) }))} placeholder="(88) 90000-0000" /></label>
-          <label className="sm-field">E-mail<input type="email" value={f.email} onChange={set("email")} placeholder="opcional" /></label>
-          <label className="sm-field">Renda mensal<input inputMode="numeric" value={f.renda} onChange={e => setF(x => ({ ...x, renda: maskMoney(e.target.value) }))} placeholder="R$ 0,00" /></label>
-          <label className="sm-field">Profissão<input value={f.profissao} onChange={set("profissao")} /></label>
-          <label className="sm-field">Cidade<input value={f.cidade} onChange={set("cidade")} /></label>
-          <div className="sm-field">Possui CNH?<div className="sm-toggle"><button type="button" className={f.cnh ? "is-on" : ""} onClick={() => setF(x => ({ ...x, cnh: true }))}>Sim</button><button type="button" className={!f.cnh ? "is-on" : ""} onClick={() => setF(x => ({ ...x, cnh: false }))}>Não</button></div></div>
-        </div>
-      </fieldset>
-      <fieldset className="sm-card tile-edge-lilac">
-        <legend><em className={passos[1] ? "ok" : ""}>2</em>{refin ? "Veículo em garantia" : "Veículo"}</legend>
-        <div className="sm-row">
-          <label className="sm-field wide">Marca e modelo<input required value={f.veiculo} onChange={set("veiculo")} placeholder="Ex.: Fiat Strada Freedom 1.3" /></label>
-          <label className="sm-field">Ano<input inputMode="numeric" value={f.ano} onChange={e => setF(x => ({ ...x, ano: e.target.value.replace(/[^\d/]/g, "").slice(0, 9) }))} placeholder="2022/2023" /></label>
-          <label className="sm-field">Placa<input required={refin} value={f.placa} onChange={e => setF(x => ({ ...x, placa: e.target.value.toUpperCase().slice(0, 8) }))} placeholder={refin ? "ABC1D23" : "opcional"} /></label>
-          {!refin && <div className="sm-field">Condição<div className="sm-toggle"><button type="button" className={!f.zeroKm ? "is-on" : ""} onClick={() => setF(x => ({ ...x, zeroKm: false }))}>Seminovo</button><button type="button" className={f.zeroKm ? "is-on" : ""} onClick={() => setF(x => ({ ...x, zeroKm: true }))}>0 km</button></div></div>}
-        </div>
-        {refin && <small className="sm-hint">No refinanciamento o veículo precisa estar no nome do cliente e quitado ou perto de quitar.</small>}
-      </fieldset>
-      <fieldset className="sm-card tile-edge-green">
-        <legend><em className={passos[2] ? "ok" : ""}>3</em>{refin ? "Refinanciamento" : "Financiamento"}</legend>
-        <div className="sm-row">
-          <label className="sm-field">{refin ? "Valor do veículo" : "Valor do veículo"}<input required inputMode="numeric" value={centsToMoney(valorVeiculo)} onChange={e => { const n = Number(digits(e.target.value).slice(0, 11)); muda({ valorVeiculo: n, entrada: Math.min(entrada, n), credito: Math.min(credito, n) }); }} /></label>
-          {refin
-            ? <label className="sm-field">Crédito desejado<input required inputMode="numeric" value={centsToMoney(credito)} onChange={e => muda({ credito: Math.min(Number(digits(e.target.value).slice(0, 11)), valorVeiculo) })} /></label>
-            : <label className="sm-field">Entrada<input inputMode="numeric" value={centsToMoney(entrada)} onChange={e => muda({ entrada: Math.min(Number(digits(e.target.value).slice(0, 11)), valorVeiculo) })} /></label>}
-          <div className="sm-field wide">Prazo<div className="sm-prazos compact">{PRAZOS.map(p => <button key={p} type="button" className={prazo === p ? "is-on" : ""} onClick={() => muda({ prazo: p })}><b>{p}x</b></button>)}</div></div>
-        </div>
-        <label className="sm-field">Observações<textarea rows={3} value={f.obs} onChange={set("obs")} placeholder={refin ? "Ex.: veículo quitado, quer usar o crédito para quitar dívidas..." : "Ex.: cliente tem restrição antiga, prefere parcela até R$ 1.200, troca na entrada..."} /></label>
-      </fieldset>
-    </div>
-    <aside className="sm-card sm-summary">
-      <small>RESUMO DA PROPOSTA</small>
-      <div className="sm-summary-bank"><span className="sm-mode-icon" aria-hidden="true">{refin ? <KeyRound size={22} /> : <CarFront size={22} />}</span><span><b>{nomeModalidade(modalidade)}</b><small>a TF escolhe o melhor banco na análise</small></span></div>
-      <dl>
-        <div><dt>Veículo</dt><dd>{centsToMoney(valorVeiculo)}</dd></div>
-        {refin ? <div><dt>Crédito desejado</dt><dd>{centsToMoney(credito)}</dd></div> : <><div><dt>Entrada</dt><dd>{centsToMoney(entrada)}</dd></div><div><dt>Financiado</dt><dd>{formatMoney(valor)}</dd></div></>}
-        <div className="is-strong"><dt>Parcela estimada</dt><dd>{parcela ? <>{prazo}x {formatMoney(mostrada)}</> : `${prazo}x · na análise`}</dd></div>
-        {admin && <div className="is-retorno"><dt>Retorno {RETORNO_PERCENT}%</dt><dd>{formatMoney(retornoPrevisto(valor))}</dd></div>}
-      </dl>
-      <ol className="sm-steps">{["Cliente", "Veículo", refin ? "Refin" : "Financiamento"].map((s, i) => <li key={s} className={passos[i] ? "ok" : ""}><i />{s}</li>)}</ol>
-      {erro && <p className="sm-alert" role="alert">{erro}</p>}
-      <button className="sm-primary sm-send" disabled={enviando}>{enviando ? "Enviando…" : "Enviar proposta para a TF"}</button>
-      <small className="sm-hint">Valores estimados. A aprovação, o banco, a taxa final e a parcela dependem da análise de crédito.</small>
-    </aside>
-  </form>;
 }
 
 function Propostas({ propostas, admin, onNova }: { propostas: Proposta[]; admin: boolean; onNova: () => void }) {

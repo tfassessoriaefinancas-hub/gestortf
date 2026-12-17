@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { etapaDaProposta, mediasPorBanco, retornoPrevisto, simular, simularPrazos, taxaDaProposta, taxaMedia, type TaxaReal } from '../lib/simulador.ts';
+import { cnpjValido, cpfValido, etapaDaProposta, mediasPorBanco, retornoPrevisto, simular, simularPrazos, taxaDaProposta, taxaMedia, type TaxaReal } from '../lib/simulador.ts';
+import { lerRespostaPlaca } from '../lib/consultas-veiculo.ts';
 
 const taxa = (banco: string, valor: number): TaxaReal => ({ id: `${banco}${valor}`, banco, taxa: valor, prazo: 48, financiado: 0, parcela: 0, data: '2026-12-17', obs: '', criado: 1 });
 
@@ -35,4 +36,20 @@ test('Vendedor simula pela média geral da modalidade, sem banco', () => {
   const linhas = simularPrazos(1.9, 40000, [48]);
   assert.equal(linhas[0].parcela, 1277.68);
   assert.deepEqual(simularPrazos(null, 40000), []);
+});
+
+test('Proposta completa valida CPF e CNPJ pelos dígitos', () => {
+  assert.equal(cpfValido('529.982.247-25'), true);
+  assert.equal(cpfValido('529.982.247-24'), false);
+  assert.equal(cpfValido('111.111.111-11'), false);
+  assert.equal(cnpjValido('28.905.395/0001-90'), true);
+  assert.equal(cnpjValido('28.905.395/0001-91'), false);
+});
+
+test('Consulta de placa entende respostas de serviços diferentes', () => {
+  const a = lerRespostaPlaca('NUT0099', { brand: 'VW', model: 'VW/GOLF SPORTLINE', year: '2010/2011', fuel: 'Flex', state: 'ce', fipePrices: [{ codeFipe: '005295-1', model: 'Golf Sportline 1.6', price: 'R$ 49.954,00' }] });
+  assert.equal(a?.anoFabricacao, '2010'); assert.equal(a?.anoModelo, '2011'); assert.equal(a?.uf, 'CE'); assert.equal(a?.fipeValor, 49954); assert.equal(a?.fipeCodigo, '005295-1');
+  const b = lerRespostaPlaca('ABC1D23', { dados: { marca: 'Fiat', modelo: 'Strada', anoModelo: 2023, anoFabricacao: 2022, valor_fipe: 98500.5 } });
+  assert.equal(b?.marca, 'FIAT'); assert.equal(b?.anoModelo, '2023'); assert.equal(b?.fipeValor, 98500.5);
+  assert.equal(lerRespostaPlaca('ABC1D23', { erro: true }), null);
 });
