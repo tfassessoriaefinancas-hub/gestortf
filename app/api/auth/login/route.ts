@@ -1,5 +1,5 @@
 import { env } from '@/lib/runtime';
-import { createSession, PARTNER_SESSION_COOKIE, sameOrigin, tokenHash } from '@/lib/auth-session';
+import { createSession, PARTNER_SESSION_COOKIE, SELLER_SESSION_COOKIE, sameOrigin, tokenHash } from '@/lib/auth-session';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { loginIdentifier } from '@/lib/login-identifier';
 import { legacyPartnerLoginQuery } from '@/lib/partner-login';
@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return Response.json({ error: 'Origem inválida.' }, { status: 403 });
   const body = await request.json().catch(() => ({}));
   const identifier = loginIdentifier(body.login ?? body.email), password = String(body.password || '');
-  const requestedPartnerId = Number(body.partnerId || 0), partnerAccess = body.partnerAccess === true || requestedPartnerId > 0;
+  const requestedPartnerId = Number(body.partnerId || 0), partnerAccess = body.partnerAccess === true || requestedPartnerId > 0, sellerAccess = body.sellerAccess === true && !partnerAccess;
   if (!identifier || !password || password.length > 256) return Response.json({ error: 'Informe CPF, e-mail ou login e uma senha válidos.' }, { status: 400 });
   try {
   const accountField = identifier.kind === 'cpf' ? 'u.cpf' : identifier.kind === 'login' ? 'lower(u.login)' : 'lower(u.email)';
@@ -32,8 +32,16 @@ export async function POST(request: Request) {
   const valid = await verifyPassword(password, account?.password_hash || await dummyHash);
   const validPartner = Boolean(membership?.partner_id) && (!requestedPartnerId || Number(membership?.partner_id) === requestedPartnerId);
   if (!account || !valid || (partnerAccess && !validPartner)) return Response.json({ error: partnerAccess ? 'Usuário ou senha do parceiro incorretos.' : 'CPF, e-mail, login ou senha incorretos.' }, { status: 401 });
+  if (sellerAccess) {
+    // Link do vendedor: só entra quem é vendedor do simulador (nunca o administrador ou a equipe).
+    const seller = memberId ? await env.DB.prepare('SELECT permissions_json,partner_id FROM access_users WHERE id=? AND active=1 LIMIT 1').bind(memberId).first<{ permissions_json: string | null; partner_id: number | null }>() : null;
+    let perms: unknown = [];
+    try { perms = JSON.parse(seller?.permissions_json || '[]'); } catch {}
+    if (!seller || seller.partner_id || !Array.isArray(perms) || !perms.includes('simulador')) return Response.json({ error: 'Este link é só para vendedores do simulador. Use o login e a senha do vendedor.' }, { status: 403 });
+  }
   await env.DB.prepare('DELETE FROM auth_attempts WHERE key=? OR window_start<?').bind(key, windowStart).run();
-  if (partnerAccess) await createSession(account.id, request, PARTNER_SESSION_COOKIE);
+  if (sellerAccess) await createSession(account.id, request, SELLER_SESSION_COOKIE);
+  else if (partnerAccess) await createSession(account.id, request, PARTNER_SESSION_COOKIE);
   else {
     await createSession(account.id, request);
     if (membership?.partner_id) await createSession(account.id, request, PARTNER_SESSION_COOKIE);

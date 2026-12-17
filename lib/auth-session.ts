@@ -6,6 +6,8 @@ export { sameOrigin } from './request-origin';
 
 export const SESSION_COOKIE = 'tf_session';
 export const PARTNER_SESSION_COOKIE = 'tf_partner_session';
+// Link do vendedor (/vendedor): sessão própria, separada da sua, que só abre o simulador.
+export const SELLER_SESSION_COOKIE = 'tf_seller_session';
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 export const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
 

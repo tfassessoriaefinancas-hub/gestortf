@@ -1,12 +1,12 @@
 import { consultarCep, fipeAnos, fipeMarcas, fipeModelos, fipePreco } from '@/lib/consultas-veiculo';
-import { getTfAccess, hasTfPermission } from '../../../chatgpt-auth';
+import { getSimuladorAccess, hasTfPermission } from '../../../chatgpt-auth';
 
 // Consultas da proposta completa (CEP e FIPE), feitas pelo servidor para o vendedor nunca sair do Gestão TF.
 export const dynamic = 'force-dynamic';
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'cache-control': 'private, no-store' } });
 
 export async function GET(request: Request) {
-  const user = await getTfAccess();
+  const user = await getSimuladorAccess(request);
   if (!user || !(user.role === 'admin' || hasTfPermission(user, 'simulador'))) return json({ error: 'Não autorizado.' }, 401);
   const url = new URL(request.url), q = (k: string) => url.searchParams.get(k) || '';
   if (q('cep')) {

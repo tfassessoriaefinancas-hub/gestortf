@@ -3,6 +3,7 @@
 // 1 Veículo (placa digitada; marca, modelo e ano escolhidos na tabela FIPE, que traz o valor FIPE), 2 Cliente, 3 Endereço (pelo CEP) e renda,
 // 4 Documentos e revisão. Nenhum banco aparece para o vendedor; o retorno só aparece para o administrador.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { simFetch } from "./simulador-fetch";
 import { ArrowLeft, Check, LoaderCircle, Search, TriangleAlert, Upload, X } from "lucide-react";
 import { formatMoney } from "@/lib/money";
 import { MODALIDADES, PRAZOS, RETORNO_PERCENT, cnpjValido, cpfValido, etapaDaProposta, nomeModalidade, retornoPrevisto, simularPrazos, type Modalidade } from "@/lib/simulador";
@@ -80,7 +81,7 @@ function Opcoes({ lista, vazio = "Selecione" }: { lista: string[]; vazio?: strin
 }
 
 async function consulta<T>(query: string): Promise<T | null> {
-  try { const r = await fetch(`/api/simulador/consulta?${query}`); return r.ok ? await r.json() as T : null; } catch { return null; }
+  try { const r = await simFetch(`/api/simulador/consulta?${query}`); return r.ok ? await r.json() as T : null; } catch { return null; }
 }
 
 export default function PropostaWizard({ taxasMedias, valores, onValores, admin, propostas, onEnviado, onCancelar, onVerPropostas }: Props) {
@@ -218,12 +219,12 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
         renda: moneyCents(f.renda) / 100, outrasRendas: moneyCents(f.outrasRendas) / 100, fipeValor: Number(f.fipeValor) || 0, cnh: f.cnh === "sim", pep: f.pep === "sim",
         valorVeiculo: valorVeiculo / 100, entrada: refin ? 0 : entrada / 100, credito: refin ? credito / 100 : 0,
       };
-      const r = await fetch("/api/simulador", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "proposta", proposta }) });
+      const r = await simFetch("/api/simulador", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "proposta", proposta }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || "Não foi possível enviar.");
       for (const [tipo, arquivos] of Object.entries(docs)) for (const arquivo of arquivos) {
         const form = new FormData(); form.append("dealId", String(data.id)); form.append("documentType", tipo); form.append("file", arquivo);
-        await fetch("/api/simulador/documento", { method: "POST", body: form }).catch(() => null);
+        await simFetch("/api/simulador/documento", { method: "POST", body: form }).catch(() => null);
       }
       onEnviado(data.id, primeiroNome(pj ? f.responsavelNome || f.nome : f.nome));
     } catch (error) { setErroEnvio(error instanceof Error ? error.message : "Não foi possível enviar."); }

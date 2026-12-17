@@ -1,5 +1,5 @@
 import { env } from '@/lib/runtime';
-import { getTfAccess, hasTfPermission } from '../../../chatgpt-auth';
+import { getSimuladorAccess, hasTfPermission } from '../../../chatgpt-auth';
 
 // Documentos anexados na proposta completa do simulador. Só entram em propostas do próprio vendedor (ou do administrador).
 export const dynamic = 'force-dynamic';
@@ -9,7 +9,7 @@ const TIPOS = ['identidade', 'comprovante_residencia', 'comprovante_renda', 'crl
 const ACEITOS = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/;
 
 export async function POST(request: Request) {
-  const user = await getTfAccess();
+  const user = await getSimuladorAccess(request);
   if (!user || !(user.role === 'admin' || hasTfPermission(user, 'simulador'))) return json({ error: 'Não autorizado.' }, 401);
   let form: FormData;
   try { form = await request.formData(); } catch { return json({ error: 'Documento inválido.' }, 400); }

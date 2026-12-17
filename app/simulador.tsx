@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropostaWizard from "./simulador-proposta";
 import FinancialCalculator from "./financial-calculator";
+import { definirEscopoSimulador, simFetch } from "./simulador-fetch";
 import { bankDisplay } from "@/lib/banks";
 import { formatMoney } from "@/lib/money";
 import { BANCOS_FINANCIAMENTO, ETAPAS, MODALIDADES, PRAZOS, RETORNO_PERCENT, etapaDaProposta, modalidadeDe, nomeModalidade, retornoPrevisto, simular, simularPrazos, taxaDaProposta, type MediaBanco, type Modalidade, type TaxaReal } from "@/lib/simulador";
@@ -73,7 +74,8 @@ function ModoSwitch({ value, onChange, compact = false }: { value: Modalidade; o
   </div>;
 }
 
-export default function SimuladorPanel({ admin = false, nome = "", calculadora = false }: { admin?: boolean; nome?: string; calculadora?: boolean }) {
+export default function SimuladorPanel({ admin = false, nome = "", calculadora = false, linkVendedor = false }: { admin?: boolean; nome?: string; calculadora?: boolean; linkVendedor?: boolean }) {
+  definirEscopoSimulador(linkVendedor ? "vendedor" : "");
   const [aba, setAba] = useState<Aba>("simular");
   const [dados, setDados] = useState<Dados | null>(null);
   const [erro, setErro] = useState("");
@@ -83,7 +85,7 @@ export default function SimuladorPanel({ admin = false, nome = "", calculadora =
 
   const carregar = useCallback(async () => {
     try {
-      const response = await fetch("/api/simulador", { cache: "no-store" });
+      const response = await simFetch("/api/simulador", { cache: "no-store" });
       if (response.status === 401) { window.location.assign(`/signin-with-chatgpt?return_to=${encodeURIComponent(window.location.pathname)}`); return; }
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Não foi possível carregar.");
@@ -94,7 +96,7 @@ export default function SimuladorPanel({ admin = false, nome = "", calculadora =
   // Andamento das propostas atualiza sozinho enquanto a tela está aberta.
   useEffect(() => { const timer = window.setInterval(() => { if (document.visibilityState === "visible") void carregar(); }, 60000); return () => window.clearInterval(timer); }, [carregar]);
 
-  const isAdmin = admin || Boolean(dados?.admin);
+  const isAdmin = !linkVendedor && (admin || Boolean(dados?.admin));
   const refin = v.modalidade === "refinanciamento";
   const valor = valorDaOperacao(v);
   const taxa = dados?.taxasMedias?.[v.modalidade] ?? null;
@@ -271,7 +273,7 @@ function Taxas({ dados, onChange }: { dados: Dados; onChange: () => Promise<void
   const calculada = f.modo === "taxa" ? Number(f.taxa.replace(",", ".")) || 0 : taxaDaProposta(moneyFromInput(f.financiado), moneyFromInput(f.parcela), Number(f.prazo)) || 0;
   const opcoes = Array.from(new Set([...BANCOS_FINANCIAMENTO, ...todas.map(t => t.banco)]));
   const enviar = async (taxa: Record<string, unknown>) => {
-    const response = await fetch("/api/simulador", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "salvarTaxa", taxa }) });
+    const response = await simFetch("/api/simulador", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "salvarTaxa", taxa }) });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Não foi possível salvar.");
   };
@@ -285,7 +287,7 @@ function Taxas({ dados, onChange }: { dados: Dados; onChange: () => Promise<void
   };
   const excluir = async (t: TaxaReal) => {
     if (!window.confirm(`Excluir a proposta de ${pct(t.taxa)} do ${bankName(t.banco)}? A média do banco é recalculada.`)) return;
-    await fetch("/api/simulador", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "excluirTaxa", id: t.id }) });
+    await simFetch("/api/simulador", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ acao: "excluirTaxa", id: t.id }) });
     await onChange();
   };
   const usarSugestao = async (s: Sugestao) => { try { await enviar({ modalidade: s.modalidade, banco: s.banco, financiado: s.financiado, parcela: s.parcela, prazo: s.prazo, data: s.data, obs: `Operação real${s.cliente ? ` · ${s.cliente}` : ""}`, opId: s.opId }); await onChange(); } catch (error) { alert(error instanceof Error ? error.message : "Não foi possível adicionar."); } };

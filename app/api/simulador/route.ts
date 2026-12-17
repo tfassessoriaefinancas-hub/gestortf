@@ -3,7 +3,7 @@ import { env } from '@/lib/runtime';
 import { toCents } from '@/lib/money';
 import { cnpjValido, cpfValido, mediasPorBanco, modalidadeDe, nomeModalidade, retornoPrevisto, RETORNO_PERCENT, taxaDaProposta, taxaMedia, type Modalidade, type TaxaReal } from '@/lib/simulador';
 import { pricePayment } from '@/lib/financial-calculator';
-import { getTfAccess, hasTfPermission, type TfAccess } from '../../chatgpt-auth';
+import { getSimuladorAccess, getTfAccess, hasTfPermission, type TfAccess } from '../../chatgpt-auth';
 
 // Simulador de financiamento e refinanciamento de veículo.
 // Taxas: propostas reais cadastradas pelo Thiago em app_settings ("simulador:taxa:*"), por banco e modalidade, sem tabela nova.
@@ -82,8 +82,8 @@ async function sugestoesDasOperacoes(user: TfAccess, taxas: TaxaReal[]) {
   }
 }
 
-export async function GET() {
-  const user = await getTfAccess();
+export async function GET(request: Request) {
+  const user = await getSimuladorAccess(request);
   if (!user || !podeSimular(user)) return json({ error: 'Não autorizado.' }, 401);
   const taxas = await lerTaxas();
   const taxasMedias = { financiamento: taxaMedia(taxas, 'financiamento'), refinanciamento: taxaMedia(taxas, 'refinanciamento') };
@@ -111,7 +111,7 @@ function limpaTaxa(body: Record<string, unknown>): TaxaReal {
 }
 
 export async function POST(request: Request) {
-  const user = await getTfAccess();
+  const user = await getSimuladorAccess(request);
   if (!user || !podeSimular(user)) return json({ error: 'Não autorizado.' }, 401);
   let body: Record<string, unknown>;
   try { body = await request.json() as Record<string, unknown>; } catch { return json({ error: 'Pedido inválido.' }, 400); }

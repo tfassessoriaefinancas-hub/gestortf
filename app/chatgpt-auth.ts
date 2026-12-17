@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { env } from '@/lib/runtime';
 import { localIdentity } from '@/lib/local-identity';
-import { getSessionUser, ownerIdentity } from '@/lib/auth-session';
+import { getSessionUser, ownerIdentity, SELLER_SESSION_COOKIE } from '@/lib/auth-session';
 
 export type ChatGPTUser = {
   userId: string;
@@ -124,4 +124,17 @@ function isReservedAuthPath(pathname: string): boolean {
     pathname === SIGN_OUT_PATH ||
     pathname === CALLBACK_PATH
   );
+}
+
+// Sessão do link do vendedor: só vale para quem é vendedor do simulador, nunca para o administrador.
+export async function getSellerAccess(): Promise<TfAccess | null> {
+  const session = await getSessionUser(SELLER_SESSION_COOKIE);
+  const access = session ? await getTfAccess(session) : null;
+  return access && isSimuladorSeller(access) ? access : null;
+}
+
+// As telas do link do vendedor mandam este cabeçalho; aí só a sessão do vendedor conta.
+export const SELLER_SCOPE_HEADER = 'x-tf-escopo';
+export async function getSimuladorAccess(request: Request): Promise<TfAccess | null> {
+  return request.headers.get(SELLER_SCOPE_HEADER) === 'vendedor' ? getSellerAccess() : getTfAccess();
 }
