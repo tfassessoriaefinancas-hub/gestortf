@@ -4,6 +4,7 @@
 // Administrador: o mesmo painel + Taxas dos bancos (propostas reais por banco e modalidade que formam as médias) e o retorno de 6%.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropostaWizard from "./simulador-proposta";
+import FinancialCalculator from "./financial-calculator";
 import { bankDisplay } from "@/lib/banks";
 import { formatMoney } from "@/lib/money";
 import { BANCOS_FINANCIAMENTO, ETAPAS, MODALIDADES, PRAZOS, RETORNO_PERCENT, etapaDaProposta, modalidadeDe, nomeModalidade, retornoPrevisto, simular, simularPrazos, taxaDaProposta, type MediaBanco, type Modalidade, type TaxaReal } from "@/lib/simulador";
@@ -13,7 +14,7 @@ type Sugestao = { opId: number; modalidade: Modalidade; banco: string; financiad
 type PorModalidade<T> = Record<Modalidade, T>;
 type Dados = { vendedor: string; admin?: boolean; taxasMedias: PorModalidade<number | null>; medias?: PorModalidade<MediaBanco[]>; propostas: Proposta[]; taxas?: TaxaReal[]; sugestoes?: Sugestao[] };
 type Valores = { modalidade: Modalidade; valorVeiculo: number; entrada: number; credito: number; prazo: number }; // valores em centavos
-type Aba = "simular" | "proposta" | "propostas" | "taxas";
+type Aba = "simular" | "proposta" | "propostas" | "taxas" | "calculadora";
 
 const digits = (v: string) => v.replace(/\D/g, "");
 const centsToMoney = (cents: number) => formatMoney(cents / 100);
@@ -72,7 +73,7 @@ function ModoSwitch({ value, onChange, compact = false }: { value: Modalidade; o
   </div>;
 }
 
-export default function SimuladorPanel({ admin = false, nome = "" }: { admin?: boolean; nome?: string }) {
+export default function SimuladorPanel({ admin = false, nome = "", calculadora = false }: { admin?: boolean; nome?: string; calculadora?: boolean }) {
   const [aba, setAba] = useState<Aba>("simular");
   const [dados, setDados] = useState<Dados | null>(null);
   const [erro, setErro] = useState("");
@@ -110,6 +111,7 @@ export default function SimuladorPanel({ admin = false, nome = "" }: { admin?: b
     ["proposta", "Proposta completa", "Dados do cliente"],
     ["propostas", isAdmin ? "Propostas recebidas" : "Minhas propostas", abertas ? `${abertas} em andamento` : "Acompanhe o status"],
     ...(isAdmin ? [["taxas", "Taxas dos bancos", `${dados?.taxas?.length || 0} propostas reais`] as [Aba, string, string]] : []),
+    ...(calculadora && !isAdmin ? [["calculadora", "Calculadora", "Antecipação e juros"] as [Aba, string, string]] : []),
   ];
   const liberadas = MODALIDADES.filter(m => dados?.taxasMedias?.[m.id]).length;
 
@@ -206,6 +208,8 @@ export default function SimuladorPanel({ admin = false, nome = "" }: { admin?: b
     {dados && aba === "propostas" && <Propostas propostas={dados.propostas} admin={isAdmin} onNova={() => setAba("simular")} />}
 
     {dados && aba === "taxas" && isAdmin && <Taxas dados={dados} onChange={carregar} />}
+
+    {aba === "calculadora" && calculadora && !isAdmin && <section className="sm-calc"><FinancialCalculator /></section>}
   </div>;
 }
 

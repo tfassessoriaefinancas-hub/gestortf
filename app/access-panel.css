@@ -120,3 +120,4 @@
   #tf-access-page .tf-access-list>article>button { flex:1 1 auto !important; }
   #tf-access-page .tf-access-share, #tf-access-page .tf-corban-url { grid-template-columns:1fr !important; }
 }
+#tf-access-page .tf-access-form fieldset label.is-locked { opacity:.45 !important; cursor:not-allowed !important; }

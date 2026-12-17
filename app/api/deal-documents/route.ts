@@ -1,10 +1,10 @@
 import { env } from '@/lib/runtime';
-import { getChatGPTUser } from '../../chatgpt-auth';
+import { getTfAccess, isSimuladorSeller } from '../../chatgpt-auth';
 const json=(data:unknown,status=200)=>Response.json(data,{status});
 const safe=(v:string)=>v.replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,120);
 
 export async function GET(request:Request){
- const user=await getChatGPTUser();if(!user)return json({error:'Não autorizado'},401);
+ const user=await getTfAccess();if(!user||isSimuladorSeller(user))return json({error:'Não autorizado'},401);
  const url=new URL(request.url),id=Number(url.searchParams.get('id')),dealId=Number(url.searchParams.get('dealId'));
  if(id){
   const row=await env.DB.prepare('SELECT file_key,file_name,mime_type FROM deal_documents WHERE id=? AND owner_id=?').bind(id,user.userId).first<any>();
@@ -18,7 +18,7 @@ export async function GET(request:Request){
 }
 
 export async function POST(request:Request){
- const user=await getChatGPTUser();if(!user)return json({error:'Não autorizado'},401);
+ const user=await getTfAccess();if(!user||isSimuladorSeller(user))return json({error:'Não autorizado'},401);
  const form=await request.formData(),dealId=Number(form.get('dealId')),file=form.get('file');
  if(!dealId||!(file instanceof File))return json({error:'Documento inválido.'},400);
  if(file.size>4*1024*1024)return json({error:'O arquivo deve ter no máximo 4 MB.'},400);

@@ -22,7 +22,7 @@ export default async function SimuladorPage() {
         <a href={chatGPTSignOutPath('/')} className="sm-soft">Sair</a>
       </div>
     </header>
-    <SimuladorPanel admin={admin} nome={access.displayName} />
+    <SimuladorPanel admin={admin} nome={access.displayName} calculadora={!admin && hasTfPermission(access, 'calculadora')} />
     <footer className="sm-foot">TF Assessoria & Finanças · simulações estimadas, sujeitas à análise de crédito dos bancos.</footer>
   </main>;
 }

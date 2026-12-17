@@ -54,16 +54,19 @@ export async function getTfAccess(existingUser?: ChatGPTUser | null): Promise<Tf
     if (Array.isArray(parsed)) permissions = TF_PERMISSIONS.filter((p) => parsed.includes(p));
   } catch {}
   // Vendedor do simulador: sem outras áreas, não recebe o Início (nem clientes, agenda ou produção da TF).
-  const sellerOnly = permissions.includes('simulador') && permissions.every((p) => p === 'simulador' || p === 'inicio') && !member.partner_id;
-  if (sellerOnly) permissions = ['simulador'];
+  // Vendedor do simulador: só o simulador (e a calculadora, se marcada). Sem Início, agenda, Kanban ou clientes do dono.
+  if (permissions.includes('simulador') && !member.partner_id) permissions = sellerPermissions(permissions);
   else if (!permissions.includes('inicio')) permissions.unshift('inicio');
   // Partners can work only on cards assigned to their individual access.
   if (member.partner_id && !permissions.includes('atendimento')) permissions.push('atendimento');
   return { ...user, ownerKey: member.owner_id, ownerKeys: [owner.id, owner.email], role: 'employee', memberId: member.id, partnerId:member.partner_id||null, permissions };
 }
 
+export const SELLER_EXTRAS: TfPermission[] = ['calculadora'];
+export const sellerPermissions = (permissions: readonly string[]): TfPermission[] =>
+  ['simulador' as TfPermission, ...SELLER_EXTRAS.filter((p) => permissions.includes(p))];
 export const isSimuladorSeller = (access: Pick<TfAccess, 'role' | 'permissions' | 'partnerId'>) =>
-  access.role === 'employee' && !access.partnerId && access.permissions.length > 0 && access.permissions.every((p) => p === 'simulador');
+  access.role === 'employee' && !access.partnerId && access.permissions.includes('simulador') && access.permissions.every((p) => p === 'simulador' || SELLER_EXTRAS.includes(p));
 
 export const hasTfPermission = (access: TfAccess, permission: TfPermission) =>
   access.role === 'admin' || access.permissions.includes(permission);

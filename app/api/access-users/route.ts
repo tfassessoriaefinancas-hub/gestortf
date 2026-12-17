@@ -1,7 +1,7 @@
 import { hashPassword } from '@/lib/password';
 import type { DatabaseClient, DatabaseStatement } from '@/lib/database-types';
 import { env } from '@/lib/runtime';
-import { getTfOwner, TF_PERMISSIONS, type TfPermission } from '../../chatgpt-auth';
+import { getTfOwner, sellerPermissions, TF_PERMISSIONS, type TfPermission } from '../../chatgpt-auth';
 import { loginIdentifier } from '@/lib/login-identifier';
 
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}});
@@ -9,6 +9,8 @@ type MemberRow={id:number|string;name?:string|null;email?:string|null;login?:str
 const normalizePermissions=(value:unknown):TfPermission[]=>{
   const source=Array.isArray(value)?value.map(String):[];
   const permissions=TF_PERMISSIONS.filter((permission)=>source.includes(permission));
+  // Vendedor do simulador fica só com o simulador (e a calculadora, se marcada).
+  if(permissions.includes('simulador'))return sellerPermissions(permissions);
   if(!permissions.includes('inicio'))permissions.unshift('inicio');
   // Carteira geral precisa da área Clientes para abrir a Carteira.
   if(permissions.includes('carteira')&&!permissions.includes('clientes'))permissions.push('clientes');

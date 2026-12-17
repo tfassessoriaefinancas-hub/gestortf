@@ -1,11 +1,11 @@
 import { env } from '@/lib/runtime';
-import { getChatGPTUser } from '../../../chatgpt-auth';
+import { getTfAccess, isSimuladorSeller } from '../../../chatgpt-auth';
 
 const json=(data:unknown,status=200)=>Response.json(data,{status});
 
 export async function POST(request:Request){
-  const user=await getChatGPTUser();
-  if(!user)return json({error:'Não autorizado'},401);
+  const user=await getTfAccess();
+  if(!user||isSimuladorSeller(user))return json({error:'Não autorizado'},401);
   if(!env.OPENAI_API_KEY)return json({error:'A leitura inteligente ainda não está configurada.'},503);
   const form=await request.formData(),file=form.get('file');
   if(!(file instanceof File))return json({error:'Selecione uma CNH, RG ou documento com foto.'},400);
