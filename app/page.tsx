@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Home({searchParams}:{searchParams:Promise<{atendimento?:string}>}) {
+export default async function Home({searchParams}:{searchParams:Promise<{atendimento?:string;proposta?:string}>}) {
   const query=await searchParams;
   const user = await requireChatGPTUser('/');
   const access = await getTfAccess(user);
@@ -24,5 +24,5 @@ export default async function Home({searchParams}:{searchParams:Promise<{atendim
   // Vendedor do simulador vai direto para o painel dele (só simulação e propostas).
   if (isSimuladorSeller(access)) redirect('/simulador');
   if (access.partnerId && query.atendimento!=="1") redirect(`/germano?partner=${access.partnerId}`);
-  return <><Dashboard user={{ name: access.displayName, email: access.email, role: access.role, memberId: access.memberId, partnerId:access.partnerId, permissions: access.permissions, serverAuthenticated: access.serverAuthenticated }} />{access.permissions.includes('clientes') && <SenhorTF />}</>;
+  return <><Dashboard abrirProposta={Math.max(0,Number(query.proposta)||0)} user={{ name: access.displayName, email: access.email, role: access.role, memberId: access.memberId, partnerId:access.partnerId, permissions: access.permissions, serverAuthenticated: access.serverAuthenticated }} />{access.permissions.includes('clientes') && <SenhorTF />}</>;
 }

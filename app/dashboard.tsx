@@ -560,10 +560,12 @@ const menu: [View, LucideIcon, string][] = [
 
 export default function Dashboard({
   user,
+  abrirProposta = 0,
 }: {
   user: DashboardUser;
+  abrirProposta?: number;
 }) {
-  const [view, setView] = useState<View>("inicio"),
+  const [view, setView] = useState<View>(abrirProposta > 0 ? "atendimento" : "inicio"),
     [query, setQuery] = useState(""),
     [mobileMenu, setMobileMenu] = useState(false),
     [settingsOpen, setSettingsOpen] = useState(false),
@@ -823,11 +825,11 @@ export default function Dashboard({
           )}{" "}
           {view === "carteira" && <Carteira clients={allClients} operations={allOps} isAdmin={user.role==="admin"} cacheKey={user.email||"tf"} openKanban={()=>{setView("atendimento");window.scrollTo(0,0)}} openClient={(client)=>setSelected(allClients.find(item=>item.id===client.id)||null)} onDataChanged={refreshData} />}{" "}
           {view === "compromissos" && <Commitments activities={activities} setActivities={setActivities} clients={allClients} />}{" "}
-          {view === "calculadora" && <FinancialCalculator />}{" "}
+          {view === "calculadora" && <section className="sm-calc sm-calc-painel"><FinancialCalculator tema="simulador" /></section>}{" "}
           {finToast&&<div className="tf-fin-toast" role="status"><img src="/tf-emblem.png" alt=""/><span><b>{(finToast as Deal&{modalidade?:string}).modalidade==="refinanciamento"?"Nova proposta de refinanciamento":"Nova proposta de financiamento"}</b><small>{finToast.name}{(finToast as Deal&{vendedor?:string}).vendedor?` · ${(finToast as Deal&{vendedor?:string}).vendedor}`:""}</small></span><button type="button" onClick={()=>{setFinToast(null);setView("atendimento");window.scrollTo(0,0)}}>Ver</button><button type="button" aria-label="Fechar aviso" onClick={()=>setFinToast(null)}>×</button></div>}
           {view === "simulador" && <SimuladorPanel admin={user.role==="admin"} nome={user.name||""} />}{" "}
           {view === "atendimento" && (
-            <Kanban deals={deals} setDeals={updateDeals} user={user} members={teamMembers} partnerNames={partners.map(partner=>partner.name)} receivables={receivables} catalogOptions={catalogOptions} onCatalogChange={(option)=>setCatalogOptions(current=>option.label?[option,...current.filter(item=>item.id!==option.id)]:current.filter(item=>item.id!==option.id))} newDealRequest={newDealRequest} onMarkReceived={markCommissionReceived} onReceivableCreated={(item)=>setReceivables(items=>[item,...items.filter(existing=>existing.id!==item.id)])} onDataChanged={refreshData} />
+            <Kanban deals={deals} setDeals={updateDeals} user={user} members={teamMembers} partnerNames={partners.map(partner=>partner.name)} receivables={receivables} catalogOptions={catalogOptions} onCatalogChange={(option)=>setCatalogOptions(current=>option.label?[option,...current.filter(item=>item.id!==option.id)]:current.filter(item=>item.id!==option.id))} newDealRequest={newDealRequest} focusDealId={abrirProposta} onMarkReceived={markCommissionReceived} onReceivableCreated={(item)=>setReceivables(items=>[item,...items.filter(existing=>existing.id!==item.id)])} onDataChanged={refreshData} />
           )}{" "}
           {view === "producao" && (
             <Production rows={allOps} clientsData={allClients} initialPeriod={productionPeriod} openClient={setSelected} />
@@ -1851,6 +1853,7 @@ function Kanban({
   catalogOptions,
   onCatalogChange,
   newDealRequest,
+  focusDealId = 0,
   onMarkReceived,
   onReceivableCreated,
   onDataChanged,
@@ -1864,6 +1867,7 @@ function Kanban({
   catalogOptions:CatalogOption[];
   onCatalogChange:(option:CatalogOption)=>void;
   newDealRequest:number;
+  focusDealId?:number;
   onMarkReceived:(id:number)=>void;
   onReceivableCreated:(item:Receivable)=>void;
   onDataChanged:()=>void;
@@ -1942,6 +1946,13 @@ function Kanban({
   const [createStage,setCreateStage]=useState("atendimento");
   const openCreate=(stage="atendimento")=>{setCreateStage(stage);setCreateAssignee(kanbanOwner==="all"?"owner":kanbanOwner);setCreateForm({...emptyCreateForm});setCreateError("");setFormStep(1);setSelectedProduct("Financiamento");setForm(true)};
   useEffect(()=>{if(newDealRequest>0)openCreate()},[newDealRequest]);
+  // Link do aviso de WhatsApp (/?proposta=ID): abre o Kanban já no card da proposta.
+  const focado=useRef(false);
+  useEffect(()=>{
+    if(!focusDealId||focado.current||!deals.some(d=>d.id===focusDealId))return;
+    focado.current=true;
+    window.setTimeout(()=>{const card=document.querySelector<HTMLElement>(`[data-deal-id="${focusDealId}"]`);if(!card)return;card.scrollIntoView({behavior:"smooth",block:"center",inline:"center"});card.classList.add("is-focus");window.setTimeout(()=>card.classList.remove("is-focus"),6000);},300);
+  },[deals,focusDealId]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {

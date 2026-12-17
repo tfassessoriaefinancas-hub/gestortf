@@ -4,6 +4,7 @@
 // Administrador: o mesmo painel + Taxas dos bancos (propostas reais por banco e modalidade que formam as médias) e o retorno de 6%.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropostaWizard from "./simulador-proposta";
+import { mensagemWhatsApp } from "@/lib/simulador-whatsapp";
 import FinancialCalculator from "./financial-calculator";
 import { definirEscopoSimulador, simFetch } from "./simulador-fetch";
 import { bankDisplay } from "@/lib/banks";
@@ -80,7 +81,7 @@ export default function SimuladorPanel({ admin = false, nome = "", calculadora =
   const [dados, setDados] = useState<Dados | null>(null);
   const [erro, setErro] = useState("");
   const [v, setV] = useState<Valores>({ modalidade: "financiamento", valorVeiculo: 6500000, entrada: 1950000, credito: 2500000, prazo: 48 });
-  const [envio, setEnvio] = useState<{ id: number; cliente: string; modalidade: Modalidade } | null>(null);
+  const [envio, setEnvio] = useState<{ id: number; cliente: string; modalidade: Modalidade; whatsapp?: string } | null>(null);
   const [verBancos, setVerBancos] = useState(false);
 
   const carregar = useCallback(async () => {
@@ -218,7 +219,7 @@ export default function SimuladorPanel({ admin = false, nome = "", calculadora =
     {dados && aba === "proposta" && (envio
       ? <Sucesso envio={envio} onNova={() => { setEnvio(null); setAba("simular"); }} onVer={() => setAba("propostas")} />
       : <PropostaWizard taxasMedias={dados.taxasMedias} valores={v} onValores={setV} admin={isAdmin} propostas={dados.propostas}
-        onEnviado={(id, cliente) => { setEnvio({ id, cliente, modalidade: v.modalidade }); void carregar(); }} onCancelar={() => setAba("simular")} onVerPropostas={() => setAba("propostas")} />)}
+        onEnviado={(id, cliente, resumo) => { setEnvio({ id, cliente, modalidade: v.modalidade, whatsapp: isAdmin ? undefined : mensagemWhatsApp(id, resumo, dados?.vendedor || nome, window.location.origin) }); void carregar(); }} onCancelar={() => setAba("simular")} onVerPropostas={() => setAba("propostas")} />)}
 
     {dados && aba === "propostas" && <Propostas propostas={dados.propostas} admin={isAdmin} onNova={() => setAba("simular")} />}
 
@@ -228,11 +229,19 @@ export default function SimuladorPanel({ admin = false, nome = "", calculadora =
   </div>;
 }
 
-function Sucesso({ envio, onNova, onVer }: { envio: { id: number; cliente: string; modalidade: Modalidade }; onNova: () => void; onVer: () => void }) {
+function Sucesso({ envio, onNova, onVer }: { envio: { id: number; cliente: string; modalidade: Modalidade; whatsapp?: string }; onNova: () => void; onVer: () => void }) {
   return <section className="sm-card sm-success">
     <div className="sm-check"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg></div>
-    <h2>Proposta enviada!</h2>
+    <h2>Proposta concluída!</h2>
     <p>A proposta de {nomeModalidade(envio.modalidade).toLowerCase()} de <b>{envio.cliente}</b> chegou para a TF em <b>Pré-análise</b>. Você acompanha cada etapa em Minhas propostas.</p>
+    {envio.whatsapp && <div className="sm-whats">
+      <b>Último passo: avise a TF no WhatsApp</b>
+      <small>A mensagem já vai pronta. É só tocar no botão e apertar enviar.</small>
+      <a className="sm-whats-btn" href={envio.whatsapp} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" /></svg>
+        Enviar aviso no WhatsApp
+      </a>
+    </div>}
     <div className="sm-actions"><button type="button" className="sm-primary" onClick={onVer}>Acompanhar proposta</button><button type="button" className="sm-soft" onClick={onNova}>Nova simulação</button></div>
   </section>;
 }

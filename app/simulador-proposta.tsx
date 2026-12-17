@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { simFetch } from "./simulador-fetch";
 import { ArrowLeft, Check, LoaderCircle, Search, TriangleAlert, Upload, X } from "lucide-react";
 import { formatMoney } from "@/lib/money";
+import type { ResumoEnvio } from "@/lib/simulador-whatsapp";
 import { MODALIDADES, PRAZOS, RETORNO_PERCENT, cnpjValido, cpfValido, etapaDaProposta, nomeModalidade, retornoPrevisto, simularPrazos, type Modalidade } from "@/lib/simulador";
 
 type Valores = { modalidade: Modalidade; valorVeiculo: number; entrada: number; credito: number; prazo: number };
@@ -13,7 +14,7 @@ type PropostaResumo = { id: number; cpf: string; cliente: string; stage: string;
 type Item = { codigo: string; nome: string };
 type Props = {
   taxasMedias: Record<Modalidade, number | null>; valores: Valores; onValores: (v: Valores) => void; admin: boolean;
-  propostas: PropostaResumo[]; onEnviado: (id: number, cliente: string) => void; onCancelar: () => void; onVerPropostas: () => void;
+  propostas: PropostaResumo[]; onEnviado: (id: number, cliente: string, resumo: ResumoEnvio) => void; onCancelar: () => void; onVerPropostas: () => void;
 };
 
 const digits = (v: string) => v.replace(/\D/g, "");
@@ -35,6 +36,7 @@ const maskPlaca = (v: string) => {
   return /^[A-Z]{3}\d{2}/.test(o) ? `${o.slice(0, 3)}-${o.slice(3)}` : o;
 };
 const placaLimpa = (v: string) => v.replace(/[^A-Z0-9]/g, "");
+
 const idade = (iso: string) => { const d = new Date(`${iso}T12:00:00`); if (!Number.isFinite(d.getTime())) return -1; const h = new Date(); let a = h.getFullYear() - d.getFullYear(); if (h < new Date(h.getFullYear(), d.getMonth(), d.getDate())) a--; return a; };
 const primeiroNome = (v: string) => (v.trim().split(/\s+/)[0] || "").toLocaleLowerCase("pt-BR").replace(/^./, c => c.toLocaleUpperCase("pt-BR"));
 
@@ -226,7 +228,10 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
         const form = new FormData(); form.append("dealId", String(data.id)); form.append("documentType", tipo); form.append("file", arquivo);
         await simFetch("/api/simulador/documento", { method: "POST", body: form }).catch(() => null);
       }
-      onEnviado(data.id, primeiroNome(pj ? f.responsavelNome || f.nome : f.nome));
+      onEnviado(data.id, primeiroNome(pj ? f.responsavelNome || f.nome : f.nome), {
+        modalidade, cliente: f.nome.trim(), veiculo, ano: [f.anoFabricacao, f.anoModelo].filter(Boolean).join("/"), placa: placaLimpa(f.placa),
+        valorVeiculo, entrada: refin ? 0 : entrada, credito: refin ? credito : 0, financiado: Math.round(valor * 100), prazo, parcela,
+      });
     } catch (error) { setErroEnvio(error instanceof Error ? error.message : "Não foi possível enviar."); }
     finally { setEnviando(false); }
   };
@@ -405,7 +410,7 @@ export default function PropostaWizard({ taxasMedias, valores, onValores, admin,
 
     <div className="pw-foot">
       <button type="button" className="pw-cancel" onClick={onCancelar}>Cancelar</button>
-      <button type="submit" className={`sm-primary pw-next${passo === 3 ? " sm-send-hot" : ""}`} disabled={enviando}>{passo < 3 ? "Continuar" : enviando ? "Enviando…" : "Enviar proposta para a TF"}</button>
+      <button type="submit" className={`sm-primary pw-next${passo === 3 ? " sm-send-hot" : ""}`} disabled={enviando}>{passo < 3 ? "Continuar" : enviando ? "Concluindo…" : "Concluir e enviar para a TF"}</button>
     </div>
   </form>;
 }

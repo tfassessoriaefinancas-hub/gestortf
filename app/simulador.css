@@ -483,3 +483,38 @@
 .sm-empty.sm-empty-marca{border-style:solid;border-color:var(--sm-line);background:linear-gradient(160deg,#fff 0%,#f4faf6 100%)}
 .sm-empty.sm-empty-marca img.sm-marca{width:min(220px,70%);opacity:1}
 .sm-marca-frase{font-style:normal;font-size:13px;font-weight:700;color:#6b4a2b;letter-spacing:.01em;margin-bottom:8px}
+
+/* Calculadora clara e legível em qualquer tema (painel escuro, vidro, Safari privado):
+   estas regras vencem as antigas regras globais da calculadora e do tema escuro. */
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc{color:#1f2a35!important;color-scheme:light!important;font-family:var(--font-ui),Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc :is(h1,h2,h3,b,strong,legend,label,span,p,small,em,i){text-shadow:none!important;font-family:inherit!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc :is(h1,h2,h3,b,strong){color:#1f2a35!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc :is(p,small,em,td,th){color:#5d6873!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc :is(.smc-hero small,.smc-section-title small,.smc-result>header small){color:#2b8a5c!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc :is(.smc-hero,.smc-panel,.smc-order>label){background:#fff!important;border-color:#e3e7ec!important;box-shadow:0 6px 22px rgba(31,42,53,.05)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important;filter:none!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-hero{background:linear-gradient(135deg,#fff 0%,#f4faf6 60%,#eef4fa 100%)!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-order>label.active{background:#f4faf6!important;border-color:#b9dcc8!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-field>span,:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-order legend{color:#1f2a35!important;font-size:14px!important;font-weight:700!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-field small,:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-help{color:#5d6873!important;font-size:12.5px!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-field :is(input,select,textarea){background:#fff!important;color:#1f2a35!important;-webkit-text-fill-color:#1f2a35!important;border:1px solid #cfd6dd!important;color-scheme:light!important;box-shadow:none!important;font-size:16px!important;font-weight:600!important;opacity:1!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-field :is(input,select)::placeholder{color:#8a949e!important;-webkit-text-fill-color:#8a949e!important;opacity:1!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-field :is(input,select):focus{border-color:#2b8a5c!important;box-shadow:0 0 0 3px rgba(43,138,92,.14)!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-field input:disabled{background:#f3f6f8!important;color:#2b8a5c!important;-webkit-text-fill-color:#2b8a5c!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc :is(.smc-section-title>span,.smc-reference,.smc-next-due,.smc-result>footer){background:#e7f3ec!important;color:#1f6e48!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc :is(.smc-contract-summary span,.smc-result-total span,.smc-result>header>span,.smc-simple-table header){background:#f6f8fa!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-contract-summary span:first-child{background:#e7f3ec!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-result-total .pay{background:#2b8a5c!important}:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-result-total .pay :is(small,strong,i){color:#fff!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-result-total .discount{background:#fbf4e8!important}:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-result-total .discount strong,:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-simple-table .discount{color:#a5671b!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-simple-table .pay{color:#1f6e48!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-icon-action{background:#fff!important;color:#2b8a5c!important;border-color:#e3e7ec!important}
+:is(#tf-module-workspace,html) .sm-calc.sm-calc.sm-calc.sm-calc.sm-calc .smc-order input{accent-color:#2b8a5c!important}
+.sm-calc-painel{display:block;max-width:1180px;margin:0 auto;padding:4px 0 24px}
+.sm-public-calc{min-height:100vh;padding:22px clamp(14px,4vw,60px) 44px;background:linear-gradient(180deg,#f4faf6 0%,#f6f8fa 40%,#fff 100%);color:#1f2a35;color-scheme:light}
+.sm-public-calc .sm-calc{display:block;max-width:1180px;margin:0 auto}
+.sm-public-brand{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto 16px}
+.sm-public-brand img{width:46px;height:46px;object-fit:contain}
+.sm-public-brand span{display:grid;line-height:1.2}.sm-public-brand b{font-size:16px;color:#1f2a35}.sm-public-brand small{font-size:12.5px;color:#2b8a5c;font-weight:700}
+.sm-whats{display:grid;justify-items:center;gap:6px;width:100%;margin:6px 0 4px;padding:16px;border-radius:18px;border:1px solid #bfe3cd;background:#effaf3}
+.sm-whats b{font-size:15.5px;color:#1f2a35}.sm-whats small{font-size:13px;color:#5d6873;line-height:1.4}
+.sm-whats-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:6px;min-height:50px;width:min(100%,340px);padding:0 22px;border-radius:999px;background:#1faa55;color:#fff!important;font-size:16px;font-weight:800;text-decoration:none;box-shadow:0 8px 20px rgba(31,170,85,.28)}
+.sm-whats-btn:hover{background:#178a45}.sm-whats-btn svg{width:22px;height:22px;fill:currentColor}

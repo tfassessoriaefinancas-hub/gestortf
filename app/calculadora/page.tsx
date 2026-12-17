@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 };
 
 export default function PublicCalculatorPage() {
-  return <main className="tf-public-calculator tf-app dark theme-mono">
-    <header className="tf-public-calculator-brand">
+  return <main className="sm-public-calc">
+    <header className="sm-public-brand">
       <img src="/tf-logo-no-bg.png" alt="TF Assessoria e Finanças" />
       <span><b>Calculadora Financeira</b><small>Antecipação de parcelas</small></span>
     </header>
-    <FinancialCalculator publicMode />
+    <section className="sm-calc"><FinancialCalculator publicMode tema="simulador" /></section>
   </main>;
 }
