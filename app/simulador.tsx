@@ -106,6 +106,10 @@ export default function SimuladorPanel({ admin = false, nome = "", calculadora =
   const abertas = (dados?.propostas || []).filter(p => !etapaDaProposta(p.stage, p.status).encerrada && p.status !== "concluido").length;
   const parcelaAnimada = useCountUp(atual?.parcela || 0);
   const setModalidade = (modalidade: Modalidade) => setV(x => ({ ...x, modalidade, credito: Math.min(x.credito || Math.round(x.valorVeiculo * 0.4), x.valorVeiculo) }));
+  const resultadoRef = useRef<HTMLDivElement>(null);
+  const [destaque, setDestaque] = useState(false);
+  // Simular: leva o vendedor até a parcela (no celular ela fica abaixo dos campos) e destaca o resultado.
+  const simularAgora = () => { resultadoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); setDestaque(true); window.setTimeout(() => setDestaque(false), 900); };
   const irParaProposta = () => { setEnvio(null); setAba("proposta"); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const abas: [Aba, string, string][] = [
@@ -160,18 +164,27 @@ export default function SimuladorPanel({ admin = false, nome = "", calculadora =
               <input inputMode="numeric" value={centsToMoney(v.entrada)} onChange={e => setV(x => ({ ...x, entrada: Math.min(Number(digits(e.target.value).slice(0, 11)), x.valorVeiculo) }))} />
               <input type="range" min={0} max={90} step={1} value={v.valorVeiculo ? Math.round((v.entrada / v.valorVeiculo) * 100) : 0} onChange={e => setV(x => ({ ...x, entrada: Math.round(x.valorVeiculo * Number(e.target.value) / 100) }))} style={{ "--fill": `${v.valorVeiculo ? (v.entrada / v.valorVeiculo) * 100 / 0.9 : 0}%` } as React.CSSProperties} />
             </label>
+            <div className="sm-field sm-financiado">Valor financiado<output aria-live="polite">{formatMoney(Math.max(0, v.valorVeiculo - v.entrada) / 100)}</output><small>Valor do veículo menos a entrada</small></div>
             <div className="sm-chips" aria-label="Entrada rápida">{[0, 10, 20, 30, 40, 50].map(p => <button key={p} type="button" className={v.valorVeiculo && Math.round((v.entrada / v.valorVeiculo) * 100) === p ? "is-on" : ""} onClick={() => setV(x => ({ ...x, entrada: Math.round(x.valorVeiculo * p / 100) }))}>{p}%</button>)}</div>
           </>}
           <div className="sm-field">Prazo
             <div className="sm-prazos">{PRAZOS.map(p => <button key={p} type="button" className={v.prazo === p ? "is-on" : ""} onClick={() => setV(x => ({ ...x, prazo: p }))}><b>{p}</b><small>meses</small></button>)}</div>
           </div>
+          <button type="button" className="sm-primary sm-simular" onClick={simularAgora}>Simular</button>
         </div>
 
-        <div className="sm-results">
-          {!linhas.length ? <div className="sm-empty">
-            <img src="/tf-emblem.png" alt="" />
-            <b>{!(valor > 0) ? (refin ? "Informe o crédito desejado" : "Informe o valor financiado") : `Simulação de ${nomeModalidade(v.modalidade).toLowerCase()} ainda não liberada`}</b>
-            <small>{valor > 0 ? (isAdmin ? `Cadastre propostas reais de ${nomeModalidade(v.modalidade).toLowerCase()} em Taxas dos bancos para liberar a simulação.` : "Você já pode enviar a proposta completa: a TF calcula a parcela na análise.") : "Ajuste os valores ao lado."}</small>
+        <div className={`sm-results${destaque ? " is-flash" : ""}`} ref={resultadoRef}>
+          {!linhas.length ? <div className={`sm-empty${!isAdmin && valor > 0 ? " sm-empty-marca" : ""}`}>
+            {!isAdmin && valor > 0 ? <>
+              <img src="/tf-logo-no-bg.png" alt="TF Assessoria & Finanças" className="sm-marca" />
+              <em className="sm-marca-frase">TF Assessoria & Finanças, melhor que banco</em>
+              <b>Você já pode enviar a proposta completa</b>
+              <small>A TF calcula a parcela na análise.</small>
+            </> : <>
+              <img src="/tf-emblem.png" alt="" />
+              <b>{!(valor > 0) ? (refin ? "Informe o crédito desejado" : "Informe o valor financiado") : `Simulação de ${nomeModalidade(v.modalidade).toLowerCase()} ainda não liberada`}</b>
+              <small>{valor > 0 ? `Cadastre propostas reais de ${nomeModalidade(v.modalidade).toLowerCase()} em Taxas dos bancos para liberar a simulação.` : "Ajuste os valores ao lado."}</small>
+            </>}
             {isAdmin && valor > 0 ? <button type="button" className="sm-primary" onClick={() => setAba("taxas")}>Cadastrar taxas</button> : valor > 0 && <button type="button" className="sm-primary" onClick={irParaProposta}>Enviar proposta completa</button>}
           </div> : <>
             <div className="sm-card sm-hero-result">
@@ -211,7 +224,7 @@ export default function SimuladorPanel({ admin = false, nome = "", calculadora =
 
     {dados && aba === "taxas" && isAdmin && <Taxas dados={dados} onChange={carregar} />}
 
-    {aba === "calculadora" && calculadora && !isAdmin && <section className="sm-calc"><FinancialCalculator /></section>}
+    {aba === "calculadora" && calculadora && !isAdmin && <section className="sm-calc"><FinancialCalculator tema="simulador" /></section>}
   </div>;
 }
 
