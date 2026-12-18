@@ -792,7 +792,7 @@ $('#fp').onsubmit=async e=>{
 $('#mTroca').onclick=()=>senhaTela();
 
 /* ---------- dados ---------- */
-const LK='gg-feirao-cache';
+const LK='gg-feirao-cache-v2';let versao='';try{localStorage.removeItem('gg-feirao-cache')}catch{}
 let carregado=false,salvando=0;
 function guardaCache(){lsS(LK,{V,TF,vendedores,em:Date.now()})}
 async function salvar(v){
@@ -809,10 +809,12 @@ async function remover(id){
 async function carrega(){
  if(salvando||!lsG('gg-token',''))return;
  try{
-  const r=await fetch(API,{cache:'no-store',headers:{'x-feirao-token':lsG('gg-token','')}});
+  const r=await fetch(API,{cache:'no-store',headers:{'x-feirao-token':lsG('gg-token',''),'x-feirao-versao':carregado?versao:''}});
   if(r.status===401){trava('A senha mudou ou o acesso expirou. Digite a senha de novo.');return}
   if(!r.ok)throw 0;const d=await r.json();
   if(salvando)return;
+  if(d.igual){$('#aviso').style.display='none';return}
+  versao=d.versao||'';
   V=d.veiculos||[];TF=d.tf||[];vendedores=d.vendedores||[];carregado=true;
   $('#aviso').style.display='none';guardaCache();listaVend();render();
   if($('#ovR').classList.contains('on')&&!$('#ovV').classList.contains('on')&&!$('#ovE').classList.contains('on'))relatorio();
@@ -825,7 +827,7 @@ async function carrega(){
 chips();setAdmin();
 if(!lsG('gg-token',''))trava();
 else{const c=lsG(LK,null);if(c?.V){V=c.V;TF=c.TF||[];vendedores=c.vendedores||[];listaVend();render()}carrega()}
-setInterval(()=>{if(document.visibilityState==='visible')carrega()},15000);
+setInterval(()=>{if(document.visibilityState==='visible')carrega()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')carrega()});
 addEventListener('online',carrega);
 
