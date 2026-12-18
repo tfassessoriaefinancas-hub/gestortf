@@ -21,6 +21,15 @@ const ACESSO_INICIAL = 'scrypt:988006682908317ce3bacef2fba3cc67:56808acffd7c3266
 const hashAcesso = async () => (await read(K.acesso)) || ACESSO_INICIAL;
 const tokenDe = (request: Request, body?: Record<string, unknown>) => String(request.headers.get('x-feirao-token') || body?.token || '');
 const liberado = async (token: string) => Boolean(token) && sameToken(token, tokenFor(await hashAcesso()));
+// 18/12/2026: a conta da Vercel foi pausada por excesso de tráfego (Fast Origin Transfer). A causa era o feirão
+// mandar o estoque inteiro, com todas as fotos em base64, a cada 15 s para cada celular aberto. Agora a lista vai sem
+// as fotos (só um endereço por foto, que o navegador e a CDN guardam) e, se nada mudou, a resposta volta vazia.
+const FOTO_URL = '/api/feirao/foto';
+const fotoHash = (foto: string) => createHash('sha256').update(foto).digest('hex').slice(0, 20);
+const semFoto = (v: Record<string, unknown>) => {
+  const foto = typeof v.foto === 'string' ? v.foto : '';
+  return { ...v, foto: foto.startsWith('data:image/') ? `${FOTO_URL}?id=${encodeURIComponent(String(v.id))}&h=${fotoHash(foto)}` : '' };
+};
 const bloqueado = () => json({ error: 'Sistema travado. Digite a senha de acesso.', bloqueado: true }, 401);
 
 const str = (v: unknown, max = 200) => String(v ?? '').trim().slice(0, max);
@@ -104,11 +113,14 @@ export async function GET(request: Request) {
   const veiculos: unknown[] = [];
   let vendedores: string[] = [];
   for (const r of rows.results) {
-    if (r.key.startsWith('feirao:v:')) { const v = parse<Record<string, unknown> | null>(r.value, null); if (v) veiculos.push(v); }
+    if (r.key.startsWith('feirao:v:')) { const v = parse<Record<string, unknown> | null>(r.value, null); if (v) veiculos.push(semFoto(v)); }
     else if (r.key === K.vendedores) vendedores = parse<string[]>(r.value, []);
   }
   // 14/12/2026: Thiago pediu para o feirão não mostrar clientes de fora (financiamentos TF de outros clientes da GG).
-  return json({ veiculos, vendedores, tf: [] });
+  const payload = { veiculos, vendedores, tf: [] };
+  const versao = createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 24);
+  if (request.headers.get('x-feirao-versao') === versao) return json({ igual: true, versao });
+  return json({ ...payload, versao });
 }
 
 export async function POST(request: Request) {
@@ -135,9 +147,15 @@ export async function POST(request: Request) {
 
   try {
     if (acao === 'salvar') {
-      const v = limpaVeiculo((body.veiculo || {}) as Record<string, unknown>);
+      const entrada = { ...((body.veiculo || {}) as Record<string, unknown>) };
+      // A tela só conhece o endereço da foto: se ela não foi trocada, mantém a foto que já está salva.
+      if (typeof entrada.foto === 'string' && entrada.foto.startsWith(FOTO_URL)) {
+        const atual = parse<Record<string, unknown> | null>(await read(K.veiculo(str(entrada.id, 24))), null);
+        entrada.foto = typeof atual?.foto === 'string' ? atual.foto : '';
+      }
+      const v = limpaVeiculo(entrada);
       await upsert(K.veiculo(String(v.id)), JSON.stringify(v));
-      return json({ veiculo: v });
+      return json({ veiculo: semFoto(v) });
     }
     if (acao === 'excluir') {
       const id = str(body.id, 24);
