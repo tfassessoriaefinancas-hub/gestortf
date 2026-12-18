@@ -34,7 +34,7 @@ export async function createSession(userId: string, request: Request, cookieName
     env.DB.prepare('DELETE FROM auth_sessions WHERE expires_at<=?').bind(now),
     env.DB.prepare('INSERT INTO auth_sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)').bind(tokenHash(token), userId, now, now + SESSION_SECONDS * 1000),
   ]);
-  (await cookies()).set(cookieName, token, { httpOnly: true, secure: Boolean(process.env.VERCEL) || new URL(request.url).protocol === 'https:', sameSite: 'lax', path: '/', maxAge: SESSION_SECONDS });
+  (await cookies()).set(cookieName, token, { httpOnly: true, secure: Boolean(process.env.VERCEL || process.env.NETLIFY) || new URL(request.url).protocol === 'https:', sameSite: 'lax', path: '/', maxAge: SESSION_SECONDS });
 }
 
 export async function ownerIdentity() {
