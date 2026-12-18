@@ -134,6 +134,8 @@ export class MongoDatabase implements ApplicationDatabase, DatabaseClient {
   private ready?: Promise<void>;
   constructor(uri = process.env.MONGODB_URI, database = process.env.MONGODB_DATABASE) {
     uri = uri?.trim();
+    // Tolera caracteres soltos digitados por engano antes do endereço (18/12/2026).
+    if (uri && uri.indexOf('mongodb') > 0 && uri.indexOf('mongodb') < 4) uri = uri.slice(uri.indexOf('mongodb'));
     if (!uri || !/^mongodb(?:\+srv)?:\/\//.test(uri)) {
       // Diagnóstico sem expor a senha: só o formato do valor configurado.
       const v = uri || '';
