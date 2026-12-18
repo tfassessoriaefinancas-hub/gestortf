@@ -6,6 +6,6 @@ export function sameOrigin(request: Request) {
     const origin=new URL(value);
     const host=request.headers.get('host') || new URL(request.url).host;
     return origin.origin===value && origin.host===host && ['http:','https:'].includes(origin.protocol)
-      && (!process.env.VERCEL || origin.protocol==='https:');
+      && (!(process.env.VERCEL || process.env.NETLIFY) || origin.protocol==='https:');
   }catch{return false;}
 }
