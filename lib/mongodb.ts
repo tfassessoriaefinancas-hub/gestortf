@@ -133,7 +133,17 @@ export class MongoDatabase implements ApplicationDatabase, DatabaseClient {
   private connected?: Promise<Db>;
   private ready?: Promise<void>;
   constructor(uri = process.env.MONGODB_URI, database = process.env.MONGODB_DATABASE) {
-    if (!uri || !/^mongodb(?:\+srv)?:\/\//.test(uri)) throw new Error('Configure MONGODB_URI para conectar ao MongoDB.');
+    uri = uri?.trim();
+    if (!uri || !/^mongodb(?:\+srv)?:\/\//.test(uri)) {
+      // Diagnóstico sem expor a senha: só o formato do valor configurado.
+      const v = uri || '';
+      console.error('MONGODB_URI fora do formato', JSON.stringify({ tamanho: v.length, inicio: v.slice(0, 4).replace(/[^a-z+:/]/gi, '*'), posicaoMongodb: v.indexOf('mongodb'), temArroba: v.includes('@'), temMenorMaior: /[<>]/.test(v) }));
+      throw new Error('Configure MONGODB_URI para conectar ao MongoDB.');
+    }
+    {
+      const m = /^mongodb(?:\+srv)?:\/\/([^:@/]*):?([^@/]*)@/.exec(uri);
+      console.info('MONGODB_URI formato', JSON.stringify({ usuario: m?.[1] || '', senhaTamanho: m?.[2]?.length ?? -1, senhaTemMenorMaior: /[<>]/.test(m?.[2] || '') }));
+    }
     this.name = mongoDatabaseName(database);
     this.client = new MongoClient(uri, { maxPoolSize: 5, minPoolSize: 0, maxIdleTimeMS: 30000, serverSelectionTimeoutMS: 15000, waitQueueTimeoutMS: 15000, promoteLongs: false, retryWrites: true });
   }
