@@ -86,3 +86,17 @@
 .tf-app.tf-clean.tf-ui-refined #tf-activity-list > article > footer button.danger { color: #b3413a !important; border-color: #e3e7ec !important; }
 .tf-app #tf-activity-list > article > footer .done { background: #f2f4f6 !important; color: #56606b !important; border-radius: 999px !important; }
 .tf-app #tf-activity-list > article.completed { opacity: .7; }
+
+/* Ajuste 19/12: ícones coloridos (fundo suave), etiqueta do tipo só em texto colorido, "Editar" em azul */
+.tf-app #tf-activity-summary > article:nth-child(1) > svg { background: #e8f0fe !important; color: #1a73e8 !important; }
+.tf-app #tf-activity-summary > article:nth-child(2) > svg { background: #fbeceb !important; color: #c0392b !important; }
+.tf-app #tf-activity-summary > article:nth-child(3) > svg { background: #e7f3ec !important; color: #2b8a5c !important; }
+.tf-app #tf-activity-list > article.type-agendamento { --act: #1a73e8; }
+.tf-app #tf-activity-list > article.type-compromisso { --act: #6d5bd0; }
+.tf-app #tf-activity-list > article.type-tarefa { --act: #1b8a7c; }
+.tf-app #tf-activity-list > article.type-lembrete { --act: #c0392b; }
+.tf-app #tf-activity-list > article > i { background: color-mix(in srgb, var(--act) 12%, #fff) !important; }
+.tf-app #tf-activity-list > article > i svg { color: var(--act) !important; }
+.tf-app #tf-activity-list > article > div small { color: var(--act) !important; }
+.tf-app #tf-activity-list > article > footer button:nth-child(2):not(.danger),
+.tf-app.tf-clean.tf-ui-refined #tf-activity-list > article > footer button:nth-child(2):not(.danger) { color: #1a73e8 !important; }
