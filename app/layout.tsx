@@ -25,6 +25,7 @@ import './access-panel.css';
 import './vertix-theme.css';
 import './due-notices.css';
 import './simulador.css';
+import './agenda-calm.css';
 
 const manrope = localFont({
   variable: '--font-ui',

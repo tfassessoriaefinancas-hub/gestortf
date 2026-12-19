@@ -1,0 +1,88 @@
+/* Compromissos e negócios: visual sóbrio (branco, cinza suave e um único destaque).
+   Cor só onde avisa algo: vermelho discreto para atrasado. Carregado por último. */
+.tf-app #tf-activity-summary { gap: 12px !important; margin-bottom: 18px !important; }
+.tf-app #tf-activity-summary > article,
+.tf-app.tf-clean.tf-ui-refined #tf-activity-summary > article:nth-child(n) {
+  background: #fff !important; background-image: none !important;
+  border: 1px solid #e8ebef !important; border-radius: 16px !important; box-shadow: none !important;
+  padding: 16px 18px !important;
+}
+.tf-app #tf-activity-summary > article > svg,
+.tf-app #tf-activity-summary > article:nth-child(n) > svg {
+  width: 36px !important; height: 36px !important; padding: 8px !important; border-radius: 10px !important;
+  background: #f2f4f6 !important; color: #6b7681 !important;
+}
+.tf-app #tf-activity-summary small { color: #8a94a0 !important; font-size: 10.5px !important; font-weight: 700 !important; letter-spacing: .07em !important; }
+.tf-app #tf-activity-summary b { color: #1f2a35 !important; font-size: 24px !important; font-weight: 750 !important; }
+.tf-app #tf-activity-summary > article:nth-child(2).has-items b { color: #b3413a !important; }
+
+/* Filtros: controle segmentado neutro */
+.tf-app #tf-activity-filters,
+.tf-app.tf-clean.tf-ui-refined #tf-activity-filters {
+  display: inline-flex !important; gap: 2px !important; padding: 3px !important; margin: 0 0 14px !important;
+  background: #eceff2 !important; border-radius: 999px !important;
+}
+.tf-app #tf-activity-filters button,
+.tf-app.tf-clean.tf-ui-refined #tf-activity-filters button {
+  min-height: 32px !important; padding: 0 16px !important; border: 0 !important; border-radius: 999px !important;
+  background: transparent !important; color: #6b7681 !important; font-size: 12.5px !important; font-weight: 700 !important; box-shadow: none !important;
+}
+.tf-app #tf-activity-filters button.active,
+.tf-app.tf-clean.tf-ui-refined #tf-activity-filters button.active {
+  background: #fff !important; color: #1f2a35 !important; box-shadow: 0 1px 2px rgba(31, 42, 53, .12) !important;
+}
+
+/* Cartão da atividade: branco, sem degradê nem faixa colorida */
+.tf-app #tf-activity-list > article,
+.tf-app.tf-clean.tf-ui-refined #tf-activity-list > article {
+  --act: #6b7681;
+  background: #fff !important; background-image: none !important;
+  border: 1px solid #e8ebef !important; border-left: 1px solid #e8ebef !important;
+  border-radius: 16px !important; box-shadow: none !important; padding: 16px 18px !important;
+  position: relative; overflow: hidden;
+}
+.tf-app #tf-activity-list > article::before,
+.tf-app #tf-activity-list > article::after { content: none !important; display: none !important; }
+.tf-app #tf-activity-list > article.overdue { box-shadow: inset 3px 0 0 #d9776f !important; }
+.tf-app #tf-activity-list > article > i {
+  width: 38px !important; height: 38px !important; border-radius: 10px !important;
+  background: #f2f4f6 !important; background-image: none !important; box-shadow: none !important;
+}
+.tf-app #tf-activity-list > article > i svg { width: 18px !important; height: 18px !important; color: #6b7681 !important; }
+.tf-app #tf-activity-list > article > div small {
+  display: block !important; padding: 0 !important; width: auto !important; background: transparent !important; background-image: none !important;
+  color: #8a94a0 !important; font-size: 10.5px !important; font-weight: 700 !important; letter-spacing: .07em !important;
+}
+.tf-app #tf-activity-list > article > div h3 { margin: 4px 0 2px !important; color: #1f2a35 !important; font-size: 15.5px !important; font-weight: 750 !important; }
+.tf-app #tf-activity-list > article > div b { color: #56606b !important; font-size: 13px !important; font-weight: 600 !important; }
+.tf-app #tf-activity-list > article > div p { color: #6b7681 !important; font-size: 13px !important; }
+
+/* Data: sem caixa, texto simples; atrasado só em vermelho suave */
+.tf-app #tf-activity-list > article > time {
+  background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
+}
+.tf-app #tf-activity-list > article > time b,
+.tf-app #tf-activity-list > article.overdue > time b { color: #1f2a35 !important; font-size: 13px !important; font-weight: 700 !important; }
+.tf-app #tf-activity-list > article > time span { color: #6b7681 !important; font-size: 12.5px !important; font-weight: 600 !important; }
+.tf-app #tf-activity-list > article > time em {
+  margin-top: 4px !important; padding: 2px 8px !important; border-radius: 999px !important;
+  background: #fbeceb !important; color: #b3413a !important; font-size: 10px !important; font-weight: 750 !important; letter-spacing: .06em !important;
+}
+
+/* Botões: discretos, só o Concluir com o verde do sistema em contorno */
+.tf-app #tf-activity-list > article > footer { gap: 6px !important; margin-top: 4px !important; }
+.tf-app #tf-activity-list > article > footer button,
+.tf-app.tf-clean.tf-ui-refined #tf-activity-list > article > footer button {
+  min-height: 32px !important; padding: 0 14px !important; border-radius: 999px !important;
+  background: #fff !important; background-image: none !important; border: 1px solid #e3e7ec !important;
+  color: #3d4a57 !important; font-size: 12.5px !important; font-weight: 700 !important; box-shadow: none !important;
+}
+.tf-app #tf-activity-list > article > footer button:first-child:not(.danger),
+.tf-app.tf-clean.tf-ui-refined #tf-activity-list > article > footer button:first-child:not(.danger) {
+  background: #fff !important; border-color: #bfdccb !important; color: #2b8a5c !important;
+}
+.tf-app #tf-activity-list > article > footer button:hover { background: #f6f7f9 !important; }
+.tf-app #tf-activity-list > article > footer button.danger,
+.tf-app.tf-clean.tf-ui-refined #tf-activity-list > article > footer button.danger { color: #b3413a !important; border-color: #e3e7ec !important; }
+.tf-app #tf-activity-list > article > footer .done { background: #f2f4f6 !important; color: #56606b !important; border-radius: 999px !important; }
+.tf-app #tf-activity-list > article.completed { opacity: .7; }
