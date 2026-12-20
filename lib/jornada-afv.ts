@@ -15,10 +15,10 @@ export const JORNADA_PHASES: JornadaPhase[] = [
     id: 'f1', short: 'Fase 1', name: 'Fundação', title: 'FASE 1 — FUNDAÇÃO E ESTRUTURAÇÃO', month: '1º MÊS',
     sections: [
       { title: 'Virada de chave', tasks: [
-        // Na planilha original estas três linhas estão em branco: ficam livres para você escrever.
-        t('f1', 1, '', '', 0, true),
-        t('f1', 2, '', '', 0, true),
-        t('f1', 3, '', '', 0, true),
+        // Na planilha original estas três linhas estão em branco; preenchidas com as 3 aulas do Módulo 1 (mentalidade).
+        t('f1', 1, 'De empregada a empresária', 'Módulo 1 · Aula 1.1: identificar seus bloqueios (vender tempo, pedir permissão, cobrar barato, atender todo mundo) e trocar pela postura de empresária', 0),
+        t('f1', 2, 'Vencer a síndrome da impostora', 'Módulo 1 · Aula 1.2: fazer o autodiagnóstico de conhecimento e habilidade e definir o que estudar primeiro', 0),
+        t('f1', 3, 'Precificar sem medo', 'Módulo 1 · Aula 1.3: definir o preço inicial, medir o tempo de cada cliente e montar a escada de preço de 3 em 3 clientes', 0),
       ] },
       { title: 'Estruturação do negócio — Apresentação', tasks: [
         t('f1', 4, 'Definir Cliente Ideal', 'Descrever perfil do cliente ideal (nicho, faturamento, dores) usando Canvas de Negócios', 1),

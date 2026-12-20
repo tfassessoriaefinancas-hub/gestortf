@@ -14,7 +14,7 @@ const pct = (done: number, total: number) => total ? Math.round((done / total) *
 const phaseTasks = (phase: JornadaPhase) => phase.sections.flatMap(section => section.tasks);
 const phaseStatus = (done: number, total: number) => total && done === total ? 'Completo' : done > 0 ? 'Em Progresso' : 'Não Iniciado';
 
-function dueOf(task: JornadaTask, start?: string) { return start && !task.blank ? addDays(start, task.day) : ''; }
+function dueOf(task: JornadaTask, start?: string) { return start && !task.blank && task.day > 0 ? addDays(start, task.day) : ''; }
 function deadline(status: JornadaStatus, due: string): 'concluida' | 'atrasada' | 'noprazo' | '' {
   if (status === 'Concluída') return 'concluida';
   if (!due) return '';
@@ -205,8 +205,8 @@ export default function JornadaAfv() {
                     ? <input className="tf-jornada-details-input" value={saved.details || ''} placeholder="Detalhes (opcional)" maxLength={600} onChange={e => setTask(task.id, { details: e.target.value })} />
                     : <p>{task.details}</p>}
                   <div className="tf-jornada-meta">
-                    {!task.blank && <span className="tf-jornada-chip">Dia {task.day}</span>}
-                    <span className="tf-jornada-chip"><CalendarDays aria-hidden="true" />{due ? br(due) : 'Sem data'}</span>
+                    {!task.blank && task.day > 0 && <span className="tf-jornada-chip">Dia {task.day}</span>}
+                    {due ? <span className="tf-jornada-chip"><CalendarDays aria-hidden="true" />{br(due)}</span> : task.day > 0 ? <span className="tf-jornada-chip"><CalendarDays aria-hidden="true" />Sem data</span> : <span className="tf-jornada-chip">Mentalidade</span>}
                     {dl === 'concluida' ? <span className="tf-jornada-due is-done"><CheckCircle2 aria-hidden="true" />Concluída{saved.doneAt ? ` em ${br(saved.doneAt)}` : ''}</span> : dl === 'atrasada' ? <span className="tf-jornada-due is-late">⚠ Atrasada</span> : dl === 'noprazo' ? <span className="tf-jornada-due is-ok">✔ No prazo</span> : null}
                     <button type="button" className={`tf-jornada-notes-toggle${saved.note ? ' has-note' : ''}`} aria-expanded={notesOpen} onClick={() => setOpenNotes(current => ({ ...current, [task.id]: !notesOpen }))}><NotebookPen aria-hidden="true" />{saved.note ? 'Ver anotação' : 'Anotar'}</button>
                   </div>
