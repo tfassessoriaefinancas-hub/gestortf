@@ -23,6 +23,7 @@ import { kanbanImagery, kanbanPhotoAssignments } from "../lib/kanban-imagery";
 import { moduleBackgrounds } from "./module-appearance";
 import Carteira from "./carteira";
 import SimuladorPanel from "./simulador";
+import JornadaAfv from "./jornada-afv";
 import { prefetchHistory } from "@/lib/carteira-history-cache";
 import {
   House,
@@ -72,6 +73,7 @@ import {
   ContactRound,
   Pencil,
   Ellipsis,
+  Route,
   type LucideIcon,
 } from "lucide-react";
 
@@ -93,6 +95,7 @@ type View =
   | "carteira"
   | "calculadora"
   | "simulador"
+  | "jornada"
   | "usuarios";
 type Client = {
   id: number;
@@ -556,6 +559,7 @@ const menu: [View, LucideIcon, string][] = [
   ["relatorios", ChartSpline, "Relatórios"],
   ["servicos", BriefcaseBusiness, "Serviços"],
   ["posvenda", MessageCircle, "Pós-venda"],
+  ["jornada", Route, "Jornada AFV"],
 ];
 
 export default function Dashboard({
@@ -767,7 +771,7 @@ export default function Dashboard({
       <section className="tf-main">
         <header className="tf-top">
           <button type="button" className="tf-launcher-home" aria-label="Voltar à central de módulos" onClick={()=>{setView("inicio");setMobileMenu(false)}}><i className="tf-header-logo"><img src="/tf-emblem.png" alt="" width={418} height={429}/></i><span className="tf-brand-name"><b>Gestão TF</b><small>Assessoria &amp; Finanças</small></span></button>
-          <nav className="tf-vx-nav" aria-label="Módulos principais">{([["inicio","Início"],["atendimento","Atendimento"],["carteira","Carteira"],["clientes","Clientes"],["producao","Produção"],["financeiro","Financeiro"],["compromissos","Agenda"]] as [View,string][]).filter(([id])=>id==="inicio"||can(id)).map(([id,label])=><button key={id} type="button" className={view===id?"is-active":undefined} aria-current={view===id?"page":undefined} onClick={()=>{setView(id);setMobileMenu(false);window.scrollTo(0,0)}}>{label}</button>)}</nav>
+          <nav className="tf-vx-nav" aria-label="Módulos principais">{([["inicio","Início"],["atendimento","Atendimento"],["carteira","Carteira"],["clientes","Clientes"],["producao","Produção"],["financeiro","Financeiro"],["compromissos","Agenda"],["jornada","Jornada AFV"]] as [View,string][]).filter(([id])=>id==="inicio"||(id==="jornada"?user.role==="admin":can(id))).map(([id,label])=><button key={id} type="button" className={view===id?"is-active":undefined} aria-current={view===id?"page":undefined} onClick={()=>{setView(id);setMobileMenu(false);window.scrollTo(0,0)}}>{label}</button>)}</nav>
           <label>
             <Search />
             <input
@@ -826,6 +830,7 @@ export default function Dashboard({
           {view === "carteira" && <Carteira clients={allClients} operations={allOps} isAdmin={user.role==="admin"} cacheKey={user.email||"tf"} openKanban={()=>{setView("atendimento");window.scrollTo(0,0)}} openClient={(client)=>setSelected(allClients.find(item=>item.id===client.id)||null)} onDataChanged={refreshData} />}{" "}
           {view === "compromissos" && <Commitments activities={activities} setActivities={setActivities} clients={allClients} />}{" "}
           {view === "calculadora" && <section className="sm-calc sm-calc-painel"><FinancialCalculator tema="simulador" /></section>}{" "}
+          {view === "jornada" && user.role==="admin" && <JornadaAfv />}{" "}
           {finToast&&<div className="tf-fin-toast" role="status"><img src="/tf-emblem.png" alt=""/><span><b>{(finToast as Deal&{modalidade?:string}).modalidade==="refinanciamento"?"Nova proposta de refinanciamento":"Nova proposta de financiamento"}</b><small>{finToast.name}{(finToast as Deal&{vendedor?:string}).vendedor?` · ${(finToast as Deal&{vendedor?:string}).vendedor}`:""}</small></span><button type="button" onClick={()=>{setFinToast(null);setView("atendimento");window.scrollTo(0,0)}}>Ver</button><button type="button" aria-label="Fechar aviso" onClick={()=>setFinToast(null)}>×</button></div>}
           {view === "simulador" && <SimuladorPanel admin={user.role==="admin"} nome={user.name||""} />}{" "}
           {view === "atendimento" && (
