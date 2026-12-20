@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Check, CheckCircle2, ChevronRight, CircleDashed, Clock3, Flag, NotebookPen, Route, TriangleAlert } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, CheckCircle2, ChevronRight, CircleDashed, Clock3, Flag, ListChecks, NotebookPen, Sparkles, Target, TriangleAlert } from 'lucide-react';
 import { JORNADA_PHASES, JORNADA_STATUSES, emptyJornada, type JornadaPhase, type JornadaState, type JornadaStatus, type JornadaTask, type JornadaTaskState } from '../lib/jornada-afv';
 import './jornada-afv.css';
 
@@ -27,6 +27,7 @@ export default function JornadaAfv() {
   const [tab, setTab] = useState<Tab>('painel');
   const [save, setSave] = useState<SaveState>('idle');
   const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
+  const [filter, setFilter] = useState<'todas' | 'pendentes' | 'concluidas'>('todas');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(state);
 
@@ -71,65 +72,87 @@ export default function JornadaAfv() {
   const total = summary.reduce((s, x) => s + x.total, 0), done = summary.reduce((s, x) => s + x.done, 0), doing = summary.reduce((s, x) => s + x.doing, 0), late = summary.reduce((s, x) => s + x.late, 0);
   const overall = pct(done, total);
 
+  // Próxima tarefa: a primeira não concluída, na ordem das fases.
+  const next = (() => {
+    for (const phase of JORNADA_PHASES) for (const task of phaseTasks(phase)) {
+      const st = state.tasks[task.id]?.status || 'A Fazer';
+      if (st !== 'Concluída' && (!task.blank || state.tasks[task.id]?.title)) return { phase, task, status: st, due: dueOf(task, state.starts[phase.id]) };
+    }
+    return null;
+  })();
+  const go = (id: Tab) => { setTab(id); window.scrollTo(0, 0); };
+  const titleOf = (task: JornadaTask) => task.blank ? (state.tasks[task.id]?.title || `Tarefa ${task.n} (a definir)`) : task.title;
+
   return <section className="tf-jornada" aria-busy={!loaded}>
-    <header className="tf-jornada-head">
-      <div>
-        <small>FORMAÇÃO AFV DO ZERO · VALÉRIA FERNANDES</small>
-        <h1>Jornada AFV — Plano prático</h1>
-        <p>Checklist de acompanhamento em 3 fases. Defina a data de início, marque o status de cada tarefa e anote o que fez.</p>
+    <header className="tf-jornada-hero">
+      <div className="tf-jornada-hero-text">
+        <span className="tf-jornada-kicker"><Sparkles aria-hidden="true" />Formação AFV do Zero · Valéria Fernandes</span>
+        <h1>Jornada AFV</h1>
+        <p>Plano prático em 3 fases.</p>
+        <div className="tf-jornada-hero-stats">
+          <span><b>{done}</b> de {total} concluídas</span>
+          <span><Clock3 aria-hidden="true" /><b>{doing}</b> em andamento</span>
+          <span className={late ? 'is-late' : undefined}><TriangleAlert aria-hidden="true" /><b>{late}</b> {late === 1 ? 'atrasada' : 'atrasadas'}</span>
+        </div>
       </div>
-      <span className={`tf-jornada-save is-${save}`} role="status">{save === 'saving' ? 'Salvando…' : save === 'saved' ? 'Tudo salvo' : save === 'error' ? 'Não foi possível salvar' : loaded ? 'Pronto' : 'Carregando…'}</span>
+      <div className="tf-jornada-ring" style={{ ['--p' as string]: `${overall}%` }}><b>{overall}<small>%</small></b><span>da jornada</span></div>
+      <img className="tf-jornada-figure" src="/module-figures/jornada.webp" alt="" aria-hidden="true" decoding="async" />
+      <span className={`tf-jornada-save is-${save}`} role="status">{save === 'saving' ? 'Salvando…' : save === 'saved' ? <><Check aria-hidden="true" />Salvo</> : save === 'error' ? 'Não foi possível salvar' : loaded ? 'Pronto' : 'Carregando…'}</span>
     </header>
 
     <nav className="tf-jornada-tabs" role="tablist" aria-label="Painel e fases">
-      {([['painel', 'Painel'], ...JORNADA_PHASES.map(phase => [phase.id, `${phase.short} · ${phase.name}`])] as [Tab, string][]).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-active' : undefined} onClick={() => { setTab(id); window.scrollTo(0, 0); }}>{label}</button>)}
+      <button type="button" role="tab" aria-selected={tab === 'painel'} className={tab === 'painel' ? 'is-active' : undefined} onClick={() => go('painel')}><Target aria-hidden="true" /><span>Painel</span></button>
+      {summary.map(({ phase, done: d, total: t }, index) => <button key={phase.id} type="button" role="tab" aria-selected={tab === phase.id} className={`${tab === phase.id ? 'is-active ' : ''}tone-${index}`} onClick={() => go(phase.id)}><i>{index + 1}</i><span>{phase.name}</span><small>{d}/{t}</small></button>)}
     </nav>
 
     {tab === 'painel' && <div className="tf-jornada-panel">
-      <article className="tf-jornada-overall">
-        <div className="tf-jornada-ring" style={{ ['--p' as string]: `${overall}%` }}><b>{overall}%</b><small>concluído</small></div>
-        <div className="tf-jornada-overall-text">
-          <small>TOTAL GERAL</small>
-          <h2>{done} de {total} tarefas concluídas</h2>
-          <ul>
-            <li><Clock3 aria-hidden="true" />{doing} em andamento</li>
-            <li className={late ? 'is-late' : undefined}><TriangleAlert aria-hidden="true" />{late} {late === 1 ? 'atrasada' : 'atrasadas'}</li>
-          </ul>
-        </div>
-      </article>
+      {next && <button type="button" className="tf-jornada-next" onClick={() => go(next.phase.id)}>
+        <span className="tf-jornada-next-icon"><ListChecks aria-hidden="true" /></span>
+        <span className="tf-jornada-next-text"><small>PRÓXIMO PASSO · {next.phase.short.toUpperCase()}</small><b>{titleOf(next.task)}</b><em>{next.due ? `Previsto para ${br(next.due)}` : 'Defina a data de início da fase para ver o prazo'}{next.status === 'Em Andamento' ? ' · em andamento' : ''}</em></span>
+        <ArrowRight aria-hidden="true" />
+      </button>}
 
-      <div className="tf-jornada-phases">
-        {summary.map(({ phase, total: t, done: d, late: l }, index) => {
+      <ol className="tf-jornada-steps">
+        {summary.map(({ phase, total: t, done: d, late: l, doing: g }, index) => {
           const p = pct(d, t), status = phaseStatus(d, t);
-          return <article key={phase.id} className={`tf-jornada-phase tone-${index}`}>
-            <header><span>{phase.short}</span><em className={`st-${status === 'Completo' ? 'done' : status === 'Em Progresso' ? 'doing' : 'todo'}`}>{status === 'Completo' ? '✅ Completo' : status === 'Em Progresso' ? '🔄 Em Progresso' : '⬜ Não Iniciado'}</em></header>
-            <h3>{phase.name}</h3>
-            <small>{phase.title.replace(/^FASE \d — /, '')} · {phase.month}</small>
-            <label className="tf-jornada-date"><CalendarDays aria-hidden="true" /><span>Data de início</span><input type="date" value={state.starts[phase.id] || ''} onChange={e => setStart(phase.id, e.target.value)} /></label>
-            <div className="tf-jornada-bar" aria-label={`${p}% concluído`}><i style={{ width: `${p}%` }} /></div>
-            <footer><b>{d}/{t}</b><span>concluídas · {p}%</span>{l > 0 && <em className="is-late">{l} atrasada{l === 1 ? '' : 's'}</em>}<button type="button" onClick={() => { setTab(phase.id); window.scrollTo(0, 0); }}>Abrir fase<ChevronRight aria-hidden="true" /></button></footer>
-          </article>;
+          const tone = status === 'Completo' ? 'done' : status === 'Em Progresso' ? 'doing' : 'todo';
+          return <li key={phase.id} className={`tf-jornada-step tone-${index} st-${tone}`}>
+            <div className="tf-jornada-step-top">
+              <i>{status === 'Completo' ? <Check aria-hidden="true" /> : index + 1}</i>
+              <div><small>{phase.short} · {phase.month}</small><h3>{phase.name}</h3></div>
+              <em>{status === 'Completo' ? 'Completo' : status === 'Em Progresso' ? 'Em progresso' : 'Não iniciado'}</em>
+            </div>
+            <p>{phase.title.replace(/^FASE \d — /, '').toLowerCase().replace(/^./, c => c.toUpperCase())}</p>
+            <div className="tf-jornada-step-progress"><div className="tf-jornada-bar"><i style={{ width: `${p}%` }} /></div><b>{p}%</b></div>
+            <ul className="tf-jornada-step-meta">
+              <li><b>{d}/{t}</b> concluídas</li>
+              {g > 0 && <li>{g} em andamento</li>}
+              {l > 0 && <li className="is-late">{l} atrasada{l === 1 ? '' : 's'}</li>}
+            </ul>
+            <label className="tf-jornada-date"><CalendarDays aria-hidden="true" /><span>Início</span><input type="date" value={state.starts[phase.id] || ''} onChange={e => setStart(phase.id, e.target.value)} /></label>
+            <button type="button" className="tf-jornada-open" onClick={() => go(phase.id)}>Abrir {phase.short.toLowerCase()}<ChevronRight aria-hidden="true" /></button>
+          </li>;
         })}
-      </div>
+      </ol>
 
       <div className="tf-jornada-help">
         <article>
           <h3><NotebookPen aria-hidden="true" />Como usar</h3>
           <ol>
-            <li>Preencha a <b>data de início</b> de cada fase nos cartões acima.</li>
-            <li>As datas de cada tarefa são calculadas automaticamente em cada fase.</li>
-            <li>Em cada fase, atualize o <b>status</b>: A Fazer → Em Andamento → Concluída.</li>
-            <li>O <b>prazo</b> mostra automaticamente se está dentro ou fora do previsto.</li>
-            <li>Volte a este Painel para ver seu progresso geral a qualquer momento.</li>
+            <li><span>1</span>Preencha a <b>data de início</b> de cada fase.</li>
+            <li><span>2</span>As datas de cada tarefa são calculadas automaticamente.</li>
+            <li><span>3</span>Atualize o <b>status</b>: A Fazer → Em Andamento → Concluída.</li>
+            <li><span>4</span>O <b>prazo</b> mostra se está dentro ou fora do previsto.</li>
+            <li><span>5</span>Volte a este Painel para ver seu progresso geral.</li>
           </ol>
         </article>
         <article>
-          <h3><Flag aria-hidden="true" />Legenda de status</h3>
+          <h3><Flag aria-hidden="true" />Legenda</h3>
           <dl>
             <div><dt><span className="tf-jornada-pill st-todo">A Fazer</span></dt><dd>Tarefa ainda não iniciada</dd></div>
             <div><dt><span className="tf-jornada-pill st-doing">Em Andamento</span></dt><dd>Tarefa em progresso</dd></div>
             <div><dt><span className="tf-jornada-pill st-done">Concluída</span></dt><dd>Tarefa finalizada</dd></div>
-            <div><dt><span className="tf-jornada-due is-ok">✔ No Prazo</span></dt><dd>Dentro do prazo previsto</dd></div>
+            <div><dt><span className="tf-jornada-due is-ok">✔ No prazo</span></dt><dd>Dentro do prazo previsto</dd></div>
             <div><dt><span className="tf-jornada-due is-late">⚠ Atrasada</span></dt><dd>Passou da data prevista</dd></div>
           </dl>
         </article>
@@ -141,40 +164,63 @@ export default function JornadaAfv() {
       const index = JORNADA_PHASES.indexOf(phase);
       const start = state.starts[phase.id];
       const p = pct(info.done, info.total);
+      const nextPhase = JORNADA_PHASES[index + 1];
       return <div key={phase.id} className={`tf-jornada-phase-view tone-${index}`}>
         <article className="tf-jornada-phase-top">
-          <div><small>{phase.month}</small><h2>{phase.title}</h2><p>Atualize o status conforme avança. A coluna prazo é automática.</p></div>
-          <label className="tf-jornada-date"><CalendarDays aria-hidden="true" /><span>Data de início desta fase</span><input type="date" value={start || ''} onChange={e => setStart(phase.id, e.target.value)} /></label>
-          <div className="tf-jornada-phase-progress"><b>{info.done}/{info.total}</b><span>concluídas · {p}%</span><div className="tf-jornada-bar"><i style={{ width: `${p}%` }} /></div></div>
+          <div className="tf-jornada-phase-title"><i>{index + 1}</i><div><small>{phase.short} · {phase.month}</small><h2>{phase.name}</h2><p>{phase.title.replace(/^FASE \d — /, '').toLowerCase().replace(/^./, c => c.toUpperCase())}</p></div></div>
+          <div className="tf-jornada-phase-side">
+            <label className="tf-jornada-date"><CalendarDays aria-hidden="true" /><span>Início da fase</span><input type="date" value={start || ''} onChange={e => setStart(phase.id, e.target.value)} /></label>
+            <div className="tf-jornada-phase-progress"><span><b>{info.done}</b>/{info.total} concluídas</span><b>{p}%</b><div className="tf-jornada-bar"><i style={{ width: `${p}%` }} /></div></div>
+          </div>
         </article>
-        {!start && <p className="tf-jornada-hint"><Route aria-hidden="true" />Preencha a data de início para o sistema calcular a data prevista e o prazo de cada tarefa.</p>}
+        {!start && <p className="tf-jornada-hint"><CalendarDays aria-hidden="true" />Preencha o início da fase para o sistema calcular a data prevista e o prazo de cada tarefa.</p>}
 
-        {phase.sections.map(section => <section key={section.title} className="tf-jornada-section">
-          <h3>{section.title}</h3>
-          <div className="tf-jornada-cols" aria-hidden="true"><span>#</span><span>Tarefa</span><span>Dia</span><span>Data prevista</span><span>Status</span><span>Prazo</span></div>
-          {section.tasks.map(task => {
-            const saved = state.tasks[task.id] || {};
-            const status = saved.status || 'A Fazer';
-            const due = dueOf(task, start);
-            const dl = deadline(status, due);
-            const notesOpen = openNotes[task.id] ?? Boolean(saved.note);
-            return <article key={task.id} className={`tf-jornada-task st-${status === 'Concluída' ? 'done' : status === 'Em Andamento' ? 'doing' : 'todo'}`}>
-              <button type="button" className="tf-jornada-check" aria-label={status === 'Concluída' ? 'Marcar como a fazer' : 'Marcar como concluída'} aria-pressed={status === 'Concluída'} onClick={() => setTask(task.id, { status: status === 'Concluída' ? 'A Fazer' : 'Concluída' })}>{status === 'Concluída' ? <Check aria-hidden="true" /> : status === 'Em Andamento' ? <CircleDashed aria-hidden="true" /> : null}</button>
-              <span className="tf-jornada-n">{task.n}</span>
-              <div className="tf-jornada-body">
-                {task.blank
-                  ? <><input className="tf-jornada-title-input" value={saved.title || ''} placeholder="Escreva aqui a tarefa (linha em branco na planilha)" maxLength={200} onChange={e => setTask(task.id, { title: e.target.value })} /><input className="tf-jornada-details-input" value={saved.details || ''} placeholder="Detalhes (opcional)" maxLength={600} onChange={e => setTask(task.id, { details: e.target.value })} /></>
-                  : <><b>{task.title}</b><p>{task.details}</p></>}
-                <button type="button" className="tf-jornada-notes-toggle" onClick={() => setOpenNotes(current => ({ ...current, [task.id]: !notesOpen }))}><NotebookPen aria-hidden="true" />{saved.note ? 'Anotações' : 'Escrever anotação'}</button>
-                {notesOpen && <textarea className="tf-jornada-notes" value={saved.note || ''} placeholder="O que você fez, links, ideias, próximos passos…" maxLength={4000} rows={3} onChange={e => setTask(task.id, { note: e.target.value })} />}
-              </div>
-              <span className="tf-jornada-cell c-dia"><small>Dia</small>{task.blank ? '—' : task.day}</span>
-              <span className="tf-jornada-cell c-data"><small>Data prevista</small>{due ? br(due) : '—'}</span>
-              <label className="tf-jornada-cell c-status tf-jornada-status"><small>Status</small><select value={status} onChange={e => setTask(task.id, { status: e.target.value as JornadaStatus })}>{JORNADA_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}</select></label>
-              <span className="tf-jornada-cell c-prazo"><small>Prazo</small>{dl === 'concluida' ? <span className="tf-jornada-due is-done"><CheckCircle2 aria-hidden="true" />Concluída{saved.doneAt ? ` em ${br(saved.doneAt)}` : ''}</span> : dl === 'atrasada' ? <span className="tf-jornada-due is-late">⚠ Atrasada</span> : dl === 'noprazo' ? <span className="tf-jornada-due is-ok">✔ No Prazo</span> : <span className="tf-jornada-due">—</span>}</span>
-            </article>;
-          })}
-        </section>)}
+        <div className="tf-jornada-filter" role="group" aria-label="Filtrar tarefas">
+          {([['todas', 'Todas'], ['pendentes', 'Pendentes'], ['concluidas', 'Concluídas']] as const).map(([id, label]) => <button key={id} type="button" aria-pressed={filter === id} className={filter === id ? 'is-active' : undefined} onClick={() => setFilter(id)}>{label}</button>)}
+        </div>
+
+        {phase.sections.map(section => {
+          const visible = section.tasks.filter(task => { const st = state.tasks[task.id]?.status || 'A Fazer'; return filter === 'todas' || (filter === 'concluidas' ? st === 'Concluída' : st !== 'Concluída'); });
+          if (!visible.length) return null;
+          const sDone = section.tasks.filter(task => state.tasks[task.id]?.status === 'Concluída').length;
+          return <section key={section.title} className="tf-jornada-section">
+            <header><h3>{section.title}</h3><span>{sDone}/{section.tasks.length}</span></header>
+            {visible.map(task => {
+              const saved = state.tasks[task.id] || {};
+              const status = saved.status || 'A Fazer';
+              const due = dueOf(task, start);
+              const dl = deadline(status, due);
+              const notesOpen = openNotes[task.id] ?? false;
+              const st = status === 'Concluída' ? 'done' : status === 'Em Andamento' ? 'doing' : 'todo';
+              return <article key={task.id} className={`tf-jornada-task st-${st}`}>
+                <button type="button" className="tf-jornada-check" aria-label={status === 'Concluída' ? 'Marcar como a fazer' : 'Marcar como concluída'} aria-pressed={status === 'Concluída'} onClick={() => setTask(task.id, { status: status === 'Concluída' ? 'A Fazer' : 'Concluída' })}>{status === 'Concluída' ? <Check aria-hidden="true" /> : status === 'Em Andamento' ? <CircleDashed aria-hidden="true" /> : null}</button>
+                <div className="tf-jornada-body">
+                  <div className="tf-jornada-title-row">
+                    <span className="tf-jornada-n">{String(task.n).padStart(2, '0')}</span>
+                    {task.blank
+                      ? <input className="tf-jornada-title-input" value={saved.title || ''} placeholder="Escreva a tarefa (linha em branco na planilha)" maxLength={200} onChange={e => setTask(task.id, { title: e.target.value })} />
+                      : <b>{task.title}</b>}
+                  </div>
+                  {task.blank
+                    ? <input className="tf-jornada-details-input" value={saved.details || ''} placeholder="Detalhes (opcional)" maxLength={600} onChange={e => setTask(task.id, { details: e.target.value })} />
+                    : <p>{task.details}</p>}
+                  <div className="tf-jornada-meta">
+                    {!task.blank && <span className="tf-jornada-chip">Dia {task.day}</span>}
+                    <span className="tf-jornada-chip"><CalendarDays aria-hidden="true" />{due ? br(due) : 'Sem data'}</span>
+                    {dl === 'concluida' ? <span className="tf-jornada-due is-done"><CheckCircle2 aria-hidden="true" />Concluída{saved.doneAt ? ` em ${br(saved.doneAt)}` : ''}</span> : dl === 'atrasada' ? <span className="tf-jornada-due is-late">⚠ Atrasada</span> : dl === 'noprazo' ? <span className="tf-jornada-due is-ok">✔ No prazo</span> : null}
+                    <button type="button" className={`tf-jornada-notes-toggle${saved.note ? ' has-note' : ''}`} aria-expanded={notesOpen} onClick={() => setOpenNotes(current => ({ ...current, [task.id]: !notesOpen }))}><NotebookPen aria-hidden="true" />{saved.note ? 'Ver anotação' : 'Anotar'}</button>
+                  </div>
+                  {notesOpen && <textarea className="tf-jornada-notes" autoFocus={!saved.note} value={saved.note || ''} placeholder="O que você fez, links, ideias, próximos passos…" maxLength={4000} rows={3} onChange={e => setTask(task.id, { note: e.target.value })} />}
+                  {!notesOpen && saved.note && <p className="tf-jornada-note-preview">{saved.note}</p>}
+                </div>
+                <div className="tf-jornada-seg" role="group" aria-label="Status da tarefa">
+                  {JORNADA_STATUSES.map(option => <button key={option} type="button" aria-pressed={status === option} className={status === option ? `is-active st-${option === 'Concluída' ? 'done' : option === 'Em Andamento' ? 'doing' : 'todo'}` : undefined} onClick={() => setTask(task.id, { status: option })}>{option === 'Em Andamento' ? 'Andamento' : option}</button>)}
+                </div>
+              </article>;
+            })}
+          </section>;
+        })}
+        {nextPhase && <button type="button" className="tf-jornada-next tf-jornada-next-phase" onClick={() => go(nextPhase.id)}><span className="tf-jornada-next-text"><small>A SEGUIR</small><b>{nextPhase.short} · {nextPhase.name}</b></span><ArrowRight aria-hidden="true" /></button>}
       </div>;
     })}
   </section>;

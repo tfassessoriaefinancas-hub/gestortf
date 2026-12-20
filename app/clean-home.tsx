@@ -27,7 +27,7 @@ const descriptions: Record<string, string> = {
   bancos: 'Bancos, financeiras e acessos às plataformas.',
   calculadora: 'Simulação de parcelas, prazos e taxas.',
   usuarios: 'Equipe, parceiros e permissões de acesso.',
-  jornada: 'Plano prático da Formação AFV em 3 fases.',
+  jornada: 'Plano prático em 3 fases.',
 };
 const groups: { title: string; ids: string[] }[] = [
   { title: 'Atendimento e relacionamento', ids: ['atendimento', 'carteira', 'clientes', 'posvenda', 'compromissos'] },
@@ -35,7 +35,7 @@ const groups: { title: string; ids: string[] }[] = [
   { title: 'Ferramentas do escritório', ids: ['bancos', 'calculadora', 'notas', 'servicos', 'usuarios'] },
   { title: 'Desenvolvimento', ids: ['jornada'] },
 ];
-const portraitIds = new Set(['atendimento','carteira','clientes','posvenda','compromissos','numeros','producao','financeiro','relatorios','parceiros','bancos','calculadora','notas','servicos','usuarios']);
+const portraitIds = new Set(['atendimento','carteira','clientes','posvenda','compromissos','numeros','producao','financeiro','relatorios','parceiros','bancos','calculadora','notas','servicos','usuarios','jornada']);
 const labels: Record<string, string> = { numeros: 'Painel de Gestão', compromissos: 'Agenda', financeiro: 'Financeiro', bancos: 'Bancos', calculadora: 'Calculadora' };
 const monthNames = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 
