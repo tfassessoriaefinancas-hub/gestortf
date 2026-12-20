@@ -28,10 +28,11 @@ const descriptions: Record<string, string> = {
   calculadora: 'Simulação de parcelas, prazos e taxas.',
   usuarios: 'Equipe, parceiros e permissões de acesso.',
   jornada: 'Plano prático em 3 fases.',
+  financeiroia: 'Saldos e movimentações dos bancos via Open Finance.',
 };
 const groups: { title: string; ids: string[] }[] = [
   { title: 'Atendimento e relacionamento', ids: ['atendimento', 'carteira', 'clientes', 'posvenda', 'compromissos'] },
-  { title: 'Resultados', ids: ['numeros', 'producao', 'financeiro', 'relatorios', 'parceiros'] },
+  { title: 'Resultados', ids: ['numeros', 'producao', 'financeiro', 'financeiroia', 'relatorios', 'parceiros'] },
   { title: 'Ferramentas do escritório', ids: ['bancos', 'calculadora', 'notas', 'servicos', 'usuarios'] },
   { title: 'Desenvolvimento', ids: ['jornada'] },
 ];

@@ -24,6 +24,7 @@ import { moduleBackgrounds } from "./module-appearance";
 import Carteira from "./carteira";
 import SimuladorPanel from "./simulador";
 import JornadaAfv from "./jornada-afv";
+import FinanceiroIa from "./financeiro-ia";
 import { prefetchHistory } from "@/lib/carteira-history-cache";
 import {
   House,
@@ -74,6 +75,7 @@ import {
   Pencil,
   Ellipsis,
   Route,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -96,6 +98,7 @@ type View =
   | "calculadora"
   | "simulador"
   | "jornada"
+  | "financeiroia"
   | "usuarios";
 type Client = {
   id: number;
@@ -553,6 +556,7 @@ const menu: [View, LucideIcon, string][] = [
   ["clientes", UsersRound, "Clientes"],
   ["carteira", ContactRound, "Carteira"],
   ["financeiro", ChartNoAxesCombined, "Financeiro / Comissões"],
+  ["financeiroia", Sparkles, "Financeiro com IA"],
   ["notas", ReceiptText, "Notas fiscais"],
   ["parceiros", Handshake, "Parceiros"],
   ["producao", FileChartColumn, "Produção"],
@@ -771,7 +775,7 @@ export default function Dashboard({
       <section className="tf-main">
         <header className="tf-top">
           <button type="button" className="tf-launcher-home" aria-label="Voltar à central de módulos" onClick={()=>{setView("inicio");setMobileMenu(false)}}><i className="tf-header-logo"><img src="/tf-emblem.png" alt="" width={418} height={429}/></i><span className="tf-brand-name"><b>Gestão TF</b><small>Assessoria &amp; Finanças</small></span></button>
-          <nav className="tf-vx-nav" aria-label="Módulos principais">{([["inicio","Início"],["atendimento","Atendimento"],["carteira","Carteira"],["clientes","Clientes"],["producao","Produção"],["financeiro","Financeiro"],["compromissos","Agenda"],["jornada","Jornada AFV"]] as [View,string][]).filter(([id])=>id==="inicio"||(id==="jornada"?user.role==="admin":can(id))).map(([id,label])=><button key={id} type="button" className={view===id?"is-active":undefined} aria-current={view===id?"page":undefined} onClick={()=>{setView(id);setMobileMenu(false);window.scrollTo(0,0)}}>{label}</button>)}</nav>
+          <nav className="tf-vx-nav" aria-label="Módulos principais">{([["inicio","Início"],["atendimento","Atendimento"],["carteira","Carteira"],["clientes","Clientes"],["producao","Produção"],["financeiro","Financeiro"],["financeiroia","Financeiro com IA"],["compromissos","Agenda"],["jornada","Jornada AFV"]] as [View,string][]).filter(([id])=>id==="inicio"||(id==="jornada"||id==="financeiroia"?user.role==="admin":can(id))).map(([id,label])=><button key={id} type="button" className={view===id?"is-active":undefined} aria-current={view===id?"page":undefined} onClick={()=>{setView(id);setMobileMenu(false);window.scrollTo(0,0)}}>{label}</button>)}</nav>
           <label>
             <Search />
             <input
@@ -831,6 +835,7 @@ export default function Dashboard({
           {view === "compromissos" && <Commitments activities={activities} setActivities={setActivities} clients={allClients} />}{" "}
           {view === "calculadora" && <section className="sm-calc sm-calc-painel"><FinancialCalculator tema="simulador" /></section>}{" "}
           {view === "jornada" && user.role==="admin" && <JornadaAfv />}{" "}
+          {view === "financeiroia" && user.role==="admin" && <FinanceiroIa />}{" "}
           {finToast&&<div className="tf-fin-toast" role="status"><img src="/tf-emblem.png" alt=""/><span><b>{(finToast as Deal&{modalidade?:string}).modalidade==="refinanciamento"?"Nova proposta de refinanciamento":"Nova proposta de financiamento"}</b><small>{finToast.name}{(finToast as Deal&{vendedor?:string}).vendedor?` · ${(finToast as Deal&{vendedor?:string}).vendedor}`:""}</small></span><button type="button" onClick={()=>{setFinToast(null);setView("atendimento");window.scrollTo(0,0)}}>Ver</button><button type="button" aria-label="Fechar aviso" onClick={()=>setFinToast(null)}>×</button></div>}
           {view === "simulador" && <SimuladorPanel admin={user.role==="admin"} nome={user.name||""} />}{" "}
           {view === "atendimento" && (
