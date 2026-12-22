@@ -332,3 +332,5 @@
   .tf-app .tf-robo-atalho small { color: #e4f4eb !important; font-size: 13px; }
   .tf-robo-atalho svg { flex: none; width: 20px; height: 20px; color: #fff; }
 }
+/* No celular, o Senhor TF cobria o botão de enviar da conversa. */
+@media (max-width: 820px) { body:has(.tf-robo-aba) .stf-fab { display: none !important; } }

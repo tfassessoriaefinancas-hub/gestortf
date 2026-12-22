@@ -63,6 +63,13 @@ export const historico = async (contato: string, limite = 40): Promise<Linha[]> 
 export const arquivosRecentes = async (contato: string) => (await (await mensagens()).find({ contato, papel: 'user', midia: { $ne: '' }, criado: { $gt: Date.now() - 60 * 60_000 } }).sort({ _id: 1 }).limit(20).toArray()).filter(m => !m.anexado);
 export async function marcarAnexado(id: number) { await (await mensagens()).updateOne({ _id: id }, { $set: { anexado: true } }); }
 
+// ---------------------------------------------------------------- aparelhos que recebem aviso
+export type Assinatura = { endpoint: string; keys: { p256dh: string; auth: string } };
+const aparelhos = async () => (await banco()).collection<{ _id: string; keys: Assinatura['keys']; criado: number }>('robo_aparelhos');
+export const lerAparelhos = async (): Promise<Assinatura[]> => (await (await aparelhos()).find().toArray()).map(d => ({ endpoint: d._id, keys: d.keys }));
+export async function guardarAparelho(a: Assinatura) { await (await aparelhos()).updateOne({ _id: a.endpoint }, { $set: { keys: a.keys, criado: Date.now() } }, { upsert: true }); }
+export async function tirarAparelho(endpoint: string) { await (await aparelhos()).deleteOne({ _id: endpoint }); }
+
 // ---------------------------------------------------------------- contatos
 /** Nome no WhatsApp e, se a pessoa clicou num anúncio, qual foi. */
 export const quemE = async (contato: string) => { const d = await (await contatos()).findOne({ _id: contato }); return { nome: d?.nome || '', anuncio: d?.anuncio || '' }; };

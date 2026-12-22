@@ -751,6 +751,15 @@ export default function Dashboard({
   };
   const markCommissionReceived=async(id:number)=>{const response=await fetch('/api/records',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({entity:'commission',id,details:{status:'recebida'}})});if(response.ok){setReceivables(current=>current.filter(item=>item.id!==id));refreshData();flash('Crédito marcado como recebido')}else{const data=await response.json().catch(()=>({}));alert(data.error||'Não foi possível atualizar o crédito.')}};
   const can=(section:View)=>section==="carteira"?user.role==="admin"||user.permissions.includes("clientes")||user.permissions.includes("carteira"):(section==="compromissos"||section==="numeros")?user.role==="admin"||user.permissions.includes("inicio"):user.role==="admin"||user.permissions.includes(section);
+  const [contatoRobo,setContatoRobo]=useState("");
+  useEffect(()=>{ // aviso do celular tocado: abre a conversa do cliente
+    const abrir=(contato:string)=>{setContatoRobo(contato.replace(/\D/g,""));setView("robo");};
+    const q=new URLSearchParams(window.location.search);
+    if(q.get("abrir")==="robo"){abrir(q.get("contato")||"");window.history.replaceState(null,"","/");}
+    const ouvir=(e:MessageEvent)=>{if(e.data?.tf==="abrir-conversa")abrir(String(e.data.contato||""));};
+    navigator.serviceWorker?.addEventListener("message",ouvir);
+    return ()=>navigator.serviceWorker?.removeEventListener("message",ouvir);
+  },[]);
   useEffect(()=>{if(!can(view))setView('inicio')},[view,user.permissions]);
   // Propostas do simulador: contador no topo e aviso quando chega uma nova.
   const finDeals=deals.filter(deal=>deal.stage==="financiamentos");
@@ -837,7 +846,7 @@ export default function Dashboard({
           {view === "compromissos" && <Commitments activities={activities} setActivities={setActivities} clients={allClients} />}{" "}
           {view === "calculadora" && <section className="sm-calc sm-calc-painel"><FinancialCalculator tema="simulador" /></section>}{" "}
           {view === "jornada" && user.role==="admin" && <JornadaAfv />}{" "}
-          {view === "robo" && user.role==="admin" && <RoboAba abrirKanban={()=>{setView("atendimento");window.scrollTo(0,0)}} atualizar={refreshData} />}{" "}
+          {view === "robo" && user.role==="admin" && <RoboAba contato={contatoRobo} abrirKanban={()=>{setView("atendimento");window.scrollTo(0,0)}} atualizar={refreshData} />}{" "}
           {view === "financeiroia" && user.role==="admin" && <FinanceiroIa />}{" "}
           {finToast&&<div className="tf-fin-toast" role="status"><img src="/tf-emblem.png" alt=""/><span><b>{(finToast as Deal&{modalidade?:string}).modalidade==="refinanciamento"?"Nova proposta de refinanciamento":"Nova proposta de financiamento"}</b><small>{finToast.name}{(finToast as Deal&{vendedor?:string}).vendedor?` · ${(finToast as Deal&{vendedor?:string}).vendedor}`:""}</small></span><button type="button" onClick={()=>{setFinToast(null);setView("atendimento");window.scrollTo(0,0)}}>Ver</button><button type="button" aria-label="Fechar aviso" onClick={()=>setFinToast(null)}>×</button></div>}
           {view === "simulador" && <SimuladorPanel admin={user.role==="admin"} nome={user.name||""} />}{" "}

@@ -30,6 +30,9 @@ export function montarHistorico(linhas: Linha[]) {
   return saida;
 }
 
+/** Aviso aparece na tela bloqueada: CPF, telefone e outros números longos não vão nele. */
+export const semDados = (t: string) => t.replace(/\d[\d.\-/ ]{6,}\d/g, '•••').replace(/\s+/g, ' ').trim();
+
 export type Quem = { nome?: string; anuncio?: string };
 /** O nome e o título do anúncio vêm de fora: vão numa linha só e entre aspas, como dado. */
 export function sobreAConversa({ nome, anuncio }: Quem) {

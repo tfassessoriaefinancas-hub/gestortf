@@ -15,7 +15,7 @@ const GRAPH = 'https://graph.facebook.com/v23.0';
 const dormir = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- configuração cifrada
-export const CHAVES = ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'MODELO', 'VIDEO_DESBLOQUEIO', 'VIDEO_ANUENCIA', 'VERIFY_TOKEN', 'LIGADO', 'REGRAS', 'LIMITE_REAIS', 'MEU_NUMERO'] as const;
+export const CHAVES = ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'MODELO', 'VIDEO_DESBLOQUEIO', 'VIDEO_ANUENCIA', 'VERIFY_TOKEN', 'LIGADO', 'REGRAS', 'LIMITE_REAIS', 'MEU_NUMERO', 'AVISO_CHAVES'] as const;
 export type Chave = (typeof CHAVES)[number];
 export type Config = Partial<Record<Chave, string>>;
 function chaveBase() {
@@ -169,6 +169,10 @@ export async function receber(c: Config, msg: any, nome: string) {
   if (id === null) return null;
   if (msg.referral) await banco.mudarContato(contato, { anuncio: String(msg.referral.headline || msg.referral.body || 'anúncio').slice(0, 200) }).catch(() => {});
   return async () => {
+    if (!mesmoNumero(c.MEU_NUMERO, contato)) {
+      const { avisarCelular } = await import('./robo-aviso');
+      await avisarCelular(c, { titulo: nome || `Cliente (final ${contato.slice(-4)})`, texto: `Mandou mensagem: ${texto}`, contato }).catch(e => console.error('Aviso no celular:', e instanceof Error ? e.message : e));
+    }
     if (lendo) await banco.terminarLeitura(id, await entenderMidia(c, msg, texto));
     await atender(c, contato, id, String(msg.id));
   };
