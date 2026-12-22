@@ -96,7 +96,7 @@ export const pegarVez = async (contato: string) => (await (await contatos()).upd
 
 // ---------------------------------------------------------------- painel
 export async function listarContatos() {
-  return (await (await contatos()).find().sort({ ultimo_id: -1 }).limit(500).toArray()).map(d => ({ contato: d._id, ...semId(d), quando: d.quando / 1000, ultima_cliente: d.ultima_cliente / 1000, robo_pausado: d.pausado }));
+  return (await (await contatos()).find().sort({ ultimo_id: -1 }).limit(500).toArray()).map(d => ({ contato: d._id, ...semId(d), quando: d.quando / 1000, ultima_cliente: d.ultima_cliente / 1000, robo_pausado: d.pausado, entrega: d.campanha ? d.entrega || 'enviando' : '' }));
 }
 export async function lerConversa(contato: string) {
   const linhas = (await (await mensagens()).find({ contato }).sort({ _id: -1 }).limit(400).toArray()).reverse();
