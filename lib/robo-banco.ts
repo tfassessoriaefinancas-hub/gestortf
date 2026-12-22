@@ -8,7 +8,7 @@ import type { Linha } from './robo-texto';
    (db/mongodb-schema.json) de propósito: este arquivo não lê nem grava nenhuma coleção do sistema. */
 
 type Mensagem = { _id: number; contato: string; papel: Linha['papel']; texto: string; origem: string; midia: string; lendo: boolean; criado: number; anexado?: boolean };
-type Contato = { _id: string; nome: string; pausado: boolean; encaminhado: string; nao_lidas: number; ocupado_ate: number; ultima: string; quando: number; ultimo_id: number; ultima_cliente: number; kanban?: number; anuncio?: string };
+type Contato = { _id: string; nome: string; pausado: boolean; encaminhado: string; nao_lidas: number; ocupado_ate: number; ultima: string; quando: number; ultimo_id: number; ultima_cliente: number; kanban?: number; anuncio?: string; campanha?: string };
 const NOVO = { nome: '', pausado: false, encaminhado: '', nao_lidas: 0, ocupado_ate: 0, ultima: '', quando: 0, ultimo_id: 0, ultima_cliente: 0 };
 
 let pronto: Promise<Db> | undefined;
@@ -73,8 +73,14 @@ export async function tirarAparelho(endpoint: string) { await (await aparelhos()
 // ---------------------------------------------------------------- contatos
 /** Nome no WhatsApp e, se a pessoa clicou num anúncio, qual foi. */
 export const quemE = async (contato: string) => { const d = await (await contatos()).findOne({ _id: contato }); return { nome: d?.nome || '', anuncio: d?.anuncio || '' }; };
+/** O WhatsApp devolve o número com ou sem o 9: confere as duas formas. */
+export async function jaRecebeu(numero: string, campanha: string) {
+  const n = numero.replace(/^(55\d{2})9(\d{8})$/, '$1$2'), outro = n.replace(/^(55\d{2})(\d{8})$/, (_, a, b) => `${a}9${b}`);
+  const c = await contatos();
+  return Boolean(await c.findOne({ _id: n, campanha }) || await c.findOne({ _id: outro, campanha }));
+}
 export const estaPausado = async (contato: string) => Boolean((await (await contatos()).findOne({ _id: contato }))?.pausado);
-export async function mudarContato(contato: string, campos: Partial<Pick<Contato, 'pausado' | 'encaminhado' | 'ocupado_ate' | 'nao_lidas' | 'kanban' | 'anuncio'>>) { await (await contatos()).updateOne({ _id: contato }, { $set: campos }); }
+export async function mudarContato(contato: string, campos: Partial<Pick<Contato, 'pausado' | 'encaminhado' | 'ocupado_ate' | 'nao_lidas' | 'kanban' | 'anuncio' | 'campanha' | 'nome'>>) { await (await contatos()).updateOne({ _id: contato }, { $set: campos }); }
 /** Só uma execução responde cada contato por vez. */
 export const pegarVez = async (contato: string) => (await (await contatos()).updateOne({ _id: contato, ocupado_ate: { $lt: Date.now() } }, { $set: { ocupado_ate: Date.now() + 150_000 } })).modifiedCount === 1;
 

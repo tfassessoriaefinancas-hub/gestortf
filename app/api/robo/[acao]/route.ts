@@ -3,6 +3,7 @@ import { sameOrigin } from '@/lib/request-origin';
 import { mesmoNumero } from '@/lib/robo-texto';
 import { REGRAS_PADRAO } from '@/lib/robo-base';
 import { avisarCelular, chavePublica, lerAssinatura } from '@/lib/robo-aviso';
+import { enviarCampanha, pedirAprovacao, situacaoDaCampanha } from '@/lib/robo-campanha';
 import { gravar, guardarAparelho, lerConversa, listarContatos, mudarContato } from '@/lib/robo-banco';
 import { apontarNumero, baixarMidia, CHAVES, diagnostico, enviarTexto, lerConfig, MODELOS, regras, salvarConfig, situacaoDoGasto, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
 import { getTfOwner } from '../../../chatgpt-auth';
@@ -39,6 +40,7 @@ export async function GET(request: Request, { params }: Ctx) {
   }
   if (acao === 'config') return json(await situacao(await lerConfig()));
   if (acao === 'diagnostico') return json(await diagnostico(await lerConfig()));
+  if (acao === 'campanha') try { return json(await situacaoDaCampanha(await lerConfig())); } catch (e) { return json({ erro: erro(e) }, 502); }
   if (acao === 'aviso') return json({ chave: await chavePublica() });
   if (acao === 'regras') return json({ texto: regras(await lerConfig()) });
   return json({ erro: 'Não encontrado.' }, 404);
@@ -63,6 +65,19 @@ export async function POST(request: Request, { params }: Ctx) {
   if (acao === 'robo') {
     await mudarContato(contato, b.ligar ? { pausado: false, encaminhado: '' } : { pausado: true });
     return json({ ok: true });
+  }
+  if (acao === 'campanha') {
+    try {
+      const c = await lerConfig(), origem = new URL(request.url).origin;
+      if (b.aprovar === true) await pedirAprovacao(c, origem);
+      else if (b.teste === true || b.cliente === true) {
+        const para = String(b.para || '').replace(/\D/g, '').replace(/^(?=\d{10,11}$)/, '55');
+        if (!/^55\d{10,11}$/.test(para)) return json({ erro: 'confira o número: DDD e telefone.' }, 400);
+        await enviarCampanha(c, origem, para, String(b.nome || '').trim().slice(0, 40) || 'cliente', b.cliente === true);
+        return json({ ok: true, ...(b.teste === true ? await situacaoDaCampanha(c) : {}) });
+      } else return json({ erro: 'Pedido inválido.' }, 400);
+      return json(await situacaoDaCampanha(c));
+    } catch (e) { return json({ erro: erro(e) }, 502); }
   }
   if (acao === 'aviso') {
     const aparelho = lerAssinatura(b.aparelho);
