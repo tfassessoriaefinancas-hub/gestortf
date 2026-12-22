@@ -93,6 +93,12 @@ export default function CleanHome({ name, modules, go, stats, operations = [] }:
       <p>Acompanhe clientes, produção e compromissos da TF Assessoria &amp; Finanças.</p>
     </header>
 
+    {can('robo') && <button type="button" className="tf-robo-atalho" onClick={() => go('robo')}>
+      <img src="/module-figures/robo.webp" alt="" width={52} height={52} />
+      <span><b>Atendimento TF</b><small>Conversas do WhatsApp 9459</small></span>
+      <ArrowUpRight aria-hidden="true" />
+    </button>}
+
     <div className={`tf-vx-bento${showProduction ? '' : ' no-production'}`}>
       {showProduction && <article className="tf-vx-hero">
         <span className="tf-vx-chip">Produção do mês</span>

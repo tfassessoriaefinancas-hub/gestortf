@@ -321,3 +321,14 @@
 .tf-app.tf-clean.tf-ui-refined .tf-module-workspace .tf-op-bank img { width: 18px !important; height: 18px !important; object-fit: contain; border-radius: 4px; }
 /* Logos largas (ex.: Mercantil) não ficam minúsculas */
 .tf-app.tf-clean.tf-ui-refined .cw-facts-banks .cw-bank-mark:not(.on-brand) { width: auto !important; max-width: 96px; height: 28px !important; }
+
+/* Atalho do atendimento no celular: abaixo de 1280px o menu do topo fica escondido. */
+.tf-robo-atalho { display: none; }
+@media (max-width: 1279px) {
+  .tf-app.tf-clean.tf-ui-refined .tf-clean-home .tf-robo-atalho { display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 72px; margin: 0 0 16px; padding: 10px 16px 10px 12px; border: 0; border-radius: 20px; background: #2b8a5c; color: #fff; text-align: left; cursor: pointer; }
+  .tf-robo-atalho img { flex: none; width: 52px; height: 52px; object-fit: contain; border-radius: 14px; background: #ffffff26; }
+  .tf-robo-atalho span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .tf-app .tf-robo-atalho b { color: #fff !important; font-size: 17px; line-height: 1.2; }
+  .tf-app .tf-robo-atalho small { color: #e4f4eb !important; font-size: 13px; }
+  .tf-robo-atalho svg { flex: none; width: 20px; height: 20px; color: #fff; }
+}

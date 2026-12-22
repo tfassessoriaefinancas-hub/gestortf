@@ -1,4 +1,4 @@
-// Release 2026-09-29: update open screens to revision-based CRM synchronization.
+// Release 2026-12-22: recarrega as telas abertas para mostrar o Atendimento TF no celular.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil((async()=>{
   const keys=await caches.keys();
