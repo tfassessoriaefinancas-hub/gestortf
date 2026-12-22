@@ -8,10 +8,10 @@ import { env } from './runtime';
 
 /* Mensagem que a TF manda primeiro (campanha). O WhatsApp só deixa puxar conversa com modelo aprovado pelo Meta. */
 const GRAPH = 'https://graph.facebook.com/v23.0';
-export const MODELO_NOME = 'nova_margem_aumento_salarial_3';
+export const MODELO_NOME = 'nova_margem_aumento_salarial_4';
 export const ARTE = '/campanhas/nova-margem.jpg';
 export const CORPO = `Olá, {{1}}, tudo bem?
-Aqui é o Thiago, da TF Assessoria & Finanças.
+Aqui é a Ana Paula, assistente do Thiago, da TF Assessoria & Finanças. Estamos entrando em contato para informar:
 
 *Nova margem do aumento salarial!*
 Em janeiro o salário mínimo passa para R$ 1.743,00, com nova margem de R$ 42,70 e valor liberado em torno de R$ 1.866,53 para quem recebe um salário mínimo.
