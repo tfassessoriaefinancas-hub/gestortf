@@ -60,6 +60,12 @@ export async function POST(request: Request, { params }: Ctx) {
     await mudarContato(contato, b.ligar ? { pausado: false, encaminhado: '' } : { pausado: true });
     return json({ ok: true });
   }
+  if (acao === 'kanban') { // o cartão é criado por /api/deals; aqui só fica a marca na conversa
+    const id = Number(b.id);
+    if (!contato || !Number.isSafeInteger(id) || id < 1) return json({ erro: 'Cartão inválido.' }, 400);
+    await mudarContato(contato, { kanban: id });
+    return json({ ok: true });
+  }
   if (acao === 'regras') {
     if (b.original) { await salvarConfig({ REGRAS: REGRAS_PADRAO }); return json({ texto: REGRAS_PADRAO }); }
     const texto = String(b.texto || '').replace(/\r\n/g, '\n').trim();

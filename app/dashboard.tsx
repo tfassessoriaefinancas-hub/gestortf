@@ -811,8 +811,8 @@ export default function Dashboard({
           {view === "inicio" && <CleanHome name={user.name} operations={allOps} stats={{clients:allClients.length,active:deals.filter(deal=>deal.stage!=="finalizado").length,agenda:dueActivities.length,monthValue:total,monthCount:currentMonthOps.length}} modules={[
             ...(can("inicio")?[{id:"numeros",icon:ChartNoAxesCombined,label:"Painel de Gestão"}]:[]),
             ...menu.filter(([id])=>id!=="inicio"&&can(id)).map(([id,icon,label])=>({id,icon,label})),
-            ...(user.role==="admin"?[{id:"usuarios",icon:UserRoundCog,label:"Usuários e acessos"}]:[])
-          ]} go={(id)=>{setView(id as View);setMobileMenu(false);window.scrollTo(0,0)}} />}
+            ...(user.role==="admin"?[{id:"robo",icon:MessageCircle,label:"Atendimento Robô TF"},{id:"usuarios",icon:UserRoundCog,label:"Usuários e acessos"}]:[])
+          ]} go={(id)=>{if(id==="robo"){window.location.href="/robo";return}setView(id as View);setMobileMenu(false);window.scrollTo(0,0)}} />}
           {view === "numeros" && dueActivities.length > 0 && <button type="button" className="tf-home-activity-alert tf-priority-agenda" onClick={() => setView("compromissos")} aria-label={`Abrir agenda: ${dueActivities.length} compromissos para hoje ou atrasados`}><i><CalendarClock/><span/></i><span><small>SUA AGENDA PRECISA DE ATENÇÃO</small><strong>{dueActivities.length} {dueActivities.length === 1 ? "compromisso para acompanhar" : "compromissos para acompanhar"}</strong><em>{todayActivities.length} hoje · {dueActivities.length - todayActivities.length} {dueActivities.length - todayActivities.length === 1 ? "atrasado" : "atrasados"}</em></span><ChevronRight/></button>}
           <div id="tf-module-workspace" className="tf-module-workspace" tabIndex={-1}>
           {(view === "numeros") && (

@@ -8,7 +8,7 @@ import type { Linha } from './robo-texto';
    (db/mongodb-schema.json) de propósito: este arquivo não lê nem grava nenhuma coleção do sistema. */
 
 type Mensagem = { _id: number; contato: string; papel: Linha['papel']; texto: string; origem: string; midia: string; lendo: boolean; criado: number };
-type Contato = { _id: string; nome: string; pausado: boolean; encaminhado: string; nao_lidas: number; ocupado_ate: number; ultima: string; quando: number; ultimo_id: number; ultima_cliente: number };
+type Contato = { _id: string; nome: string; pausado: boolean; encaminhado: string; nao_lidas: number; ocupado_ate: number; ultima: string; quando: number; ultimo_id: number; ultima_cliente: number; kanban?: number };
 const NOVO = { nome: '', pausado: false, encaminhado: '', nao_lidas: 0, ocupado_ate: 0, ultima: '', quando: 0, ultimo_id: 0, ultima_cliente: 0 };
 
 let pronto: Promise<Db> | undefined;
@@ -61,7 +61,7 @@ export const historico = async (contato: string, limite = 40): Promise<Linha[]> 
 
 // ---------------------------------------------------------------- contatos
 export const estaPausado = async (contato: string) => Boolean((await (await contatos()).findOne({ _id: contato }))?.pausado);
-export async function mudarContato(contato: string, campos: Partial<Pick<Contato, 'pausado' | 'encaminhado' | 'ocupado_ate' | 'nao_lidas'>>) { await (await contatos()).updateOne({ _id: contato }, { $set: campos }); }
+export async function mudarContato(contato: string, campos: Partial<Pick<Contato, 'pausado' | 'encaminhado' | 'ocupado_ate' | 'nao_lidas' | 'kanban'>>) { await (await contatos()).updateOne({ _id: contato }, { $set: campos }); }
 /** Só uma execução responde cada contato por vez. */
 export const pegarVez = async (contato: string) => (await (await contatos()).updateOne({ _id: contato, ocupado_ate: { $lt: Date.now() } }, { $set: { ocupado_ate: Date.now() + 150_000 } })).modifiedCount === 1;
 

@@ -28,15 +28,16 @@ const descriptions: Record<string, string> = {
   calculadora: 'Simulação de parcelas, prazos e taxas.',
   usuarios: 'Equipe, parceiros e permissões de acesso.',
   jornada: 'Plano prático em 3 fases.',
+  robo: 'Conversas do WhatsApp 9459 com o robô, 24 horas.',
   financeiroia: 'Saldos e movimentações dos bancos via Open Finance.',
 };
 const groups: { title: string; ids: string[] }[] = [
-  { title: 'Atendimento e relacionamento', ids: ['atendimento', 'carteira', 'clientes', 'posvenda', 'compromissos'] },
+  { title: 'Atendimento e relacionamento', ids: ['atendimento', 'robo', 'carteira', 'clientes', 'posvenda', 'compromissos'] },
   { title: 'Resultados', ids: ['numeros', 'producao', 'financeiro', 'financeiroia', 'relatorios', 'parceiros'] },
   { title: 'Ferramentas do escritório', ids: ['bancos', 'calculadora', 'notas', 'servicos', 'usuarios'] },
   { title: 'Desenvolvimento', ids: ['jornada'] },
 ];
-const portraitIds = new Set(['atendimento','carteira','clientes','posvenda','compromissos','numeros','producao','financeiro','relatorios','parceiros','bancos','calculadora','notas','servicos','usuarios','jornada']);
+const portraitIds = new Set(['atendimento','carteira','clientes','posvenda','compromissos','numeros','producao','financeiro','relatorios','parceiros','bancos','calculadora','notas','servicos','usuarios','jornada','robo']);
 const labels: Record<string, string> = { numeros: 'Painel de Gestão', compromissos: 'Agenda', financeiro: 'Financeiro', bancos: 'Bancos', calculadora: 'Calculadora' };
 const monthNames = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 
