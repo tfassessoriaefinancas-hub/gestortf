@@ -24,6 +24,7 @@ import { moduleBackgrounds } from "./module-appearance";
 import Carteira from "./carteira";
 import SimuladorPanel from "./simulador";
 import JornadaAfv from "./jornada-afv";
+import RoboAba from "./robo-aba";
 import FinanceiroIa from "./financeiro-ia";
 import { prefetchHistory } from "@/lib/carteira-history-cache";
 import {
@@ -98,6 +99,7 @@ type View =
   | "calculadora"
   | "simulador"
   | "jornada"
+  | "robo"
   | "financeiroia"
   | "usuarios";
 type Client = {
@@ -775,7 +777,7 @@ export default function Dashboard({
       <section className="tf-main">
         <header className="tf-top">
           <button type="button" className="tf-launcher-home" aria-label="Voltar à central de módulos" onClick={()=>{setView("inicio");setMobileMenu(false)}}><i className="tf-header-logo"><img src="/tf-emblem.png" alt="" width={418} height={429}/></i><span className="tf-brand-name"><b>Gestão TF</b><small>Assessoria &amp; Finanças</small></span></button>
-          <nav className="tf-vx-nav" aria-label="Módulos principais">{([["inicio","Início"],["atendimento","Atendimento"],["carteira","Carteira"],["clientes","Clientes"],["producao","Produção"],["financeiro","Financeiro"],["financeiroia","Financeiro com IA"],["compromissos","Agenda"],["jornada","Jornada AFV"]] as [View,string][]).filter(([id])=>id==="inicio"||(id==="jornada"||id==="financeiroia"?user.role==="admin":can(id))).map(([id,label])=><button key={id} type="button" className={view===id?"is-active":undefined} aria-current={view===id?"page":undefined} onClick={()=>{setView(id);setMobileMenu(false);window.scrollTo(0,0)}}>{label}</button>)}</nav>
+          <nav className="tf-vx-nav" aria-label="Módulos principais">{([["inicio","Início"],["atendimento","Atendimento"],["robo","Robô TF"],["carteira","Carteira"],["clientes","Clientes"],["producao","Produção"],["financeiro","Financeiro"],["financeiroia","Financeiro com IA"],["compromissos","Agenda"],["jornada","Jornada AFV"]] as [View,string][]).filter(([id])=>id==="inicio"||(id==="jornada"||id==="robo"||id==="financeiroia"?user.role==="admin":can(id))).map(([id,label])=><button key={id} type="button" className={view===id?"is-active":undefined} aria-current={view===id?"page":undefined} onClick={()=>{setView(id);setMobileMenu(false);window.scrollTo(0,0)}}>{label}</button>)}</nav>
           <label>
             <Search />
             <input
@@ -812,7 +814,7 @@ export default function Dashboard({
             ...(can("inicio")?[{id:"numeros",icon:ChartNoAxesCombined,label:"Painel de Gestão"}]:[]),
             ...menu.filter(([id])=>id!=="inicio"&&can(id)).map(([id,icon,label])=>({id,icon,label})),
             ...(user.role==="admin"?[{id:"robo",icon:MessageCircle,label:"Atendimento Robô TF"},{id:"usuarios",icon:UserRoundCog,label:"Usuários e acessos"}]:[])
-          ]} go={(id)=>{if(id==="robo"){window.location.href="/robo";return}setView(id as View);setMobileMenu(false);window.scrollTo(0,0)}} />}
+          ]} go={(id)=>{setView(id as View);setMobileMenu(false);window.scrollTo(0,0)}} />}
           {view === "numeros" && dueActivities.length > 0 && <button type="button" className="tf-home-activity-alert tf-priority-agenda" onClick={() => setView("compromissos")} aria-label={`Abrir agenda: ${dueActivities.length} compromissos para hoje ou atrasados`}><i><CalendarClock/><span/></i><span><small>SUA AGENDA PRECISA DE ATENÇÃO</small><strong>{dueActivities.length} {dueActivities.length === 1 ? "compromisso para acompanhar" : "compromissos para acompanhar"}</strong><em>{todayActivities.length} hoje · {dueActivities.length - todayActivities.length} {dueActivities.length - todayActivities.length === 1 ? "atrasado" : "atrasados"}</em></span><ChevronRight/></button>}
           <div id="tf-module-workspace" className="tf-module-workspace" tabIndex={-1}>
           {(view === "numeros") && (
@@ -835,6 +837,7 @@ export default function Dashboard({
           {view === "compromissos" && <Commitments activities={activities} setActivities={setActivities} clients={allClients} />}{" "}
           {view === "calculadora" && <section className="sm-calc sm-calc-painel"><FinancialCalculator tema="simulador" /></section>}{" "}
           {view === "jornada" && user.role==="admin" && <JornadaAfv />}{" "}
+          {view === "robo" && user.role==="admin" && <RoboAba abrirKanban={()=>{setView("atendimento");window.scrollTo(0,0)}} atualizar={refreshData} />}{" "}
           {view === "financeiroia" && user.role==="admin" && <FinanceiroIa />}{" "}
           {finToast&&<div className="tf-fin-toast" role="status"><img src="/tf-emblem.png" alt=""/><span><b>{(finToast as Deal&{modalidade?:string}).modalidade==="refinanciamento"?"Nova proposta de refinanciamento":"Nova proposta de financiamento"}</b><small>{finToast.name}{(finToast as Deal&{vendedor?:string}).vendedor?` · ${(finToast as Deal&{vendedor?:string}).vendedor}`:""}</small></span><button type="button" onClick={()=>{setFinToast(null);setView("atendimento");window.scrollTo(0,0)}}>Ver</button><button type="button" aria-label="Fechar aviso" onClick={()=>setFinToast(null)}>×</button></div>}
           {view === "simulador" && <SimuladorPanel admin={user.role==="admin"} nome={user.name||""} />}{" "}

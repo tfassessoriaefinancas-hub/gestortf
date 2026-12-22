@@ -3,7 +3,7 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, 
 import * as banco from './robo-banco';
 import { custoEmReais, limiteEmReais, MODELOS, passouDoLimite } from './robo-custo';
 import { REGRAS_PADRAO } from './robo-base';
-import { descrever, lerResposta, montarHistorico, tempoDigitando, type Linha } from './robo-texto';
+import { descrever, lerResposta, mesmoNumero, montarHistorico, tempoDigitando, type Linha } from './robo-texto';
 
 /* Robô TF: atendimento do WhatsApp 9459 (consignado INSS). Dados em coleções próprias (robo-banco.ts),
    sem mexer em clientes, operações ou Kanban do Gestão TF. As chaves ficam cifradas no banco. */
@@ -15,7 +15,7 @@ const GRAPH = 'https://graph.facebook.com/v23.0';
 const dormir = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- configuração cifrada
-export const CHAVES = ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'MODELO', 'VIDEO_DESBLOQUEIO', 'VIDEO_ANUENCIA', 'VERIFY_TOKEN', 'LIGADO', 'REGRAS', 'LIMITE_REAIS'] as const;
+export const CHAVES = ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'MODELO', 'VIDEO_DESBLOQUEIO', 'VIDEO_ANUENCIA', 'VERIFY_TOKEN', 'LIGADO', 'REGRAS', 'LIMITE_REAIS', 'MEU_NUMERO'] as const;
 export type Chave = (typeof CHAVES)[number];
 export type Config = Partial<Record<Chave, string>>;
 function chaveBase() {
@@ -86,7 +86,8 @@ export async function situacaoDoGasto(c: Config) {
   const gasto = await banco.gastoDoMes(), limite = limiteEmReais(c.LIMITE_REAIS);
   return { gasto, limite, parado: passouDoLimite(gasto, limite) };
 }
-async function claude(c: Config, sistema: unknown, messages: unknown[], maxTokens: number) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function chamarClaude(c: Config, sistema: unknown, messages: unknown[], maxTokens: number, opcoes: { tools?: unknown[]; effort?: string } = {}): Promise<any> {
   // Sem conseguir ler o gasto, a chamada não sai: a trava nunca falha aberta.
   const { limite, parado } = await situacaoDoGasto(c);
   if (parado) throw new LimiteDoMes(`limite de R$ ${limite} do mês atingido`);
@@ -94,17 +95,20 @@ async function claude(c: Config, sistema: unknown, messages: unknown[], maxToken
   const chamar = (extra: object) => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', signal: AbortSignal.timeout(60_000),
     headers: { 'x-api-key': c.ANTHROPIC_API_KEY || '', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: maxTokens, ...(sistema ? { system: sistema } : {}), messages, ...extra }),
+    body: JSON.stringify({ model, max_tokens: maxTokens, ...(sistema ? { system: sistema } : {}), messages, ...(opcoes.tools ? { tools: opcoes.tools } : {}), ...extra }),
   });
-  let r = await chamar({ output_config: { effort: 'low' } });
+  let r = await chamar({ output_config: { effort: opcoes.effort || 'low' } });
   if (r.status === 400) r = await chamar({});
   if (r.status === 429 || r.status >= 500) { await dormir(3000); r = await chamar({}); }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const d: any = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`IA: ${String(d?.error?.message || r.status).slice(0, 250)}`);
   await banco.somarGasto(custoEmReais(model, d.usage)).catch(e => console.error('Robô TF: gasto não somado:', e instanceof Error ? e.message : e));
-  return (d.content || []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('').trim() as string;
+  return d;
 }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const textoDe = (d: any) => (d.content || []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('').trim() as string;
+const claude = async (c: Config, sistema: unknown, messages: unknown[], maxTokens: number) => textoDe(await chamarClaude(c, sistema, messages, maxTokens));
 export const testarIA = (c: Config) => claude(c, null, [{ role: 'user', content: 'Responda só: ok' }], 1000);
 
 export function sistemaCompleto(c: Config) {
@@ -171,7 +175,9 @@ export async function receber(c: Config, msg: any, nome: string) {
 
 async function atender(c: Config, contato: string, id: number, wamid: string) {
   const parado = () => banco.estaPausado(contato);
-  if (c.LIGADO !== '1' || await parado()) return;
+  if (c.LIGADO !== '1') return;
+  const dono = mesmoNumero(c.MEU_NUMERO, contato);
+  if (!dono && await parado()) return;
   await dormir(5000); // junta mensagens seguidas
   for (let i = 0; i < 20; i++) { // espera terminar de ler foto, documento ou áudio
     if (!await banco.lendoAinda(contato)) break;
@@ -182,8 +188,19 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
   try {
     let vistoAte = id;
     for (let volta = 0; volta < 3; volta++) {
-      if (await parado()) return;
+      if (!dono && await parado()) return;
       await digitando(c, wamid);
+      if (dono) {
+        const { responderAoDono } = await import('./robo-assistente');
+        const texto = await responderAoDono(c, contato);
+        await banco.gravar(contato, 'assistant', texto, 'robo'); // antes de enviar: o que já foi feito fica registrado mesmo se o envio falhar
+        for (let i = 0; i < texto.length; i += 4000) await enviarTexto(c, contato, texto.slice(i, i + 4000));
+        const nova = await banco.ultimaDoCliente(contato);
+        if (nova <= vistoAte) return;
+        vistoAte = nova;
+        await dormir(3000);
+        continue;
+      }
       const { partes, botoes, encaminhar, video, anuencia } = lerResposta(await responderComo(c, await banco.historico(contato)));
       for (const [i, parte] of partes.entries()) {
         await digitando(c, wamid);

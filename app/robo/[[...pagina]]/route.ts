@@ -7,5 +7,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ pagi
   const nome = (await params).pagina?.join('/') || '';
   const html = ({ '': PAINEL, configurar: CONFIGURAR, regras: REGRAS } as Record<string, string>)[nome];
   if (!html) return new Response('Página não encontrada.', { status: 404 });
-  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-frame-options': 'DENY', 'x-robots-tag': 'noindex' } });
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-frame-options': 'SAMEORIGIN', 'content-security-policy': "frame-ancestors 'self'", 'x-robots-tag': 'noindex' } });
 }

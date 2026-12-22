@@ -7,7 +7,7 @@ import type { Linha } from './robo-texto';
 /* Coleções só do Robô TF (robo_*), na mesma base do Gestão TF. Ficam fora do contrato de estrutura
    (db/mongodb-schema.json) de propósito: este arquivo não lê nem grava nenhuma coleção do sistema. */
 
-type Mensagem = { _id: number; contato: string; papel: Linha['papel']; texto: string; origem: string; midia: string; lendo: boolean; criado: number };
+type Mensagem = { _id: number; contato: string; papel: Linha['papel']; texto: string; origem: string; midia: string; lendo: boolean; criado: number; anexado?: boolean };
 type Contato = { _id: string; nome: string; pausado: boolean; encaminhado: string; nao_lidas: number; ocupado_ate: number; ultima: string; quando: number; ultimo_id: number; ultima_cliente: number; kanban?: number };
 const NOVO = { nome: '', pausado: false, encaminhado: '', nao_lidas: 0, ocupado_ate: 0, ultima: '', quando: 0, ultimo_id: 0, ultima_cliente: 0 };
 
@@ -58,6 +58,10 @@ export async function terminarLeitura(id: number, texto: string) { await (await 
 export const lendoAinda = async (contato: string) => Boolean(await (await mensagens()).findOne({ contato, lendo: true, criado: { $gt: Date.now() - 100_000 } }));
 export const ultimaDoCliente = async (contato: string) => Number((await (await mensagens()).find({ contato, papel: 'user' }).sort({ _id: -1 }).limit(1).toArray())[0]?._id || 0);
 export const historico = async (contato: string, limite = 40): Promise<Linha[]> => (await (await mensagens()).find({ contato }).sort({ _id: -1 }).limit(limite).toArray()).reverse().map(({ papel, texto }) => ({ papel, texto }));
+
+/** Arquivos que o dono mandou há pouco e que ainda não foram guardados em nenhum cliente. */
+export const arquivosRecentes = async (contato: string) => (await (await mensagens()).find({ contato, papel: 'user', midia: { $ne: '' }, criado: { $gt: Date.now() - 60 * 60_000 } }).sort({ _id: 1 }).limit(20).toArray()).filter(m => !m.anexado);
+export async function marcarAnexado(id: number) { await (await mensagens()).updateOne({ _id: id }, { $set: { anexado: true } }); }
 
 // ---------------------------------------------------------------- contatos
 export const estaPausado = async (contato: string) => Boolean((await (await contatos()).findOne({ _id: contato }))?.pausado);

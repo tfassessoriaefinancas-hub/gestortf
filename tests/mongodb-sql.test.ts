@@ -15,7 +15,7 @@ test('all static application queries are supported by the MongoDB grammar', () =
     }
   }
   walk('app');
-  for (const name of ['auth-session', 'gestor-tf', 'import-updated-sheet', 'update-operation']) paths.push('lib/' + name + '.ts');
+  for (const name of ['auth-session', 'gestor-tf', 'import-updated-sheet', 'update-operation', 'atendimentos', 'robo-assistente']) paths.push('lib/' + name + '.ts');
   let checked = 0;
   for (const path of paths) {
     const file = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);

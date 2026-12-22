@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { descrever, lerResposta, montarHistorico } from '../lib/robo-texto.ts';
+import { descrever, lerResposta, mesmoNumero, montarHistorico } from '../lib/robo-texto.ts';
 import { custoEmReais, limiteEmReais, mesAtual, passouDoLimite } from '../lib/robo-custo.ts';
 import { REGRAS_PADRAO } from '../lib/robo-base.ts';
 
@@ -32,4 +32,8 @@ test('limite do mês: conta o gasto, fecha antes de R$ 50 e vira o mês no horá
   assert.equal(limiteEmReais(undefined), 50); assert.equal(limiteEmReais('abc'), 50); assert.equal(limiteEmReais('80'), 80);
   assert.equal(passouDoLimite(49, 50), false); assert.equal(passouDoLimite(49.6, 50), true);
   assert.equal(mesAtual(Date.UTC(2027, 0, 1, 2)), '2026-12');
+});
+test('assistente: só o número do dono, com ou sem o 9; vazio não libera ninguém', () => {
+  assert.ok(mesmoNumero('88997110800', '558897110800')); assert.ok(mesmoNumero('5588997110800', '88997110800'));
+  assert.ok(!mesmoNumero('88997110800', '558597110800')); assert.ok(!mesmoNumero('', '')); assert.ok(!mesmoNumero(undefined, '558897110800')); assert.ok(!mesmoNumero('123', '123'));
 });

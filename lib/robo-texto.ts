@@ -30,6 +30,12 @@ export function montarHistorico(linhas: Linha[]) {
   return saida;
 }
 
+/** O WhatsApp entrega números do Brasil com ou sem o 9: compara DDD e os 8 finais. */
+export function mesmoNumero(a: string | undefined, b: string | undefined) {
+  const chave = (v: string | undefined) => { let d = String(v || '').replace(/\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length === 10 || d.length === 11 ? d.slice(0, 2) + d.slice(-8) : ''; };
+  return Boolean(chave(a)) && chave(a) === chave(b);
+}
+
 export const tempoDigitando = (texto: string) => Math.max(1500, Math.min(7000, 1000 + texto.length * 28));
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

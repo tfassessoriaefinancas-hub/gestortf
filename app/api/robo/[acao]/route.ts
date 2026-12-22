@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { sameOrigin } from '@/lib/request-origin';
+import { mesmoNumero } from '@/lib/robo-texto';
 import { REGRAS_PADRAO } from '@/lib/robo-base';
 import { gravar, lerConversa, listarContatos, mudarContato } from '@/lib/robo-banco';
 import { apontarNumero, baixarMidia, CHAVES, enviarTexto, lerConfig, MODELOS, regras, salvarConfig, situacaoDoGasto, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
@@ -16,7 +17,7 @@ async function situacao(c: Config) {
     testar(Boolean(c.ANTHROPIC_API_KEY), async () => { await testarIA(c); return 'funcionando'; }),
     testar(Boolean(c.WHATSAPP_TOKEN), async () => { const d = await testarWhatsapp(c); return `funcionando (${d.display_phone_number || '9459'})`; }),
   ]);
-  return { ligado: c.LIGADO === '1', ia, whatsapp, modelo: c.MODELO || MODELOS[0], video: c.VIDEO_DESBLOQUEIO || '', anuencia: c.VIDEO_ANUENCIA || '', chat: c.TELEGRAM_CHAT_ID || '', gasto: await situacaoDoGasto(c),
+  return { ligado: c.LIGADO === '1', ia, whatsapp, modelo: c.MODELO || MODELOS[0], video: c.VIDEO_DESBLOQUEIO || '', anuencia: c.VIDEO_ANUENCIA || '', meuNumero: c.MEU_NUMERO || '', chat: c.TELEGRAM_CHAT_ID || '', gasto: await situacaoDoGasto(c),
     salvas: Object.fromEntries(CHAVES.map(k => [k, Boolean(c[k])])) };
 }
 
@@ -80,6 +81,9 @@ export async function POST(request: Request, { params }: Ctx) {
         for (const k of ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN'] as const) if (String(v[k] || '').trim()) novos[k] = String(v[k]).trim();
         novos.VIDEO_DESBLOQUEIO = String(v.VIDEO_DESBLOQUEIO || '').trim(); novos.VIDEO_ANUENCIA = String(v.VIDEO_ANUENCIA || '').trim(); novos.TELEGRAM_CHAT_ID = String(v.TELEGRAM_CHAT_ID || '').trim();
         if ([novos.VIDEO_DESBLOQUEIO, novos.VIDEO_ANUENCIA].some(l => l && !/^https:\/\//.test(l))) return json({ erro: 'o link do vídeo precisa começar com https://' }, 400);
+        novos.MEU_NUMERO = String(v.MEU_NUMERO || '').replace(/\D/g, '');
+        if (novos.MEU_NUMERO && !/^(55)?\d{10,11}$/.test(novos.MEU_NUMERO)) return json({ erro: 'confira o seu número: DDD e telefone.' }, 400);
+        if (mesmoNumero(novos.MEU_NUMERO, '88981399459')) return json({ erro: 'o número do assistente é o do seu celular, não o do robô.' }, 400);
         const limite = Number(String(v.LIMITE_REAIS || '').replace(',', '.'));
         if (!(limite >= 1 && limite <= 1000)) return json({ erro: 'o limite do mês precisa ser um valor de R$ 1 a R$ 1.000.' }, 400);
         novos.LIMITE_REAIS = String(limite);
