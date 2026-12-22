@@ -1,6 +1,10 @@
 import 'server-only';
 import { APP_ID, CONTA_ID, NUMERO_ID, type Config } from './robo';
 import * as banco from './robo-banco';
+import { cartoes, dono } from './robo-assistente';
+import { readOperations } from './operations';
+import { chaveFone, escolherClientes } from './robo-selecao';
+import { env } from './runtime';
 
 /* Mensagem que a TF manda primeiro (campanha). O WhatsApp só deixa puxar conversa com modelo aprovado pelo Meta. */
 const GRAPH = 'https://graph.facebook.com/v23.0';
@@ -35,7 +39,7 @@ export async function situacaoDaCampanha(c: Config) {
     meta(c, `${NUMERO_ID}?fields=quality_rating,whatsapp_business_manager_messaging_limit`).catch(() => ({})),
   ]);
   const m = (lista.data || []).find((t: { name: string }) => t.name === MODELO_NOME);
-  return { status: String(m?.status || 'NAO_ENVIADO'), motivo: m?.rejected_reason && m.rejected_reason !== 'NONE' ? String(m.rejected_reason) : '', limite: String(numero.whatsapp_business_manager_messaging_limit || ''), qualidade: String(numero.quality_rating || ''), corpo: CORPO, rodape: RODAPE, botoes: BOTOES, arte: ARTE };
+  return { status: String(m?.status || 'NAO_ENVIADO'), motivo: m?.rejected_reason && m.rejected_reason !== 'NONE' ? String(m.rejected_reason) : '', limite: String(numero.whatsapp_business_manager_messaging_limit || ''), qualidade: String(numero.quality_rating || ''), corpo: CORPO, rodape: RODAPE, botoes: BOTOES, arte: ARTE, envios: (await banco.enviosDaCampanha(CAMPANHA)).map(e => ({ ...e, contato: e.contato.slice(-4) })) };
 }
 
 /** Envia a arte e o texto para o Meta analisar. Não manda nada para cliente. */
@@ -56,6 +60,15 @@ export async function pedirAprovacao(c: Config, origem: string) {
   ] });
 }
 
+/** Dez clientes do INSS com contrato antigo, fora de quem já conversa com a TF por aqui ou está em atendimento no Kanban. Só leitura. */
+export async function sugerirClientes(c: Config) {
+  const user = await dono(), [ops, abertos, contatos] = await Promise.all([readOperations(env.DB, user), cartoes(user), banco.todosOsContatos()]);
+  const fora = new Set([...contatos, c.MEU_NUMERO || '', '88993203059', '88981399459'].map(chaveFone).filter(Boolean));
+  const emAtendimento = new Set(abertos.filter(d => d.situacao !== 'concluido' && d.cliente_id).map(d => d.cliente_id as number));
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Fortaleza' });
+  return escolherClientes(ops, hoje, fora, emAtendimento, 10);
+}
+
 /** Manda a mensagem aprovada para uma pessoa e guarda na conversa, para a resposta dela ser entendida. */
 export async function enviarCampanha(c: Config, origem: string, para: string, nome: string, umaVezSo = true) {
   if (umaVezSo && await banco.jaRecebeu(para, CAMPANHA)) throw new Error('já recebeu esta mensagem.');
@@ -65,5 +78,5 @@ export async function enviarCampanha(c: Config, origem: string, para: string, no
   ] } });
   const contato = String(d.contacts?.[0]?.wa_id || para);
   await banco.gravar(contato, 'assistant', `${CORPO.replace('{{1}}', nome)}\n[botões: ${BOTOES.join(' / ')}]`, 'campanha');
-  await banco.mudarContato(contato, { campanha: CAMPANHA, ...(await banco.quemE(contato)).nome ? {} : { nome } });
+  await banco.mudarContato(contato, { campanha: CAMPANHA, campanha_wamid: String(d.messages?.[0]?.id || ''), entrega: 'enviando', entrega_erro: '', ...(await banco.quemE(contato)).nome ? {} : { nome } });
 }

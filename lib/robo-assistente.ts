@@ -30,11 +30,11 @@ const TOOLS = [
   { name: 'guardar_documentos', description: 'Guarda na pasta do cliente as fotos e documentos que o Thiago mandou nesta conversa na última hora e que ainda não foram guardados.', input_schema: { type: 'object', properties: { cliente_id: { type: 'integer', description: 'id do cliente' } }, required: ['cliente_id'] } },
 ];
 
-async function dono(): Promise<TfAccess> {
+export async function dono(): Promise<TfAccess> {
   const { id, email } = await ownerIdentity();
   return { userId: id, displayName: 'Thiago', email, fullName: 'Thiago', role: 'admin', serverAuthenticated: true, ownerKey: id, ownerKeys: [id, email], memberId: null, partnerId: null, permissions: [] };
 }
-async function cartoes(user: TfAccess) {
+export async function cartoes(user: TfAccess) {
   const { results } = await env.DB.prepare("SELECT d.id,d.title,d.payload_json,d.stage,d.status,d.client_id,d.updated_at,c.name,c.cpf FROM deals d LEFT JOIN clients c ON c.id=d.client_id WHERE d.owner_id IN (?,?) AND d.stage!='cancelado' AND d.status!='excluido' ORDER BY d.updated_at DESC").bind(user.ownerKeys[0], user.ownerKeys[1]).all<Dados>();
   return results.map(r => { const p = parse(r.payload_json || r.title) as Dados; return { id: Number(r.id), cliente_id: Number(r.client_id) || null, nome: String(r.name || p.name || ''), cpf: digitos(r.cpf || p.cpf), produto: String(p.product || ''), etapa: String(r.stage), situacao: String(r.status), atualizado: new Date(Number(r.updated_at)).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' }) }; });
 }

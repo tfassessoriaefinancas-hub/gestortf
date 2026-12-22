@@ -3,7 +3,7 @@ import { sameOrigin } from '@/lib/request-origin';
 import { mesmoNumero } from '@/lib/robo-texto';
 import { REGRAS_PADRAO } from '@/lib/robo-base';
 import { avisarCelular, chavePublica, lerAssinatura } from '@/lib/robo-aviso';
-import { enviarCampanha, pedirAprovacao, situacaoDaCampanha } from '@/lib/robo-campanha';
+import { enviarCampanha, pedirAprovacao, situacaoDaCampanha, sugerirClientes } from '@/lib/robo-campanha';
 import { gravar, guardarAparelho, lerConversa, listarContatos, mudarContato } from '@/lib/robo-banco';
 import { apontarNumero, baixarMidia, CHAVES, diagnostico, enviarTexto, lerConfig, MODELOS, regras, salvarConfig, situacaoDoGasto, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
 import { getTfOwner } from '../../../chatgpt-auth';
@@ -41,6 +41,7 @@ export async function GET(request: Request, { params }: Ctx) {
   if (acao === 'config') return json(await situacao(await lerConfig()));
   if (acao === 'diagnostico') return json(await diagnostico(await lerConfig()));
   if (acao === 'campanha') try { return json(await situacaoDaCampanha(await lerConfig())); } catch (e) { return json({ erro: erro(e) }, 502); }
+  if (acao === 'sugestao') try { return json({ clientes: await sugerirClientes(await lerConfig()) }); } catch (e) { return json({ erro: erro(e) }, 502); }
   if (acao === 'aviso') return json({ chave: await chavePublica() });
   if (acao === 'regras') return json({ texto: regras(await lerConfig()) });
   return json({ erro: 'Não encontrado.' }, 404);

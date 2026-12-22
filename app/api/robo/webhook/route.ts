@@ -1,5 +1,5 @@
 import { after } from 'next/server';
-import { anotarChegada } from '@/lib/robo-banco';
+import { anotarChegada, anotarEntrega } from '@/lib/robo-banco';
 import { assinaturaValida, lerConfig, NUMERO_ID, receber } from '@/lib/robo';
 
 export const maxDuration = 180;
@@ -23,6 +23,7 @@ export async function POST(request: Request) {
     const v = mudanca?.value;
     if (String(v?.metadata?.phone_number_id || '') !== NUMERO_ID) { await anotarChegada('outro número').catch(() => {}); continue; }
     await anotarChegada(v.messages ? 'mensagem' : v.statuses ? 'situação de envio' : 'outro aviso').catch(() => {});
+    for (const s of v.statuses || []) if (s?.id && ['sent', 'delivered', 'read', 'failed'].includes(s.status)) await anotarEntrega(String(s.id), s.status, String(s.errors?.[0]?.error_data?.details || s.errors?.[0]?.title || '').slice(0, 300)).catch(() => {});
     for (const msg of v.messages || []) {
       const nome = String(v.contacts?.find((p: { wa_id?: string }) => p.wa_id === msg.from)?.profile?.name || '');
       const trabalho = await receber(c, msg, nome);
