@@ -49,3 +49,9 @@ test('aviso na tela bloqueada não mostra CPF nem telefone', () => {
   assert.equal(semDados('meu CPF 529.982.247-25 e fone (88) 99999-0000'), 'meu CPF ••• e fone (88) •••');
   assert.equal(semDados('Boa tarde,\nquero 2 mil'), 'Boa tarde, quero 2 mil');
 });
+
+test('quem responde à nossa mensagem é atendido sabendo o que mandamos', () => {
+  assert.match(sobreAConversa({ nome: 'Maria', nossa: 'Nova margem\nR$ 42,70' }), /nós mandamos para ele: "Nova margem R\$ 42,70"/);
+  assert.doesNotMatch(sobreAConversa({ nome: 'Maria' }), /nós mandamos/);
+  assert.match(REGRAS_PADRAO, /Entendemos, muito obrigado!/);
+});

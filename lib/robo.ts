@@ -178,6 +178,11 @@ export async function receber(c: Config, msg: any, nome: string) {
   };
 }
 
+/** A API exige que a conversa comece pelo cliente; o que nós mandamos antes vai nas instruções, para ele saber a que a pessoa responde. */
+async function responderAoCliente(c: Config, contato: string) {
+  const linhas = await banco.historico(contato), corte = linhas.findIndex(l => l.papel === 'user');
+  return responderComo(c, linhas, { ...await banco.quemE(contato), nossa: linhas.slice(0, Math.max(corte, 0)).map(l => l.texto).join(' ') });
+}
 async function atender(c: Config, contato: string, id: number, wamid: string) {
   const parado = () => banco.estaPausado(contato);
   if (c.LIGADO !== '1') return;
@@ -206,7 +211,7 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
         await dormir(3000);
         continue;
       }
-      const { partes, botoes, encaminhar, video, anuencia } = lerResposta(await responderComo(c, await banco.historico(contato), await banco.quemE(contato)));
+      const { partes, botoes, encaminhar, video, anuencia } = lerResposta(await responderAoCliente(c, contato));
       for (const [i, parte] of partes.entries()) {
         await digitando(c, wamid);
         await dormir(tempoDigitando(parte));

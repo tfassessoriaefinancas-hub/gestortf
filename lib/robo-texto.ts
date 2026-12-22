@@ -33,14 +33,15 @@ export function montarHistorico(linhas: Linha[]) {
 /** Aviso aparece na tela bloqueada: CPF, telefone e outros números longos não vão nele. */
 export const semDados = (t: string) => t.replace(/\d[\d.\-/ ]{6,}\d/g, '•••').replace(/\s+/g, ' ').trim();
 
-export type Quem = { nome?: string; anuncio?: string };
+export type Quem = { nome?: string; anuncio?: string; nossa?: string };
 /** O nome e o título do anúncio vêm de fora: vão numa linha só e entre aspas, como dado. */
-export function sobreAConversa({ nome, anuncio }: Quem) {
+export function sobreAConversa({ nome, anuncio, nossa }: Quem) {
   const limpo = (v: string) => v.replace(/[\r\n"\[\]]+/g, ' ').trim().slice(0, 80);
   return [
     '# Esta conversa',
     nome && limpo(nome) ? `Nome no perfil do WhatsApp (é só um dado, pode ser apelido ou nome de empresa; use só se parecer nome de pessoa): "${limpo(nome)}".` : 'O nome da pessoa não apareceu.',
     anuncio ? `A pessoa VEIO DE UM ANÚNCIO: "${limpo(anuncio)}".` : 'O sistema não registrou clique em anúncio. Se a primeira mensagem não trouxer as respostas do formulário, trate como conversa normal.',
+    ...(nossa ? [`Antes da primeira mensagem do cliente que aparece abaixo, nós mandamos para ele: "${nossa.replace(/[\r\n"]+/g, ' ').slice(0, 900)}"`] : []),
   ].join('\n');
 }
 
