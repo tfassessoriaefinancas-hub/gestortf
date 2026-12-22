@@ -262,4 +262,8 @@ export async function apontarNumero(c: Config, origem: string) {
   const r = await fetch(`${GRAPH}/${APP_ID}/subscriptions`, { method: 'POST', body: corpo, signal: AbortSignal.timeout(30_000) });
   const d = await r.json().catch(() => ({})) as { success?: boolean; error?: { message?: string } };
   if (!r.ok || !d.success) throw new Error(d.error?.message || 'O Meta não aceitou o endereço do robô.');
+  // O número pode ter um endereço próprio (o Vende Aí deixou um), que vale mais que o do app: aponta esse também e confere.
+  await graph(c, NUMERO_ID, { webhook_configuration: { override_callback_uri: `${origem}/api/robo/webhook`, verify_token: c.VERIFY_TOKEN } });
+  const { webhook_configuration: w } = await graph(c, `${NUMERO_ID}?fields=webhook_configuration`);
+  if (w?.phone_number && w.phone_number !== `${origem}/api/robo/webhook`) throw new Error('O número continua apontando para outro sistema.');
 }
