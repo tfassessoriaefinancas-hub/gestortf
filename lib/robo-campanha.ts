@@ -32,6 +32,8 @@ async function meta(c: Config, caminho: string, corpo?: unknown): Promise<any> {
   return d;
 }
 
+const FALTA_PAGAMENTO = /currency|payment|billing|eligib/i;
+const motivoEmPortugues = (e: string) => !e ? '' : FALTA_PAGAMENTO.test(e) ? 'Falta cadastrar a moeda e a forma de pagamento da conta do WhatsApp no Meta.' : /undeliverable/i.test(e) ? 'O WhatsApp não conseguiu entregar. O número pode não ter WhatsApp.' : /healthy ecosystem|engagement/i.test(e) ? 'O WhatsApp limitou mensagens de propaganda para esta pessoa.' : e.replace(/https?:\S+/g, '').trim();
 /** Situação do modelo no Meta e quantas pessoas o número pode chamar por dia. */
 export async function situacaoDaCampanha(c: Config) {
   const [lista, numero] = await Promise.all([
@@ -39,7 +41,7 @@ export async function situacaoDaCampanha(c: Config) {
     meta(c, `${NUMERO_ID}?fields=quality_rating,whatsapp_business_manager_messaging_limit`).catch(() => ({})),
   ]);
   const m = (lista.data || []).find((t: { name: string }) => t.name === MODELO_NOME);
-  return { status: String(m?.status || 'NAO_ENVIADO'), motivo: m?.rejected_reason && m.rejected_reason !== 'NONE' ? String(m.rejected_reason) : '', limite: String(numero.whatsapp_business_manager_messaging_limit || ''), qualidade: String(numero.quality_rating || ''), corpo: CORPO, rodape: RODAPE, botoes: BOTOES, arte: ARTE, envios: (await banco.enviosDaCampanha(CAMPANHA)).map(e => ({ ...e, contato: e.contato.slice(-4) })) };
+  return { status: String(m?.status || 'NAO_ENVIADO'), motivo: m?.rejected_reason && m.rejected_reason !== 'NONE' ? String(m.rejected_reason) : '', limite: String(numero.whatsapp_business_manager_messaging_limit || ''), qualidade: String(numero.quality_rating || ''), corpo: CORPO, rodape: RODAPE, botoes: BOTOES, arte: ARTE, envios: (await banco.enviosDaCampanha(CAMPANHA)).map(e => ({ nome: e.nome, situacao: e.situacao, contato: e.contato.slice(-4), erro: motivoEmPortugues(e.erro), repetir: e.situacao === 'failed' && FALTA_PAGAMENTO.test(e.erro) })) };
 }
 
 /** Envia a arte e o texto para o Meta analisar. Não manda nada para cliente. */
@@ -77,6 +79,13 @@ export async function sugerirClientes(c: Config) {
   const emAtendimento = new Set(abertos.filter(d => d.situacao !== 'concluido' && d.cliente_id).map(d => d.cliente_id as number));
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Fortaleza' });
   return escolherClientes(ops, hoje, fora, emAtendimento, 10);
+}
+
+/** Reenvia só para quem não recebeu por falta de pagamento. */
+export async function repetirFalhas(c: Config, origem: string) {
+  let enviadas = 0;
+  for (const e of (await banco.enviosDaCampanha(CAMPANHA)).filter(e => e.situacao === 'failed' && FALTA_PAGAMENTO.test(e.erro)).slice(0, 20)) { await enviarCampanha(c, origem, e.contato, e.nome.split(/\s+/)[0] || 'cliente'); enviadas++; }
+  return enviadas;
 }
 
 /** Manda a mensagem aprovada para uma pessoa e guarda na conversa, para a resposta dela ser entendida. */

@@ -3,7 +3,7 @@ import { sameOrigin } from '@/lib/request-origin';
 import { mesmoNumero } from '@/lib/robo-texto';
 import { REGRAS_PADRAO } from '@/lib/robo-base';
 import { avisarCelular, chavePublica, lerAssinatura } from '@/lib/robo-aviso';
-import { enviarCampanha, pedirAprovacao, situacaoDaCampanha, sugerirClientes } from '@/lib/robo-campanha';
+import { enviarCampanha, pedirAprovacao, repetirFalhas, situacaoDaCampanha, sugerirClientes } from '@/lib/robo-campanha';
 import { gravar, guardarAparelho, lerConversa, listarContatos, mudarContato } from '@/lib/robo-banco';
 import { apontarNumero, baixarMidia, CHAVES, diagnostico, enviarTexto, lerConfig, MODELOS, regras, salvarConfig, situacaoDoGasto, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
 import { getTfOwner } from '../../../chatgpt-auth';
@@ -71,6 +71,7 @@ export async function POST(request: Request, { params }: Ctx) {
     try {
       const c = await lerConfig(), origem = new URL(request.url).origin;
       if (b.aprovar === true) await pedirAprovacao(c, origem);
+      else if (b.repetir === true) await repetirFalhas(c, origem);
       else if (b.teste === true || b.cliente === true) {
         const para = String(b.para || '').replace(/\D/g, '').replace(/^(?=\d{10,11}$)/, '55');
         if (!/^55\d{10,11}$/.test(para)) return json({ erro: 'confira o número: DDD e telefone.' }, 400);

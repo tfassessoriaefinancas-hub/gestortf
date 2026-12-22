@@ -74,14 +74,20 @@ export async function tirarAparelho(endpoint: string) { await (await aparelhos()
 /** Nome no WhatsApp e, se a pessoa clicou num anúncio, qual foi. */
 export const quemE = async (contato: string) => { const d = await (await contatos()).findOne({ _id: contato }); return { nome: d?.nome || '', anuncio: d?.anuncio || '' }; };
 /** Situação que o WhatsApp informa depois do envio: enviada, entregue, lida ou falhou. */
-export async function anotarEntrega(wamid: string, situacao: string, erro: string) { await (await contatos()).updateOne({ campanha_wamid: wamid }, { $set: { entrega: situacao, ...(erro ? { entrega_erro: erro } : {}) } }); }
+export async function anotarEntrega(wamid: string, situacao: string, erro: string) {
+  const c = await contatos(), quem = await c.findOne({ campanha_wamid: wamid });
+  if (!quem) return;
+  await c.updateOne({ _id: quem._id }, { $set: { entrega: situacao, ...(erro ? { entrega_erro: erro } : {}) } });
+  // O que não chegou sai da conversa: o cliente nunca viu, e a resposta dele não pode contar com isso.
+  if (situacao === 'failed') await (await mensagens()).deleteOne({ contato: quem._id, origem: 'campanha' });
+}
 export const enviosDaCampanha = async (campanha: string) => (await (await contatos()).find({ campanha }).toArray()).map(c => ({ nome: c.nome, contato: c._id, situacao: c.entrega || 'enviando', erro: c.entrega_erro || '' }));
 export const todosOsContatos = async () => (await (await contatos()).find().toArray()).map(c => c._id);
 /** O WhatsApp devolve o número com ou sem o 9: confere as duas formas. */
 export async function jaRecebeu(numero: string, campanha: string) {
   const n = numero.replace(/^(55\d{2})9(\d{8})$/, '$1$2'), outro = n.replace(/^(55\d{2})(\d{8})$/, (_, a, b) => `${a}9${b}`);
   const c = await contatos();
-  return Boolean(await c.findOne({ _id: n, campanha }) || await c.findOne({ _id: outro, campanha }));
+  return [await c.findOne({ _id: n, campanha }), await c.findOne({ _id: outro, campanha })].some(k => k && k.entrega !== 'failed');
 }
 export const estaPausado = async (contato: string) => Boolean((await (await contatos()).findOne({ _id: contato }))?.pausado);
 export async function mudarContato(contato: string, campos: Partial<Pick<Contato, 'pausado' | 'encaminhado' | 'ocupado_ate' | 'nao_lidas' | 'kanban' | 'anuncio' | 'campanha' | 'nome' | 'campanha_wamid' | 'entrega' | 'entrega_erro'>>) { await (await contatos()).updateOne({ _id: contato }, { $set: campos }); }
