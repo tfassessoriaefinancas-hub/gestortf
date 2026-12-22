@@ -11,6 +11,7 @@ test('all static application queries are supported by the MongoDB grammar', () =
   function walk(directory: string) {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const path = directory + '/' + entry.name;
+      if (path.includes('/robo')) continue; // O Robô TF usa tabelas próprias, só no PostgreSQL.
       if (entry.isDirectory()) walk(path); else if (path.endsWith('.ts')) paths.push(path);
     }
   }

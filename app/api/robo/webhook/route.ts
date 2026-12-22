@@ -1,0 +1,28 @@
+import { after } from 'next/server';
+import { assinaturaValida, lerConfig, NUMERO_ID, receber } from '@/lib/robo';
+
+export const maxDuration = 180;
+
+export async function GET(request: Request) {
+  const q = new URL(request.url).searchParams, c = await lerConfig();
+  if (q.get('hub.mode') === 'subscribe' && c.VERIFY_TOKEN && q.get('hub.verify_token') === c.VERIFY_TOKEN) return new Response(q.get('hub.challenge') || '');
+  return new Response('Verificação recusada.', { status: 403 });
+}
+
+export async function POST(request: Request) {
+  const bruto = await request.text(), c = await lerConfig();
+  if (!assinaturaValida(bruto, request.headers.get('x-hub-signature-256'), c.META_APP_SECRET)) return new Response('Assinatura inválida.', { status: 401 });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let corpo: any;
+  try { corpo = JSON.parse(bruto); } catch { return new Response('Formato inválido.', { status: 400 }); }
+  for (const entrada of corpo?.entry || []) for (const mudanca of entrada?.changes || []) {
+    const v = mudanca?.value;
+    if (String(v?.metadata?.phone_number_id || '') !== NUMERO_ID) continue;
+    for (const msg of v.messages || []) {
+      const nome = String(v.contacts?.find((p: { wa_id?: string }) => p.wa_id === msg.from)?.profile?.name || '');
+      const trabalho = await receber(c, msg, nome);
+      if (trabalho) after(trabalho);
+    }
+  }
+  return new Response('ok');
+}

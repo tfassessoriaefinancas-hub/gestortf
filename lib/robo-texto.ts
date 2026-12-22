@@ -1,0 +1,44 @@
+// Funções puras do Robô TF (sem banco nem rede), para poder testar.
+export type Papel = 'user' | 'assistant';
+export type Linha = { papel: Papel; texto: string };
+
+const RE_ENCAMINHAR = /\[\[ENCAMINHAR:([\s\S]*?)\]\]/;
+const RE_BOTOES = /\[\[BOTOES:([\s\S]*?)\]\]/;
+const RE_VIDEO = /\[\[VIDEO_DESBLOQUEIO\]\]/;
+
+/** Separa o que o cliente lê das marcações internas; nenhuma marcação pode vazar para o cliente. */
+export function lerResposta(bruta: string) {
+  const encaminhar = RE_ENCAMINHAR.exec(bruta)?.[1].trim() || '';
+  const botoes = (RE_BOTOES.exec(bruta)?.[1] || '').split('|').map(o => o.trim()).filter(Boolean).slice(0, 3);
+  const video = RE_VIDEO.test(bruta);
+  const limpo = bruta.replace(/\[\[[\s\S]*?(?:\]\]|$)/g, '').replace(/\*\*/g, '*').trim();
+  let partes = limpo.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  if (partes.length > 3) partes = [...partes.slice(0, 2), partes.slice(2).join('\n\n')];
+  return { partes, botoes, encaminhar, video };
+}
+
+/** A API exige alternância de papéis, começando pelo cliente. */
+export function montarHistorico(linhas: Linha[]) {
+  const saida: { role: Papel; content: string }[] = [];
+  for (const l of linhas) {
+    const ultimo = saida.at(-1);
+    if (ultimo?.role === l.papel) ultimo.content += `\n${l.texto}`;
+    else saida.push({ role: l.papel, content: l.texto });
+  }
+  while (saida.length && saida[0].role !== 'user') saida.shift();
+  return saida;
+}
+
+export const tempoDigitando = (texto: string) => Math.max(1500, Math.min(7000, 1000 + texto.length * 28));
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function descrever(msg: any): string | null {
+  const t = msg?.type;
+  if (t === 'text') return String(msg.text?.body || '');
+  if (t === 'interactive') return String(msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || msg.interactive?.nfm_reply?.body || '[resposta de botão]');
+  if (t === 'button') return String(msg.button?.text || '[botão]');
+  if (t === 'audio') return '[O cliente mandou um ÁUDIO, que o robô ainda não consegue ouvir.]';
+  if (t === 'image' || t === 'document') return `[O cliente mandou ${t === 'image' ? 'uma foto' : 'um documento'}.]${msg[t]?.caption ? ` Legenda: ${msg[t].caption}` : ''}`;
+  if (t === 'reaction' || t === 'system') return null;
+  return `[O cliente mandou uma mensagem do tipo ${t || 'desconhecido'}.]`;
+}
