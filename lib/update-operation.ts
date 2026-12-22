@@ -30,6 +30,14 @@ async function updateClient(client: DatabaseClient, id: number, ownerKeys: strin
   if (has(patch, 'document')) { const d = digits(patch.document); cpf = d.length === 11 ? d : null; benefit = d.length === 11 ? row.benefit_number : d || null; }
   if (has(patch, 'cpf')) cpf = digits(patch.cpf) || null;
   if (has(patch, 'benefit')) benefit = digits(patch.benefit) || null;
+  // Tira um número da lista de "Outros telefones", sem mexer no resto do cadastro.
+  const drop = digits(patch.removePhone);
+  if (drop.length >= 10 && String(row.notes || '').startsWith('Outros telefones:')) {
+    const [first, ...rest] = String(row.notes).split('\n');
+    const kept = first.replace('Outros telefones:', '').split('/').map(item => item.trim()).filter(item => item && digits(item) !== drop);
+    const notes = [kept.length ? `Outros telefones: ${kept.join(' / ')}` : '', ...rest].filter(Boolean).join('\n') || null;
+    await client.query('UPDATE clients SET notes=$1 WHERE id=$2', [notes, id]);
+  }
   await client.query('UPDATE clients SET name=$1,normalized_name=$2,cpf=$3,benefit_number=$4,birth_date=$5,phone=$6,updated_at=$7 WHERE id=$8', [name, norm(name), cpf, benefit, has(patch, 'birthDate') ? date(patch.birthDate) : row.birth_date, has(patch, 'phone') ? String(patch.phone || '').trim() || null : row.phone, now, id]);
 }
 
