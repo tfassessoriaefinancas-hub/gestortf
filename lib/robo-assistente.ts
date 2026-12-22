@@ -2,7 +2,8 @@ import 'server-only';
 import type { TfAccess } from '../app/chatgpt-auth';
 import { atualizarAtendimento, criarAtendimento, history, ownedDeal, parse } from './atendimentos';
 import { ownerIdentity } from './auth-session';
-import { readOperations } from './operations';
+import { bankDisplay } from './banks';
+import { comValorDeProducao, readOperations } from './operations';
 import { baixarMidia, chamarClaude, textoDe, type Config } from './robo';
 import * as banco from './robo-banco';
 import { montarHistorico } from './robo-texto';
@@ -53,13 +54,13 @@ export async function executar(c: Config, user: TfAccess, contato: string, nome:
     const { results } = cpf.length === 11
       ? await env.DB.prepare('SELECT id,name,cpf,birth_date,phone,benefit_number FROM clients WHERE owner_id IN (?,?) AND deleted_at IS NULL AND cpf IN (?,?) ORDER BY id LIMIT 10').bind(user.ownerKeys[0], user.ownerKeys[1], cpf, cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')).all<Dados>()
       : await env.DB.prepare('SELECT id,name,cpf,birth_date,phone,benefit_number FROM clients WHERE owner_id IN (?,?) AND deleted_at IS NULL AND normalized_name LIKE ? ORDER BY name LIMIT 10').bind(user.ownerKeys[0], user.ownerKeys[1], `%${alvo.replace(/[%_]/g, '').replace(/\s+/g, '%')}%`).all<Dados>();
-    const ids = new Set(results.map(r => Number(r.id))), ops = results.length ? (await readOperations(env.DB, user)).filter(o => ids.has(o.clientDbId)) : [];
+    const ids = new Set(results.map(r => Number(r.id))), ops = results.length ? (await readOperations(env.DB, user)).filter(o => ids.has(o.clientDbId)).map(comValorDeProducao) : [];
     return { total: results.length, clientes: results.map(r => ({ cliente_id: Number(r.id), nome: r.name, cpf: r.cpf, nascimento: r.birth_date, telefone: r.phone, beneficio: r.benefit_number, operacoes: ops.filter(o => o.clientDbId === Number(r.id)).slice(0, 8).map(o => ({ data: o.date, produto: o.product, banco: o.bank, valor: reais(o.value), situacao: o.status })) })) };
   }
   if (nome === 'relatorio') {
     const mes = String(e.mes || '');
     if (!/^\d{4}-\d{2}$/.test(mes)) return { erro: 'Mês no formato AAAA-MM.' };
-    const ops = (await readOperations(env.DB, user)).filter(o => o.date.slice(0, 7) === mes), soma = (l: typeof ops, k: 'value' | 'commission') => l.reduce((s, o) => s + o[k], 0);
+    const ops = (await readOperations(env.DB, user)).filter(o => o.date.slice(0, 7) === mes).map(o => comValorDeProducao({ ...o, bank: bankDisplay(o.bank)?.name || o.bank })), soma = (l: typeof ops, k: 'value' | 'commission') => l.reduce((s, o) => s + o[k], 0);
     const por = (k: 'product' | 'bank') => [...new Set(ops.map(o => o[k]))].map(n => { const l = ops.filter(o => o[k] === n); return { nome: n, operacoes: l.length, valor: soma(l, 'value') }; }).sort((a, b) => b.valor - a.valor).slice(0, 12).map(x => ({ ...x, valor: reais(x.valor) }));
     const abertos = (await cartoes(user)).filter(d => d.situacao !== 'concluido');
     return { mes, operacoes: ops.length, producao: reais(soma(ops, 'value')), comissao: reais(soma(ops, 'commission')), por_produto: por('product'), por_banco: por('bank'), kanban_agora: Object.fromEntries(ETAPAS.map(s => [s, abertos.filter(d => d.etapa === s).length])) };

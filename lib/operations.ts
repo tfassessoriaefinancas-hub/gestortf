@@ -64,6 +64,10 @@ export function operationFromRow(row: OperationRow) {
 
 export type CanonicalOperation = ReturnType<typeof operationFromRow>;
 
+/** Valor que conta como produção: em proteção auto é a mensalidade. Usado pelas telas e pelo assistente. */
+export const comValorDeProducao = <T extends { product: string; installment: number; value: number }>(operation: T): T =>
+  /proteção auto/i.test(operation.product) && operation.installment > 0 ? { ...operation, value: operation.installment } : operation;
+
 export async function readOperations(db: ApplicationDatabase, access: OperationAccess, options: { limit?: number; offset?: number; ids?: number[]; includeIncomplete?: boolean } = {}) {
   if (options.ids && !options.ids.length) return [];
   const values: unknown[] = [access.ownerKeys[0], access.ownerKeys[1]];

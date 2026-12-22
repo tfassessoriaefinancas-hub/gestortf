@@ -15,7 +15,7 @@ import { startActiveRefresh } from "../lib/active-refresh";
 import { resourcesForView, type CrmResource, type CrmRevisions } from "../lib/crm-resources";
 import { createResourceSync } from "../lib/resource-sync";
 import { readApiPayload } from "../lib/api-response";
-import type { CanonicalOperation } from "../lib/operations";
+import { comValorDeProducao, type CanonicalOperation } from "../lib/operations";
 import FinancialCalculator from "./financial-calculator";
 import CleanHome from "./clean-home";
 import DealProgress from "./deal-progress";
@@ -719,7 +719,7 @@ export default function Dashboard({
   useEffect(()=>{void resourceSync.current?.setResources(resourcesForView(view==="numeros"?"inicio":view,user.role,user.permissions));},[view,user.role,user.permissions,user.serverAuthenticated]);
   useEffect(()=>{if(view!=="producao")setProductionPeriod(undefined);},[view]);
   const allClients = liveClients;
-  const allOps = useMemo(() => liveOps.map(operation => /proteção auto/i.test(operation.product) && operation.installment > 0 ? {...operation, value:operation.installment} : operation), [liveOps]);
+  const allOps = useMemo(() => liveOps.map(comValorDeProducao), [liveOps]);
   const currentPeriod=(()=>{const date=new Date();return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,7)})();
   const currentMonthOps = allOps.filter((o) => o.date.startsWith(currentPeriod));
   const total = currentMonthOps.reduce((s, o) => s + o.value, 0),
