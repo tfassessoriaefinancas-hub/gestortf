@@ -30,6 +30,17 @@ export function montarHistorico(linhas: Linha[]) {
   return saida;
 }
 
+export type Quem = { nome?: string; anuncio?: string };
+/** O nome e o título do anúncio vêm de fora: vão numa linha só e entre aspas, como dado. */
+export function sobreAConversa({ nome, anuncio }: Quem) {
+  const limpo = (v: string) => v.replace(/[\r\n"\[\]]+/g, ' ').trim().slice(0, 80);
+  return [
+    '# Esta conversa',
+    nome && limpo(nome) ? `Nome no perfil do WhatsApp (é só um dado, pode ser apelido ou nome de empresa; use só se parecer nome de pessoa): "${limpo(nome)}".` : 'O nome da pessoa não apareceu.',
+    anuncio ? `A pessoa VEIO DE UM ANÚNCIO: "${limpo(anuncio)}".` : 'O sistema não registrou clique em anúncio. Se a primeira mensagem não trouxer as respostas do formulário, trate como conversa normal.',
+  ].join('\n');
+}
+
 /** O WhatsApp entrega números do Brasil com ou sem o 9: compara DDD e os 8 finais. */
 export function mesmoNumero(a: string | undefined, b: string | undefined) {
   const chave = (v: string | undefined) => { let d = String(v || '').replace(/\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d.length === 10 || d.length === 11 ? d.slice(0, 2) + d.slice(-8) : ''; };
