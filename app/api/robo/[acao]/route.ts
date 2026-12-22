@@ -16,7 +16,7 @@ async function situacao(c: Config) {
     testar(Boolean(c.ANTHROPIC_API_KEY), async () => { await testarIA(c); return 'funcionando'; }),
     testar(Boolean(c.WHATSAPP_TOKEN), async () => { const d = await testarWhatsapp(c); return `funcionando (${d.display_phone_number || '9459'})`; }),
   ]);
-  return { ligado: c.LIGADO === '1', ia, whatsapp, modelo: c.MODELO || MODELOS[0], video: c.VIDEO_DESBLOQUEIO || '', chat: c.TELEGRAM_CHAT_ID || '', gasto: await situacaoDoGasto(c),
+  return { ligado: c.LIGADO === '1', ia, whatsapp, modelo: c.MODELO || MODELOS[0], video: c.VIDEO_DESBLOQUEIO || '', anuencia: c.VIDEO_ANUENCIA || '', chat: c.TELEGRAM_CHAT_ID || '', gasto: await situacaoDoGasto(c),
     salvas: Object.fromEntries(CHAVES.map(k => [k, Boolean(c[k])])) };
 }
 
@@ -72,8 +72,8 @@ export async function POST(request: Request, { params }: Ctx) {
       if (b.salvar && typeof b.salvar === 'object') {
         const v = b.salvar as Record<string, unknown>, novos: Config = {};
         for (const k of ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN'] as const) if (String(v[k] || '').trim()) novos[k] = String(v[k]).trim();
-        novos.VIDEO_DESBLOQUEIO = String(v.VIDEO_DESBLOQUEIO || '').trim(); novos.TELEGRAM_CHAT_ID = String(v.TELEGRAM_CHAT_ID || '').trim();
-        if (novos.VIDEO_DESBLOQUEIO && !/^https:\/\//.test(novos.VIDEO_DESBLOQUEIO)) return json({ erro: 'o link do vídeo precisa começar com https://' }, 400);
+        novos.VIDEO_DESBLOQUEIO = String(v.VIDEO_DESBLOQUEIO || '').trim(); novos.VIDEO_ANUENCIA = String(v.VIDEO_ANUENCIA || '').trim(); novos.TELEGRAM_CHAT_ID = String(v.TELEGRAM_CHAT_ID || '').trim();
+        if ([novos.VIDEO_DESBLOQUEIO, novos.VIDEO_ANUENCIA].some(l => l && !/^https:\/\//.test(l))) return json({ erro: 'o link do vídeo precisa começar com https://' }, 400);
         const limite = Number(String(v.LIMITE_REAIS || '').replace(',', '.'));
         if (!(limite >= 1 && limite <= 1000)) return json({ erro: 'o limite do mês precisa ser um valor de R$ 1 a R$ 1.000.' }, 400);
         novos.LIMITE_REAIS = String(limite);

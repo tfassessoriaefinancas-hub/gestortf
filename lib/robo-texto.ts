@@ -5,16 +5,17 @@ export type Linha = { papel: Papel; texto: string };
 const RE_ENCAMINHAR = /\[\[ENCAMINHAR:([\s\S]*?)\]\]/;
 const RE_BOTOES = /\[\[BOTOES:([\s\S]*?)\]\]/;
 const RE_VIDEO = /\[\[VIDEO_DESBLOQUEIO\]\]/;
+const RE_ANUENCIA = /\[\[VIDEO_ANUENCIA\]\]/;
 
 /** Separa o que o cliente lê das marcações internas; nenhuma marcação pode vazar para o cliente. */
 export function lerResposta(bruta: string) {
   const encaminhar = RE_ENCAMINHAR.exec(bruta)?.[1].trim() || '';
   const botoes = (RE_BOTOES.exec(bruta)?.[1] || '').split('|').map(o => o.trim()).filter(Boolean).slice(0, 3);
-  const video = RE_VIDEO.test(bruta);
+  const video = RE_VIDEO.test(bruta), anuencia = RE_ANUENCIA.test(bruta);
   const limpo = bruta.replace(/\[\[[\s\S]*?(?:\]\]|$)/g, '').replace(/\*\*/g, '*').trim();
   let partes = limpo.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
   if (partes.length > 3) partes = [...partes.slice(0, 2), partes.slice(2).join('\n\n')];
-  return { partes, botoes, encaminhar, video };
+  return { partes, botoes, encaminhar, video, anuencia };
 }
 
 /** A API exige alternância de papéis, começando pelo cliente. */

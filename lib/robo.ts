@@ -15,7 +15,7 @@ const GRAPH = 'https://graph.facebook.com/v23.0';
 const dormir = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- configuração cifrada
-export const CHAVES = ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'MODELO', 'VIDEO_DESBLOQUEIO', 'VERIFY_TOKEN', 'LIGADO', 'REGRAS', 'LIMITE_REAIS'] as const;
+export const CHAVES = ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'MODELO', 'VIDEO_DESBLOQUEIO', 'VIDEO_ANUENCIA', 'VERIFY_TOKEN', 'LIGADO', 'REGRAS', 'LIMITE_REAIS'] as const;
 export type Chave = (typeof CHAVES)[number];
 export type Config = Partial<Record<Chave, string>>;
 function chaveBase() {
@@ -61,9 +61,9 @@ export const enviarTexto = (c: Config, to: string, body: string) => mensagem(c, 
 const enviarBotoes = (c: Config, to: string, texto: string, opcoes: string[]) => mensagem(c, {
   to, type: 'interactive', interactive: { type: 'button', body: { text: texto.slice(0, 1024) }, action: { buttons: opcoes.map((o, i) => ({ type: 'reply', reply: { id: `op${i}`, title: o.slice(0, 20) } })) } },
 });
-const enviarVideo = (c: Config, to: string, link: string) => /\.(mp4|3gp)(\?|$)/i.test(link)
-  ? mensagem(c, { to, type: 'video', video: { link, caption: 'Vídeo com o passo a passo do desbloqueio' } })
-  : enviarTexto(c, to, `Aqui está o vídeo com o passo a passo: ${link}`);
+const enviarVideo = (c: Config, to: string, link: string, assunto: string) => /\.(mp4|3gp)(\?|$)/i.test(link)
+  ? mensagem(c, { to, type: 'video', video: { link, caption: `Vídeo com o passo a passo ${assunto}` } })
+  : enviarTexto(c, to, `Aqui está o vídeo com o passo a passo ${assunto}: ${link}`);
 const digitando = (c: Config, wamid: string) => mensagem(c, { status: 'read', message_id: wamid, typing_indicator: { type: 'text' } }).catch(() => {});
 
 export async function baixarMidia(c: Config, id: string) {
@@ -109,9 +109,14 @@ export const testarIA = (c: Config) => claude(c, null, [{ role: 'user', content:
 
 export function sistemaCompleto(c: Config) {
   const agora = new Date().toLocaleString('pt-BR', { timeZone: 'America/Fortaleza', dateStyle: 'full', timeStyle: 'short' });
-  const video = c.VIDEO_DESBLOQUEIO
-    ? 'Há um vídeo com o passo a passo do desbloqueio. Se a pessoa tiver dificuldade ou pedir, escreva numa linha separada [[VIDEO_DESBLOQUEIO]] e o sistema envia o vídeo. Mande uma vez só.'
-    : 'Ainda não há vídeo de desbloqueio disponível: não prometa vídeo, explique por texto.';
+  const video = [
+    c.VIDEO_DESBLOQUEIO
+      ? 'Há um vídeo com o passo a passo do DESBLOQUEIO do benefício. Quando for orientar o desbloqueio, ou se a pessoa tiver dificuldade ou pedir, escreva numa linha separada [[VIDEO_DESBLOQUEIO]] e o sistema envia o vídeo. Mande uma vez só.'
+      : 'Ainda não há vídeo de desbloqueio disponível: não prometa esse vídeo, explique por texto.',
+    c.VIDEO_ANUENCIA
+      ? 'Há um vídeo com o passo a passo da ANUÊNCIA (a confirmação do contrato, que o próprio cliente faz no Meu INSS depois que a proposta é digitada). Só quando a pessoa já estiver nessa etapa, ou perguntar como confirma o contrato, escreva numa linha separada [[VIDEO_ANUENCIA]] e o sistema envia o vídeo. Mande uma vez só. Não confunda com o desbloqueio, que vem antes.'
+      : 'Ainda não há vídeo da anuência (confirmação do contrato no Meu INSS): não prometa esse vídeo.',
+  ].join('\n');
   return [
     { type: 'text', text: regras(c), cache_control: { type: 'ephemeral' } },
     { type: 'text', text: `${video}\nAgora são ${agora} (horário de Aracati). Horário comercial da análise: segunda a sexta, das 8h às 18h.` },
@@ -179,7 +184,7 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
     for (let volta = 0; volta < 3; volta++) {
       if (await parado()) return;
       await digitando(c, wamid);
-      const { partes, botoes, encaminhar, video } = lerResposta(await responderComo(c, await banco.historico(contato)));
+      const { partes, botoes, encaminhar, video, anuencia } = lerResposta(await responderComo(c, await banco.historico(contato)));
       for (const [i, parte] of partes.entries()) {
         await digitando(c, wamid);
         await dormir(tempoDigitando(parte));
@@ -189,8 +194,12 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
         await banco.gravar(contato, 'assistant', comBotoes ? `${parte}\n[botões: ${botoes.join(' / ')}]` : parte, 'robo');
       }
       if (video && c.VIDEO_DESBLOQUEIO) {
-        await enviarVideo(c, contato, c.VIDEO_DESBLOQUEIO);
+        await enviarVideo(c, contato, c.VIDEO_DESBLOQUEIO, 'do desbloqueio');
         await banco.gravar(contato, 'assistant', '[Vídeo do desbloqueio enviado]', 'robo');
+      }
+      if (anuencia && c.VIDEO_ANUENCIA) {
+        await enviarVideo(c, contato, c.VIDEO_ANUENCIA, 'da confirmação do contrato');
+        await banco.gravar(contato, 'assistant', '[Vídeo da anuência enviado]', 'robo');
       }
       if (encaminhar) {
         await banco.mudarContato(contato, { encaminhado: encaminhar.slice(0, 1000) });

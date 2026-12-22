@@ -6,8 +6,12 @@ import { REGRAS_PADRAO } from '../lib/robo-base.ts';
 
 test('marcações internas nunca vão para o cliente', () => {
   const r = lerResposta('Oi, Maria!\n\nVocê já desbloqueou?\n[[BOTOES: Já desbloqueei | Ainda não]]\n[[ENCAMINHAR: Maria; pensionista]]\n[[VIDEO_DESBLOQUEIO]]');
-  assert.deepEqual(r, { partes: ['Oi, Maria!', 'Você já desbloqueou?'], botoes: ['Já desbloqueei', 'Ainda não'], encaminhar: 'Maria; pensionista', video: true });
+  assert.deepEqual(r, { partes: ['Oi, Maria!', 'Você já desbloqueou?'], botoes: ['Já desbloqueei', 'Ainda não'], encaminhar: 'Maria; pensionista', video: true, anuencia: false });
   assert.deepEqual(lerResposta('Certo!\n[[ENCAMINHAR: cortado no meio').partes, ['Certo!']);
+});
+test('vídeo da anuência é separado do desbloqueio', () => {
+  const r = lerResposta('Segue o vídeo.\n[[VIDEO_ANUENCIA]]');
+  assert.deepEqual([r.partes, r.video, r.anuencia], [['Segue o vídeo.'], false, true]);
 });
 test('resposta longa vira no máximo três mensagens', () => assert.equal(lerResposta('a\n\nb\n\nc\n\nd').partes.length, 3));
 test('histórico alterna papéis e começa pelo cliente', () => {
