@@ -59,9 +59,9 @@ test('quem responde à nossa mensagem é atendido sabendo o que mandamos', () =>
 
 test('escolha de clientes respeita idade, contrato antigo e telefone próprio', () => {
   const op = (id: number, x = {}) => ({ clientDbId: id, clientName: `C${id}`, clientPhone: `8899${String(id).padStart(7, '7')}`, clientBirthDate: '1960-05-01', clientCpf: '', product: 'Consignado INSS', agreement: '', contractType: '', date: '2024-03-10', status: 'paga', observations: '', postSaleNotes: '', ...x });
-  const ops = [op(1), op(2), op(2, { date: '2023-01-01' }), op(3, { clientBirthDate: '1955-01-01' }), op(4, { date: '2026-06-01' }), op(5, { product: 'FGTS' }), op(6, { agreement: 'BPC/LOAS' }), op(7, { clientPhone: '88 3421-0000' }), op(8, { clientPhone: '88988887777' }), op(9, { clientPhone: '88988887777' }), op(10, { clientPhone: '8897110801' }), op(11), op(12), op(13, { clientBirthDate: '1900-01-01' })];
+  const ops = [op(1), op(2), op(2, { date: '2023-01-01' }), op(3, { clientBirthDate: '1955-01-01' }), op(4, { date: '2026-06-01' }), op(5, { product: 'FGTS' }), op(6, { agreement: 'BPC/LOAS' }), op(7, { clientPhone: '88 3421-0000' }), op(8, { clientPhone: '88988887777' }), op(9, { clientPhone: '88988887777' }), op(10, { clientPhone: '8897110801' }), op(11), op(12), op(14, { product: 'AUMENTO MARGEM', agreement: 'INSS', date: '2023-02-01' }), op(15, { status: 'CLIENTE DESISTIU' }), op(16, { product: 'NOVO INSS - LOAS' }), op(13, { clientBirthDate: '1900-01-01' })];
   const r = escolherClientes(ops, '2026-12-22', new Set([chaveFone('5588997777711')]), new Set([12]));
-  assert.deepEqual(r.map(c => c.nome), ['C2', 'C1', 'C10']);
-  assert.equal(r[2].telefone, '88997110801');
+  assert.deepEqual(r.map(c => c.nome), ['C14', 'C2', 'C1', 'C10']);
+  assert.equal(r[3].telefone, '88997110801');
   assert.equal(idadeEm('1956-12-23', '2026-12-22'), 69);
 });
