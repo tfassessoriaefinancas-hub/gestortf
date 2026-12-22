@@ -1,10 +1,10 @@
 // Páginas simples do Robô TF: configuração e regras.
 const pagina = (titulo: string, corpo: string) => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${titulo} · Robô TF</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f0f2f5;color:#111b21;font:16px/1.5 "Segoe UI",Helvetica,Arial,sans-serif}main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
-h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:0 0 4px}p{margin:4px 0 12px;color:#54656f}a{color:#008069}section{background:#fff;border-radius:12px;padding:18px;margin:16px 0}
-label{display:block;font-weight:600;margin:14px 0 4px}label small{font-weight:400;color:#667781}input,select,textarea{width:100%;padding:12px;border:1px solid #ccd3d6;border-radius:8px;font:inherit;background:#fff}
-textarea{height:62vh;font:14px/1.5 ui-monospace,Consolas,monospace}button{background:#008069;color:#fff;border:0;border-radius:24px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer;margin:14px 8px 0 0}button.claro{background:#e7f7e3;color:#008069}button:disabled{opacity:.5}
-.ok{color:#008069}.ruim{color:#b3261e}#msg{font-weight:600;white-space:pre-wrap;margin-top:12px}</style></head><body><main><a href="/robo">‹ Conversas</a>${corpo}</main></body></html>`;
+*{box-sizing:border-box}body{margin:0;background:#f2f4f6;color:#1f2a35;font:16px/1.5 "Segoe UI",Helvetica,Arial,sans-serif}main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:0 0 4px}p{margin:4px 0 12px;color:#54656f}a{color:#2b8a5c}section{background:#fff;border-radius:22px;padding:22px;margin:16px 0}
+label{display:block;font-weight:600;margin:14px 0 4px}label small{font-weight:400;color:#667781}input,select,textarea{width:100%;padding:12px;border:1px solid #ccd3d6;border-radius:12px;font:inherit;background:#fff}
+textarea{height:62vh;font:14px/1.5 ui-monospace,Consolas,monospace}button{background:#2b8a5c;color:#fff;border:0;border-radius:24px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer;margin:14px 8px 0 0}button.claro{background:#e7f3ec;color:#2b8a5c}button:disabled{opacity:.5}
+.ok{color:#2b8a5c}.ruim{color:#b3261e}#msg{font-weight:600;white-space:pre-wrap;margin-top:12px}</style></head><body><main><a href="/robo">‹ Conversas</a>${corpo}</main></body></html>`;
 
 export const CONFIGURAR = pagina('Configurar', `<h1>Configurar o robô</h1><p>WhatsApp (88) 98139-9459. As chaves ficam guardadas cifradas e não aparecem de novo na tela.</p>
 <section><h2>Situação</h2><div id="sit">Carregando…</div></section>

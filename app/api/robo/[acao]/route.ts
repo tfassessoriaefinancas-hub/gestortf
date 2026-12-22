@@ -3,7 +3,7 @@ import { sameOrigin } from '@/lib/request-origin';
 import { mesmoNumero } from '@/lib/robo-texto';
 import { REGRAS_PADRAO } from '@/lib/robo-base';
 import { gravar, lerConversa, listarContatos, mudarContato } from '@/lib/robo-banco';
-import { apontarNumero, baixarMidia, CHAVES, enviarTexto, lerConfig, MODELOS, regras, salvarConfig, situacaoDoGasto, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
+import { apontarNumero, baixarMidia, CHAVES, diagnostico, enviarTexto, lerConfig, MODELOS, regras, salvarConfig, situacaoDoGasto, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
 import { getTfOwner } from '../../../chatgpt-auth';
 
 export const maxDuration = 90;
@@ -37,6 +37,7 @@ export async function GET(request: Request, { params }: Ctx) {
     } catch { return json({ erro: 'Arquivo não encontrado.' }, 404); }
   }
   if (acao === 'config') return json(await situacao(await lerConfig()));
+  if (acao === 'diagnostico') return json(await diagnostico(await lerConfig()));
   if (acao === 'regras') return json({ texto: regras(await lerConfig()) });
   return json({ erro: 'Não encontrado.' }, 404);
 }

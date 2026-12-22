@@ -1,4 +1,5 @@
 import { after } from 'next/server';
+import { anotarChegada } from '@/lib/robo-banco';
 import { assinaturaValida, lerConfig, NUMERO_ID, receber } from '@/lib/robo';
 
 export const maxDuration = 180;
@@ -11,13 +12,17 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const bruto = await request.text(), c = await lerConfig();
-  if (!assinaturaValida(bruto, request.headers.get('x-hub-signature-256'), c.META_APP_SECRET)) return new Response('Assinatura inválida.', { status: 401 });
+  if (!assinaturaValida(bruto, request.headers.get('x-hub-signature-256'), c.META_APP_SECRET)) {
+    if (request.headers.get('x-hub-signature-256')) await anotarChegada('assinatura recusada').catch(() => {});
+    return new Response('Assinatura inválida.', { status: 401 });
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let corpo: any;
   try { corpo = JSON.parse(bruto); } catch { return new Response('Formato inválido.', { status: 400 }); }
   for (const entrada of corpo?.entry || []) for (const mudanca of entrada?.changes || []) {
     const v = mudanca?.value;
-    if (String(v?.metadata?.phone_number_id || '') !== NUMERO_ID) continue;
+    if (String(v?.metadata?.phone_number_id || '') !== NUMERO_ID) { await anotarChegada('outro número').catch(() => {}); continue; }
+    await anotarChegada(v.messages ? 'mensagem' : v.statuses ? 'situação de envio' : 'outro aviso').catch(() => {});
     for (const msg of v.messages || []) {
       const nome = String(v.contacts?.find((p: { wa_id?: string }) => p.wa_id === msg.from)?.profile?.name || '');
       const trabalho = await receber(c, msg, nome);

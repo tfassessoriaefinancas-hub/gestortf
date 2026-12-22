@@ -243,6 +243,17 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
 
 // ---------------------------------------------------------------- ligação com o Meta
 export const testarWhatsapp = (c: Config) => graph(c, `${NUMERO_ID}?fields=display_phone_number,verified_name,quality_rating`);
+const DO_APP = (c: Config) => `${APP_ID}|${c.META_APP_SECRET}`;
+/** Mostra para onde o Meta está mandando as mensagens do número, em cada nível (número, conta e app). Só leitura, sem chaves. */
+export async function diagnostico(c: Config) {
+  const ler = async (f: () => Promise<unknown>) => { try { return await f(); } catch (e) { return { erro: e instanceof Error ? e.message : 'falha' }; } };
+  const [numero, conta, app] = await Promise.all([
+    ler(() => graph(c, `${NUMERO_ID}?fields=display_phone_number,status,platform_type,webhook_configuration`)),
+    ler(() => graph(c, `${CONTA_ID}/subscribed_apps`)),
+    ler(() => graph({ ...c, WHATSAPP_TOKEN: DO_APP(c) }, `${APP_ID}/subscriptions`)),
+  ]);
+  return { numero, conta, app, chegadas: await banco.lerChegadas() };
+}
 /** Aponta o 9459 para este sistema. Troca o endereço que recebe as mensagens (antes, Vende Aí). */
 export async function apontarNumero(c: Config, origem: string) {
   if (!c.META_APP_SECRET || !c.VERIFY_TOKEN) throw new Error('Falta a chave secreta do app.');

@@ -79,6 +79,10 @@ export async function lerConversa(contato: string) {
   return linhas.map(d => ({ id: d._id, papel: d.papel, texto: d.texto, origem: d.origem, midia: d.midia, criado: d.criado / 1000 }));
 }
 
+// ---------------------------------------------------------------- última chegada do Meta (para diagnóstico)
+export async function anotarChegada(tipo: string) { await (await banco()).collection<{ _id: string; quando: number; total: number }>('robo_chegadas').updateOne({ _id: tipo }, { $set: { quando: Date.now() }, $inc: { total: 1 } }, { upsert: true }); }
+export const lerChegadas = async () => (await (await banco()).collection<{ _id: string; quando: number; total: number }>('robo_chegadas').find().toArray()).map(d => ({ tipo: d._id, total: d.total, ultima: new Date(d.quando).toLocaleString('pt-BR', { timeZone: 'America/Fortaleza' }) }));
+
 // ---------------------------------------------------------------- gasto do mês
 const gastos = async () => (await banco()).collection<{ _id: string; reais: number; chamadas: number; avisado?: boolean }>('robo_gasto');
 export const gastoDoMes = async () => Number((await (await gastos()).findOne({ _id: mesAtual() }))?.reais || 0);
