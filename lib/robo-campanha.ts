@@ -4,15 +4,21 @@ import * as banco from './robo-banco';
 
 /* Mensagem que a TF manda primeiro (campanha). O WhatsApp só deixa puxar conversa com modelo aprovado pelo Meta. */
 const GRAPH = 'https://graph.facebook.com/v23.0';
-export const MODELO_NOME = 'nova_margem_aumento_salarial';
+export const MODELO_NOME = 'nova_margem_aumento_salarial_2';
 export const ARTE = '/campanhas/nova-margem.jpg';
-export const CORPO = `Olá, {{1}}, tudo bem? Aqui é o Thiago, da TF Assessoria & Finanças.
+export const CORPO = `Olá, {{1}}, tudo bem?
+Aqui é o Thiago, da TF Assessoria & Finanças.
 
-*Nova margem do aumento salarial!* Em janeiro o salário mínimo passa para R$ 1.743,00, com nova margem de R$ 42,70 e valor liberado em torno de R$ 1.866,53 para quem recebe um salário mínimo.
+*Nova margem do aumento salarial!*
+Em janeiro o salário mínimo passa para R$ 1.743,00, com nova margem de R$ 42,70 e valor liberado em torno de R$ 1.866,53 para quem recebe um salário mínimo.
 
-Como você já é nosso cliente, já estamos digitando as propostas. Gostaria de solicitar o seu empréstimo hoje?`;
-export const RODAPE = 'Valor sujeito à análise. Para não receber, responda SAIR.';
-export const BOTOES = ['Quero solicitar', 'Agora não'];
+Como você já é nosso cliente, já estamos digitando as propostas.
+
+Gostaria de solicitar o seu empréstimo hoje?`;
+export const RODAPE = 'Valor sujeito à análise de crédito!';
+export const BOTOES = ['SOLICITAR AGORA', 'SOLICITAR DIA 15'];
+/** Vale para todas as versões do texto: quem já recebeu uma não recebe outra. */
+const CAMPANHA = 'nova_margem_2027';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function meta(c: Config, caminho: string, corpo?: unknown): Promise<any> {
@@ -52,12 +58,12 @@ export async function pedirAprovacao(c: Config, origem: string) {
 
 /** Manda a mensagem aprovada para uma pessoa e guarda na conversa, para a resposta dela ser entendida. */
 export async function enviarCampanha(c: Config, origem: string, para: string, nome: string, umaVezSo = true) {
-  if (umaVezSo && await banco.jaRecebeu(para, MODELO_NOME)) throw new Error('já recebeu esta mensagem.');
+  if (umaVezSo && await banco.jaRecebeu(para, CAMPANHA)) throw new Error('já recebeu esta mensagem.');
   const d = await meta(c, `${NUMERO_ID}/messages`, { messaging_product: 'whatsapp', to: para, type: 'template', template: { name: MODELO_NOME, language: { code: 'pt_BR' }, components: [
     { type: 'header', parameters: [{ type: 'image', image: { link: `${origem}${ARTE}` } }] },
     { type: 'body', parameters: [{ type: 'text', text: nome }] },
   ] } });
   const contato = String(d.contacts?.[0]?.wa_id || para);
   await banco.gravar(contato, 'assistant', `${CORPO.replace('{{1}}', nome)}\n[botões: ${BOTOES.join(' / ')}]`, 'campanha');
-  await banco.mudarContato(contato, { campanha: MODELO_NOME, ...(await banco.quemE(contato)).nome ? {} : { nome } });
+  await banco.mudarContato(contato, { campanha: CAMPANHA, ...(await banco.quemE(contato)).nome ? {} : { nome } });
 }
