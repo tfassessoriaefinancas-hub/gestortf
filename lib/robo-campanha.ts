@@ -8,7 +8,7 @@ import { env } from './runtime';
 
 /* Mensagem que a TF manda primeiro (campanha). O WhatsApp só deixa puxar conversa com modelo aprovado pelo Meta. */
 const GRAPH = 'https://graph.facebook.com/v23.0';
-export const MODELO_NOME = 'nova_margem_aumento_salarial_2';
+export const MODELO_NOME = 'nova_margem_aumento_salarial_3';
 export const ARTE = '/campanhas/nova-margem.jpg';
 export const CORPO = `Olá, {{1}}, tudo bem?
 Aqui é o Thiago, da TF Assessoria & Finanças.
@@ -20,7 +20,7 @@ Como você já é nosso cliente, já estamos digitando as propostas.
 
 Gostaria de solicitar o seu empréstimo hoje?`;
 export const RODAPE = 'Valor sujeito à análise de crédito!';
-export const BOTOES = ['SOLICITAR AGORA', 'SOLICITAR DIA 15'];
+export const BOTOES = ['SOLICITAR AGORA'];
 /** Vale para todas as versões do texto: quem já recebeu uma não recebe outra. */
 const CAMPANHA = 'nova_margem_2027';
 
