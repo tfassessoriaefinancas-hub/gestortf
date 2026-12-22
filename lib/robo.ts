@@ -1,11 +1,12 @@
 import 'server-only';
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { env } from './runtime';
+import * as banco from './robo-banco';
+import { custoEmReais, limiteEmReais, MODELOS, passouDoLimite } from './robo-custo';
 import { REGRAS_PADRAO } from './robo-base';
 import { descrever, lerResposta, montarHistorico, tempoDigitando, type Linha } from './robo-texto';
 
-/* Robô TF: atendimento do WhatsApp 9459 (consignado INSS). Tabelas próprias (robo_*), sem mexer
-   em clientes, operações ou Kanban do Gestão TF. As chaves ficam cifradas no banco. */
+/* Robô TF: atendimento do WhatsApp 9459 (consignado INSS). Dados em coleções próprias (robo-banco.ts),
+   sem mexer em clientes, operações ou Kanban do Gestão TF. As chaves ficam cifradas no banco. */
 
 export const APP_ID = '1176739024814442';
 export const NUMERO_ID = '1464482643414624';
@@ -13,22 +14,16 @@ export const CONTA_ID = '1614790479910902';
 const GRAPH = 'https://graph.facebook.com/v23.0';
 const dormir = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-// ---------------------------------------------------------------- banco
-let pronto: Promise<void> | undefined;
-export function prepararBanco() {
-  return pronto ??= env.DB.batch([
-    `CREATE TABLE IF NOT EXISTS robo_mensagens (id bigserial PRIMARY KEY, contato text NOT NULL, papel text NOT NULL, texto text NOT NULL, origem text NOT NULL DEFAULT '', midia text NOT NULL DEFAULT '', wamid text UNIQUE, lendo integer NOT NULL DEFAULT 0, criado bigint NOT NULL)`,
-    `CREATE INDEX IF NOT EXISTS ix_robo_mensagens_contato ON robo_mensagens (contato, id)`,
-    `CREATE TABLE IF NOT EXISTS robo_contatos (contato text PRIMARY KEY, nome text NOT NULL DEFAULT '', pausado integer NOT NULL DEFAULT 0, encaminhado text NOT NULL DEFAULT '', lido_ate bigint NOT NULL DEFAULT 0, ocupado_ate bigint NOT NULL DEFAULT 0)`,
-    `CREATE TABLE IF NOT EXISTS robo_config (chave text PRIMARY KEY, valor text NOT NULL, atualizado bigint NOT NULL)`,
-  ].map(sql => env.DB.prepare(sql))).then(() => undefined).catch(e => { pronto = undefined; throw e; });
-}
-
 // ---------------------------------------------------------------- configuração cifrada
-export const CHAVES = ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'MODELO', 'VIDEO_DESBLOQUEIO', 'VERIFY_TOKEN', 'LIGADO', 'REGRAS'] as const;
+export const CHAVES = ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'MODELO', 'VIDEO_DESBLOQUEIO', 'VERIFY_TOKEN', 'LIGADO', 'REGRAS', 'LIMITE_REAIS'] as const;
 export type Chave = (typeof CHAVES)[number];
 export type Config = Partial<Record<Chave, string>>;
-const segredo = () => createHash('sha256').update(`robo-tf|${process.env.ROBO_TF_SECRET || process.env.DATABASE_URL || ''}`).digest();
+function chaveBase() {
+  const base = process.env.ROBO_TF_SECRET || process.env.MONGODB_URI;
+  if (!base) throw new Error('Falta o segredo que protege as chaves do robô.');
+  return base;
+}
+const segredo = () => createHash('sha256').update(`robo-tf|${chaveBase()}`).digest();
 function cifrar(texto: string) {
   const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', segredo(), iv);
   const corpo = Buffer.concat([c.update(texto, 'utf8'), c.final()]);
@@ -42,14 +37,10 @@ function decifrar(valor: string) {
   } catch { return ''; }
 }
 export async function lerConfig(): Promise<Config> {
-  await prepararBanco();
-  const { results } = await env.DB.prepare('SELECT chave,valor FROM robo_config').all<{ chave: Chave; valor: string }>();
-  return Object.fromEntries(results.map(r => [r.chave, decifrar(r.valor)]).filter(([, v]) => v));
+  return Object.fromEntries((await banco.lerValores()).map(([k, v]) => [k, decifrar(v)]).filter(([, v]) => v));
 }
 export async function salvarConfig(novos: Config) {
-  await prepararBanco();
-  const itens = Object.entries(novos).filter(([k, v]) => (CHAVES as readonly string[]).includes(k) && typeof v === 'string');
-  if (itens.length) await env.DB.batch(itens.map(([k, v]) => env.DB.prepare('INSERT INTO robo_config (chave,valor,atualizado) VALUES (?,?,?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor,atualizado=excluded.atualizado').bind(k, cifrar(v as string), Date.now())));
+  await banco.salvarValores(Object.entries(novos).filter(([k, v]) => (CHAVES as readonly string[]).includes(k) && typeof v === 'string').map(([k, v]) => [k, cifrar(v as string)]));
 }
 export const regras = (c: Config) => c.REGRAS || REGRAS_PADRAO;
 
@@ -89,8 +80,16 @@ export function assinaturaValida(bruto: string, cabecalho: string | null, appSec
 }
 
 // ---------------------------------------------------------------- inteligência
-export const MODELOS = ['claude-sonnet-5-6', 'claude-haiku-5-5'];
+export { MODELOS };
+export class LimiteDoMes extends Error {}
+export async function situacaoDoGasto(c: Config) {
+  const gasto = await banco.gastoDoMes(), limite = limiteEmReais(c.LIMITE_REAIS);
+  return { gasto, limite, parado: passouDoLimite(gasto, limite) };
+}
 async function claude(c: Config, sistema: unknown, messages: unknown[], maxTokens: number) {
+  // Sem conseguir ler o gasto, a chamada não sai: a trava nunca falha aberta.
+  const { limite, parado } = await situacaoDoGasto(c);
+  if (parado) throw new LimiteDoMes(`limite de R$ ${limite} do mês atingido`);
   const model = MODELOS.includes(c.MODELO || '') ? c.MODELO! : MODELOS[0];
   const chamar = (extra: object) => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', signal: AbortSignal.timeout(60_000),
@@ -103,6 +102,7 @@ async function claude(c: Config, sistema: unknown, messages: unknown[], maxToken
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const d: any = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`IA: ${String(d?.error?.message || r.status).slice(0, 250)}`);
+  await banco.somarGasto(custoEmReais(model, d.usage)).catch(e => console.error('Robô TF: gasto não somado:', e instanceof Error ? e.message : e));
   return (d.content || []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('').trim() as string;
 }
 export const testarIA = (c: Config) => claude(c, null, [{ role: 'user', content: 'Responda só: ok' }], 1000);
@@ -148,10 +148,6 @@ async function avisar(c: Config, texto: string) {
 }
 
 // ---------------------------------------------------------------- atendimento
-export async function gravar(contato: string, papel: Linha['papel'], texto: string, origem: string) {
-  await env.DB.prepare('INSERT INTO robo_mensagens (contato,papel,texto,origem,criado) VALUES (?,?,?,?,?)').bind(contato, papel, texto, origem, Date.now()).run();
-}
-
 /** Guarda a mensagem na hora (repetições do Meta são ignoradas) e devolve o trabalho que segue depois da resposta 200. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function receber(c: Config, msg: any, nome: string) {
@@ -160,57 +156,47 @@ export async function receber(c: Config, msg: any, nome: string) {
   const temArquivo = ['audio', 'image', 'document', 'video', 'sticker'].includes(t) && msg[t]?.id;
   const lendo = temArquivo && ['audio', 'image', 'document'].includes(t);
   const midia = temArquivo ? JSON.stringify({ tipo: t, id: String(msg[t].id), mime: msg[t].mime_type || '', nome: msg[t].filename || '' }) : '';
-  const linha = await env.DB.prepare('INSERT INTO robo_mensagens (contato,papel,texto,origem,midia,wamid,lendo,criado) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(wamid) DO NOTHING RETURNING id')
-    .bind(contato, 'user', texto, 'cliente', midia, String(msg.id), lendo ? 1 : 0, Date.now()).first<{ id: number }>();
-  if (!linha) return null;
-  await env.DB.prepare("INSERT INTO robo_contatos (contato,nome) VALUES (?,?) ON CONFLICT(contato) DO UPDATE SET nome=CASE WHEN excluded.nome='' THEN robo_contatos.nome ELSE excluded.nome END").bind(contato, nome).run();
+  const id = await banco.guardarRecebida(String(msg.id), contato, nome, texto, midia, Boolean(lendo));
+  if (id === null) return null;
   return async () => {
-    if (lendo) {
-      const lido = await entenderMidia(c, msg, texto);
-      await env.DB.prepare('UPDATE robo_mensagens SET texto=?,lendo=0 WHERE id=?').bind(lido, linha.id).run();
-    }
-    await atender(c, contato, Number(linha.id), String(msg.id));
+    if (lendo) await banco.terminarLeitura(id, await entenderMidia(c, msg, texto));
+    await atender(c, contato, id, String(msg.id));
   };
 }
 
-const ultimaDoCliente = async (contato: string) => Number(await env.DB.prepare("SELECT MAX(id) as id FROM robo_mensagens WHERE contato=? AND papel='user'").bind(contato).first<number>('id') || 0);
-
 async function atender(c: Config, contato: string, id: number, wamid: string) {
-  const parado = async () => Boolean(Number(await env.DB.prepare('SELECT pausado FROM robo_contatos WHERE contato=?').bind(contato).first<number>('pausado')));
+  const parado = () => banco.estaPausado(contato);
   if (c.LIGADO !== '1' || await parado()) return;
   await dormir(5000); // junta mensagens seguidas
   for (let i = 0; i < 20; i++) { // espera terminar de ler foto, documento ou áudio
-    const lendo = await env.DB.prepare('SELECT id FROM robo_mensagens WHERE contato=? AND lendo=1 AND criado>? LIMIT 1').bind(contato, Date.now() - 100_000).first();
-    if (!lendo) break;
+    if (!await banco.lendoAinda(contato)) break;
     await dormir(2000);
   }
-  if (await ultimaDoCliente(contato) !== id) return; // quem chegou por último responde tudo
-  const vez = await env.DB.prepare('UPDATE robo_contatos SET ocupado_ate=? WHERE contato=? AND ocupado_ate<?').bind(Date.now() + 150_000, contato, Date.now()).run();
-  if (!vez.meta.changes) return; // outra execução já responde e confere mensagens novas no fim
+  if (await banco.ultimaDoCliente(contato) !== id) return; // quem chegou por último responde tudo
+  if (!await banco.pegarVez(contato)) return; // outra execução já responde e confere mensagens novas no fim
   try {
     let vistoAte = id;
     for (let volta = 0; volta < 3; volta++) {
       if (await parado()) return;
       await digitando(c, wamid);
-      const { results } = await env.DB.prepare('SELECT papel,texto FROM robo_mensagens WHERE contato=? ORDER BY id DESC LIMIT 40').bind(contato).all<Linha>();
-      const { partes, botoes, encaminhar, video } = lerResposta(await responderComo(c, results.reverse()));
+      const { partes, botoes, encaminhar, video } = lerResposta(await responderComo(c, await banco.historico(contato)));
       for (const [i, parte] of partes.entries()) {
         await digitando(c, wamid);
         await dormir(tempoDigitando(parte));
         if (await parado()) return;
         const comBotoes = i === partes.length - 1 && botoes.length > 0;
         if (comBotoes) await enviarBotoes(c, contato, parte, botoes); else await enviarTexto(c, contato, parte);
-        await gravar(contato, 'assistant', comBotoes ? `${parte}\n[botões: ${botoes.join(' / ')}]` : parte, 'robo');
+        await banco.gravar(contato, 'assistant', comBotoes ? `${parte}\n[botões: ${botoes.join(' / ')}]` : parte, 'robo');
       }
       if (video && c.VIDEO_DESBLOQUEIO) {
         await enviarVideo(c, contato, c.VIDEO_DESBLOQUEIO);
-        await gravar(contato, 'assistant', '[Vídeo do desbloqueio enviado]', 'robo');
+        await banco.gravar(contato, 'assistant', '[Vídeo do desbloqueio enviado]', 'robo');
       }
       if (encaminhar) {
-        await env.DB.prepare('UPDATE robo_contatos SET encaminhado=? WHERE contato=?').bind(encaminhar.slice(0, 1000), contato).run();
+        await banco.mudarContato(contato, { encaminhado: encaminhar.slice(0, 1000) });
         await avisar(c, `🔔 Lead do consignado para você, Thiago\nhttps://wa.me/${contato}\n\n${encaminhar}`);
       }
-      const nova = await ultimaDoCliente(contato);
+      const nova = await banco.ultimaDoCliente(contato);
       if (nova <= vistoAte) return;
       vistoAte = nova;
       await dormir(3000);
@@ -218,10 +204,14 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
   } catch (e) {
     const motivo = e instanceof Error ? e.message : 'falha desconhecida';
     console.error('Robô TF: falha ao responder:', motivo);
-    await env.DB.prepare('UPDATE robo_contatos SET encaminhado=? WHERE contato=?').bind(`⚠️ O robô não conseguiu responder: ${motivo}`.slice(0, 500), contato).run().catch(() => {});
+    await banco.mudarContato(contato, { encaminhado: `⚠️ O robô não conseguiu responder: ${motivo}`.slice(0, 500) }).catch(() => {});
+    if (e instanceof LimiteDoMes) {
+      if (await banco.marcarAvisoDeLimite().catch(() => false)) await avisar(c, `⚠️ Robô do consignado: ${motivo}. Ele parou de responder; as mensagens continuam chegando no painel para você.`);
+      return;
+    }
     await avisar(c, `⚠️ Robô do consignado não conseguiu responder https://wa.me/${contato}\n${motivo}`);
   } finally {
-    await env.DB.prepare('UPDATE robo_contatos SET ocupado_ate=0 WHERE contato=?').bind(contato).run().catch(() => {});
+    await banco.mudarContato(contato, { ocupado_ate: 0 }).catch(() => {});
   }
 }
 

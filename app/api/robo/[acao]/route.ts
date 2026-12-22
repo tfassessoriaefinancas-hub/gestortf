@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
-import { env } from '@/lib/runtime';
 import { sameOrigin } from '@/lib/request-origin';
 import { REGRAS_PADRAO } from '@/lib/robo-base';
-import { apontarNumero, baixarMidia, CHAVES, enviarTexto, gravar, lerConfig, MODELOS, prepararBanco, regras, salvarConfig, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
+import { gravar, lerConversa, listarContatos, mudarContato } from '@/lib/robo-banco';
+import { apontarNumero, baixarMidia, CHAVES, enviarTexto, lerConfig, MODELOS, regras, salvarConfig, situacaoDoGasto, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
 import { getTfOwner } from '../../../chatgpt-auth';
 
 export const maxDuration = 90;
@@ -16,27 +16,15 @@ async function situacao(c: Config) {
     testar(Boolean(c.ANTHROPIC_API_KEY), async () => { await testarIA(c); return 'funcionando'; }),
     testar(Boolean(c.WHATSAPP_TOKEN), async () => { const d = await testarWhatsapp(c); return `funcionando (${d.display_phone_number || '9459'})`; }),
   ]);
-  return { ligado: c.LIGADO === '1', ia, whatsapp, modelo: c.MODELO || MODELOS[0], video: c.VIDEO_DESBLOQUEIO || '', chat: c.TELEGRAM_CHAT_ID || '',
+  return { ligado: c.LIGADO === '1', ia, whatsapp, modelo: c.MODELO || MODELOS[0], video: c.VIDEO_DESBLOQUEIO || '', chat: c.TELEGRAM_CHAT_ID || '', gasto: await situacaoDoGasto(c),
     salvas: Object.fromEntries(CHAVES.map(k => [k, Boolean(c[k])])) };
 }
 
 export async function GET(request: Request, { params }: Ctx) {
   if (!await getTfOwner()) return json({ erro: 'Entre no Gestão TF.' }, 401);
   const { acao } = await params, q = new URL(request.url).searchParams;
-  await prepararBanco();
-  if (acao === 'contatos') {
-    const { results } = await env.DB.prepare(`SELECT ct.contato, ct.nome, ct.pausado, ct.encaminhado, m.texto as ultima, m.criado as quando, m.id as ultimo_id,
-      (SELECT MAX(criado) FROM robo_mensagens WHERE contato=ct.contato AND papel='user') as ultima_cliente,
-      (SELECT COUNT(*) FROM robo_mensagens WHERE contato=ct.contato AND papel='user' AND id>ct.lido_ate) as nao_lidas
-      FROM robo_contatos ct JOIN robo_mensagens m ON m.id=(SELECT MAX(id) FROM robo_mensagens WHERE contato=ct.contato) ORDER BY m.id DESC LIMIT 500`).all();
-    return json({ contatos: results.map(r => ({ ...r, quando: Number(r.quando) / 1000, ultima_cliente: Number(r.ultima_cliente || 0) / 1000, nao_lidas: Number(r.nao_lidas), robo_pausado: Boolean(r.pausado) })) });
-  }
-  if (acao === 'conversa') {
-    const contato = q.get('contato') || '';
-    const { results } = await env.DB.prepare('SELECT * FROM (SELECT id,papel,texto,criado,origem,midia FROM robo_mensagens WHERE contato=? ORDER BY id DESC LIMIT 400) t ORDER BY id').bind(contato).all();
-    if (results.length) await env.DB.prepare('UPDATE robo_contatos SET lido_ate=? WHERE contato=? AND lido_ate<?').bind(results.at(-1)!.id, contato, results.at(-1)!.id).run();
-    return json({ mensagens: results.map(r => ({ ...r, criado: Number(r.criado) / 1000 })) });
-  }
+  if (acao === 'contatos') return json({ contatos: await listarContatos() });
+  if (acao === 'conversa') return json({ mensagens: await lerConversa((q.get('contato') || '').replace(/\D/g, '')) });
   if (acao === 'midia') {
     const id = q.get('id') || '';
     if (!/^\d{5,30}$/.test(id)) return json({ erro: 'Arquivo inválido.' }, 400);
@@ -58,20 +46,18 @@ export async function POST(request: Request, { params }: Ctx) {
   const { acao } = await params;
   const b = await request.json().catch(() => ({})) as Record<string, unknown>;
   const contato = String(b.contato || '').replace(/\D/g, '');
-  await prepararBanco();
   if (acao === 'enviar') {
     const texto = String(b.texto || '').trim();
     if (!contato || !texto) return json({ ok: false, erro: 'Mensagem vazia.' }, 400);
     // Pausa antes de enviar: o robô não atravessa a resposta de quem assumiu a conversa.
-    await env.DB.prepare('UPDATE robo_contatos SET pausado=1 WHERE contato=?').bind(contato).run();
+    await mudarContato(contato, { pausado: true });
     try { await enviarTexto(await lerConfig(), contato, texto); }
     catch (e) { return json({ ok: false, erro: `O WhatsApp recusou o envio: ${erro(e)}. Se o cliente não escreve há mais de 24 horas, só dá para responder depois que ele mandar mensagem.` }, 502); }
     await gravar(contato, 'assistant', texto, 'humano');
     return json({ ok: true });
   }
   if (acao === 'robo') {
-    if (b.ligar) await env.DB.prepare("UPDATE robo_contatos SET pausado=0,encaminhado='' WHERE contato=?").bind(contato).run();
-    else await env.DB.prepare('UPDATE robo_contatos SET pausado=1 WHERE contato=?').bind(contato).run();
+    await mudarContato(contato, b.ligar ? { pausado: false, encaminhado: '' } : { pausado: true });
     return json({ ok: true });
   }
   if (acao === 'regras') {
@@ -88,6 +74,9 @@ export async function POST(request: Request, { params }: Ctx) {
         for (const k of ['ANTHROPIC_API_KEY', 'WHATSAPP_TOKEN', 'META_APP_SECRET', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN'] as const) if (String(v[k] || '').trim()) novos[k] = String(v[k]).trim();
         novos.VIDEO_DESBLOQUEIO = String(v.VIDEO_DESBLOQUEIO || '').trim(); novos.TELEGRAM_CHAT_ID = String(v.TELEGRAM_CHAT_ID || '').trim();
         if (novos.VIDEO_DESBLOQUEIO && !/^https:\/\//.test(novos.VIDEO_DESBLOQUEIO)) return json({ erro: 'o link do vídeo precisa começar com https://' }, 400);
+        const limite = Number(String(v.LIMITE_REAIS || '').replace(',', '.'));
+        if (!(limite >= 1 && limite <= 1000)) return json({ erro: 'o limite do mês precisa ser um valor de R$ 1 a R$ 1.000.' }, 400);
+        novos.LIMITE_REAIS = String(limite);
         if (MODELOS.includes(String(v.MODELO))) novos.MODELO = String(v.MODELO);
         await salvarConfig(novos);
       } else if (typeof b.ligar === 'boolean') {
