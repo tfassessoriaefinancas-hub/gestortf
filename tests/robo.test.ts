@@ -25,7 +25,7 @@ test('tipos de mensagem do WhatsApp', () => {
   assert.match(descrever({ type: 'image', image: { caption: 'meu RG' } })!, /foto.*meu RG/);
 });
 test('regras: BPC não entra, sem cobrança e honesto sobre ser automático', () => {
-  assert.match(REGRAS_PADRAO, /BPC\/LOAS, ou quem já fez/); assert.match(REGRAS_PADRAO, /não minta/); assert.match(REGRAS_PADRAO, /NÃO traz as respostas[\s\S]*1ª[\s\S]*2ª[\s\S]*3ª/); assert.match(REGRAS_PADRAO, /Nunca peça depósito/);
+  assert.match(REGRAS_PADRAO, /Quem respondeu BPC\/LOAS[\s\S]*não temos condições adequadas/); assert.match(REGRAS_PADRAO, /ou quem já fez/); assert.match(REGRAS_PADRAO, /me diz se você é:/); assert.match(REGRAS_PADRAO, /não minta/); assert.match(REGRAS_PADRAO, /NÃO traz as respostas[\s\S]*1ª[\s\S]*2ª[\s\S]*3ª/); assert.match(REGRAS_PADRAO, /Nunca peça depósito/);
 });
 test('limite do mês: conta o gasto, fecha antes de R$ 50 e vira o mês no horário daqui', () => {
   assert.equal(custoEmReais('claude-haiku-5-5', { input_tokens: 1_000_000, output_tokens: 1_000_000 }).toFixed(2), '3.60');
