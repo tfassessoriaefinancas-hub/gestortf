@@ -8,12 +8,20 @@ const RE_VIDEO = /\[\[VIDEO_DESBLOQUEIO\]\]/;
 const RE_FICHA = /\[\[FICHA\]\]/;
 const RE_ANUENCIA = /\[\[VIDEO_ANUENCIA\]\]/;
 
+/** Trava: o cliente nunca é mandado para o WhatsApp pessoal do Thiago, mesmo se a IA escrever o número. */
+export function semNumeroDoDono(texto: string) {
+  const NUMERO = /9?\s?9711[\s.-]?0800/;
+  if (!NUMERO.test(texto)) return texto;
+  const limpo = texto.split('\n').map(l => NUMERO.test(l) ? l.split(/(?<=[.!?])\s+/).filter(f => !NUMERO.test(f)).join(' ') : l).join('\n').trim();
+  return limpo || 'Pode falar comigo por aqui mesmo! Me conta, como posso te ajudar?';
+}
+
 /** Separa o que o cliente lê das marcações internas; nenhuma marcação pode vazar para o cliente. */
 export function lerResposta(bruta: string) {
   const encaminhar = RE_ENCAMINHAR.exec(bruta)?.[1].trim() || '';
   const botoes = (RE_BOTOES.exec(bruta)?.[1] || '').split('|').map(o => o.trim()).filter(Boolean).slice(0, 3);
   const video = RE_VIDEO.test(bruta), anuencia = RE_ANUENCIA.test(bruta), ficha = RE_FICHA.test(bruta);
-  const limpo = bruta.replace(/\[\[[\s\S]*?(?:\]\]|$)/g, '').replace(/\*\*/g, '*').trim();
+  const limpo = semNumeroDoDono(bruta.replace(/\[\[[\s\S]*?(?:\]\]|$)/g, '').replace(/\*\*/g, '*').trim());
   let partes = limpo.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
   if (partes.length > 2) partes = [partes[0], partes.slice(1).join('\n')]; // cliente idoso: poucas mensagens
   return { partes, botoes, encaminhar, video, anuencia, ficha };

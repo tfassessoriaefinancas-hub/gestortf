@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chaveFone, escolherClientes, idadeEm } from '../lib/robo-selecao.ts';
-import { chamouPeloNome, semDados, sobreAConversa, descrever, lerResposta, mesmoNumero, montarHistorico, naoLidas } from '../lib/robo-texto.ts';
+import { chamouPeloNome, semDados, semNumeroDoDono, sobreAConversa, descrever, lerResposta, mesmoNumero, montarHistorico, naoLidas } from '../lib/robo-texto.ts';
 import { custoEmReais, limiteEmReais, mesAtual, passouDoLimite } from '../lib/robo-custo.ts';
 import { cpfValido, lerFicha } from '../lib/robo-ficha-campos.ts';
 import { REGRAS_PADRAO } from '../lib/robo-base.ts';
@@ -106,4 +106,12 @@ test('nome da pessoa não se repete em toda mensagem', () => {
   assert.ok(!chamouPeloNome([a('Oi, Drica!'), ...Array.from({ length: 6 }, () => a('Certo!'))], 'Drica'));
   assert.ok(!chamouPeloNome([a('Oi!')], '071610'));
   assert.match(sobreAConversa({ nome: 'Drica', semNome: true }), /NÃO use o nome/); assert.doesNotMatch(sobreAConversa({ nome: 'Drica' }), /NÃO use o nome/);
+});
+
+test('cliente nunca é mandado para o número pessoal do Thiago', () => {
+  assert.doesNotMatch(REGRAS_PADRAO, /0800|WhatsApp do Thiago/);
+  assert.equal(semNumeroDoDono('Entendi! Fale com o Thiago: (88) 99711-0800. Me envia o seu CPF?'), 'Entendi! Me envia o seu CPF?');
+  assert.equal(semNumeroDoDono('Certo!\n\nChame em wa.me/5588997110800'), 'Certo!');
+  assert.match(semNumeroDoDono('Fale no 88 9711 0800.'), /comigo por aqui/);
+  assert.deepEqual(lerResposta('Fale com ele: (88) 99711-0800.\n[[ENCAMINHAR: quer falar]]').encaminhar, 'quer falar');
 });
