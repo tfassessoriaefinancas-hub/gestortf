@@ -2,13 +2,14 @@ import 'server-only';
 import type { Db } from 'mongodb';
 import { env } from './runtime';
 import { mesAtual } from './robo-custo';
-import type { Linha } from './robo-texto';
+import type { Ficha } from './robo-ficha-campos';
+import { naoLidas, type Linha } from './robo-texto';
 
 /* Coleções só do Robô TF (robo_*), na mesma base do Gestão TF. Ficam fora do contrato de estrutura
    (db/mongodb-schema.json) de propósito: este arquivo não lê nem grava nenhuma coleção do sistema. */
 
 type Mensagem = { _id: number; contato: string; papel: Linha['papel']; texto: string; origem: string; midia: string; lendo: boolean; criado: number; anexado?: boolean };
-type Contato = { _id: string; nome: string; pausado: boolean; encaminhado: string; nao_lidas: number; ocupado_ate: number; ultima: string; quando: number; ultimo_id: number; ultima_cliente: number; kanban?: number; anuncio?: string; campanha?: string; campanha_wamid?: string; entrega?: string; entrega_erro?: string };
+type Contato = { _id: string; nome: string; pausado: boolean; encaminhado: string; nao_lidas: number; ocupado_ate: number; ultima: string; quando: number; ultimo_id: number; ultima_cliente: number; kanban?: number; anuncio?: string; campanha?: string; campanha_wamid?: string; entrega?: string; entrega_erro?: string; marcada?: boolean; apagada_ate?: number; ficha?: Ficha };
 const NOVO = { nome: '', pausado: false, encaminhado: '', nao_lidas: 0, ocupado_ate: 0, ultima: '', quando: 0, ultimo_id: 0, ultima_cliente: 0 };
 
 let pronto: Promise<Db> | undefined;
@@ -90,19 +91,43 @@ export async function jaRecebeu(numero: string, campanha: string) {
   return [await c.findOne({ _id: n, campanha }), await c.findOne({ _id: outro, campanha })].some(k => k && k.entrega !== 'failed');
 }
 export const estaPausado = async (contato: string) => Boolean((await (await contatos()).findOne({ _id: contato }))?.pausado);
-export async function mudarContato(contato: string, campos: Partial<Pick<Contato, 'pausado' | 'encaminhado' | 'ocupado_ate' | 'nao_lidas' | 'kanban' | 'anuncio' | 'campanha' | 'nome' | 'campanha_wamid' | 'entrega' | 'entrega_erro'>>) { await (await contatos()).updateOne({ _id: contato }, { $set: campos }); }
+export async function mudarContato(contato: string, campos: Partial<Pick<Contato, 'pausado' | 'encaminhado' | 'ocupado_ate' | 'nao_lidas' | 'kanban' | 'anuncio' | 'campanha' | 'nome' | 'campanha_wamid' | 'entrega' | 'entrega_erro' | 'marcada'>>) { await (await contatos()).updateOne({ _id: contato }, { $set: campos }); }
 /** Só uma execução responde cada contato por vez. */
 export const pegarVez = async (contato: string) => (await (await contatos()).updateOne({ _id: contato, ocupado_ate: { $lt: Date.now() } }, { $set: { ocupado_ate: Date.now() + 150_000 } })).modifiedCount === 1;
 
 // ---------------------------------------------------------------- painel
 export async function listarContatos() {
-  return (await (await contatos()).find().sort({ ultimo_id: -1 }).limit(500).toArray()).map(d => ({ contato: d._id, ...semId(d), quando: d.quando / 1000, ultima_cliente: d.ultima_cliente / 1000, robo_pausado: d.pausado, entrega: d.campanha ? d.entrega || 'enviando' : '' }));
+  const visiveis = { $expr: { $gt: ['$ultimo_id', { $ifNull: ['$apagada_ate', 0] }] } };
+  return (await (await contatos()).find(visiveis).sort({ ultimo_id: -1 }).limit(500).toArray()).map(d => ({ contato: d._id, ...semId(d), nao_lidas: naoLidas(d), ficha: undefined, tem_ficha: Boolean(d.ficha), quando: d.quando / 1000, ultima_cliente: d.ultima_cliente / 1000, robo_pausado: d.pausado, entrega: d.campanha ? d.entrega || 'enviando' : '' }));
 }
 export async function lerConversa(contato: string) {
-  const linhas = (await (await mensagens()).find({ contato }).sort({ _id: -1 }).limit(400).toArray()).reverse();
-  if (linhas.length) await mudarContato(contato, { nao_lidas: 0 });
+  const ate = (await (await contatos()).findOne({ _id: contato }))?.apagada_ate || 0;
+  const linhas = (await (await mensagens()).find({ contato, _id: { $gt: ate } }).sort({ _id: -1 }).limit(400).toArray()).reverse();
+  if (linhas.length) await mudarContato(contato, { nao_lidas: 0, marcada: false });
   return linhas.map(d => ({ id: d._id, papel: d.papel, texto: d.texto, origem: d.origem, midia: d.midia, criado: d.criado / 1000 }));
 }
+
+/** Apagar tira a conversa do painel, como no WhatsApp: ela volta só com as mensagens novas se o cliente escrever.
+    O registro continua no banco, para o robô não pedir de novo o que o cliente já mandou. */
+export async function apagarConversa(contato: string) {
+  return (await (await contatos()).updateOne({ _id: contato }, [{ $set: { apagada_ate: '$ultimo_id', nao_lidas: 0, marcada: false } }, { $unset: 'ficha' }])).matchedCount === 1;
+}
+
+/** Fotos e PDFs que o cliente mandou (o WhatsApp guarda por 30 dias), do mais antigo para o mais novo. */
+export const documentosDe = async (contato: string) => (await (await mensagens()).find({ contato, papel: 'user', midia: /"tipo":"(image|document)"/, criado: { $gt: Date.now() - 29 * 86_400_000 } }).sort({ _id: -1 }).limit(12).toArray()).reverse();
+/** Já tem dados fixados e chegou documento depois deles: precisa montar de novo. */
+export async function fichaDesatualizada(contato: string) {
+  const f = await lerFichaDe(contato);
+  return Boolean(f && Number((await documentosDe(contato)).at(-1)?._id || 0) > f.ate);
+}
+/** Quem já mandou documento de identidade e ainda está sem os dados montados. */
+export async function semFicha() {
+  const com = new Set((await (await contatos()).find({ $or: [{ ficha: { $exists: true } }, { apagada_ate: { $exists: true } }] }, { projection: { _id: 1 } }).toArray()).map(c => c._id));
+  const ids: string[] = await (await mensagens()).distinct('contato', { papel: 'user', midia: /"tipo":"(image|document)"/, texto: /\b(RG|CNH|identidade)\b/i, criado: { $gt: Date.now() - 29 * 86_400_000 } });
+  return ids.filter(i => !com.has(i));
+}
+export const lerFichaDe = async (contato: string) => (await (await contatos()).findOne({ _id: contato }))?.ficha || null;
+export async function guardarFicha(contato: string, ficha: Ficha) { await (await contatos()).updateOne({ _id: contato }, { $set: { ficha } }); }
 
 // ---------------------------------------------------------------- última chegada do Meta (para diagnóstico)
 export async function anotarChegada(tipo: string) { await (await banco()).collection<{ _id: string; quando: number; total: number }>('robo_chegadas').updateOne({ _id: tipo }, { $set: { quando: Date.now() }, $inc: { total: 1 } }, { upsert: true }); }

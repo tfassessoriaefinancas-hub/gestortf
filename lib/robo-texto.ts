@@ -5,17 +5,18 @@ export type Linha = { papel: Papel; texto: string };
 const RE_ENCAMINHAR = /\[\[ENCAMINHAR:([\s\S]*?)\]\]/;
 const RE_BOTOES = /\[\[BOTOES:([\s\S]*?)\]\]/;
 const RE_VIDEO = /\[\[VIDEO_DESBLOQUEIO\]\]/;
+const RE_FICHA = /\[\[FICHA\]\]/;
 const RE_ANUENCIA = /\[\[VIDEO_ANUENCIA\]\]/;
 
 /** Separa o que o cliente lê das marcações internas; nenhuma marcação pode vazar para o cliente. */
 export function lerResposta(bruta: string) {
   const encaminhar = RE_ENCAMINHAR.exec(bruta)?.[1].trim() || '';
   const botoes = (RE_BOTOES.exec(bruta)?.[1] || '').split('|').map(o => o.trim()).filter(Boolean).slice(0, 3);
-  const video = RE_VIDEO.test(bruta), anuencia = RE_ANUENCIA.test(bruta);
+  const video = RE_VIDEO.test(bruta), anuencia = RE_ANUENCIA.test(bruta), ficha = RE_FICHA.test(bruta);
   const limpo = bruta.replace(/\[\[[\s\S]*?(?:\]\]|$)/g, '').replace(/\*\*/g, '*').trim();
   let partes = limpo.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
   if (partes.length > 2) partes = [partes[0], partes.slice(1).join('\n')]; // cliente idoso: poucas mensagens
-  return { partes, botoes, encaminhar, video, anuencia };
+  return { partes, botoes, encaminhar, video, anuencia, ficha };
 }
 
 /** A API exige alternância de papéis, começando pelo cliente. */
@@ -63,4 +64,12 @@ export function descrever(msg: any): string | null {
   if (t === 'image' || t === 'document') return `[O cliente mandou ${t === 'image' ? 'uma foto' : 'um documento'}.]${msg[t]?.caption ? ` Legenda: ${msg[t].caption}` : ''}`;
   if (t === 'reaction' || t === 'system') return null;
   return `[O cliente mandou uma mensagem do tipo ${t || 'desconhecido'}.]`;
+}
+
+type Leitura = { nao_lidas?: number; marcada?: boolean; encaminhado?: string; quando: number; ultima_cliente: number };
+/** Número verde da lista, como no WhatsApp: conversa que já foi respondida não fica como não lida,
+    a não ser que o cliente tenha pedido o Thiago ou que ele mesmo tenha marcado. */
+export function naoLidas(c: Leitura) {
+  if (c.marcada) return Math.max(1, c.nao_lidas || 0);
+  return c.encaminhado || c.ultima_cliente >= c.quando ? c.nao_lidas || 0 : 0;
 }

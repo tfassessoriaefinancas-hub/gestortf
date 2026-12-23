@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chaveFone, escolherClientes, idadeEm } from '../lib/robo-selecao.ts';
-import { semDados, sobreAConversa, descrever, lerResposta, mesmoNumero, montarHistorico } from '../lib/robo-texto.ts';
+import { semDados, sobreAConversa, descrever, lerResposta, mesmoNumero, montarHistorico, naoLidas } from '../lib/robo-texto.ts';
 import { custoEmReais, limiteEmReais, mesAtual, passouDoLimite } from '../lib/robo-custo.ts';
+import { cpfValido, lerFicha } from '../lib/robo-ficha-campos.ts';
 import { REGRAS_PADRAO } from '../lib/robo-base.ts';
 
 test('marcações internas nunca vão para o cliente', () => {
   const r = lerResposta('Oi, Maria!\n\nVocê já desbloqueou?\n[[BOTOES: Já desbloqueei | Ainda não]]\n[[ENCAMINHAR: Maria; pensionista]]\n[[VIDEO_DESBLOQUEIO]]');
-  assert.deepEqual(r, { partes: ['Oi, Maria!', 'Você já desbloqueou?'], botoes: ['Já desbloqueei', 'Ainda não'], encaminhar: 'Maria; pensionista', video: true, anuencia: false });
+  assert.deepEqual(r, { partes: ['Oi, Maria!', 'Você já desbloqueou?'], botoes: ['Já desbloqueei', 'Ainda não'], encaminhar: 'Maria; pensionista', video: true, anuencia: false, ficha: false });
   assert.deepEqual(lerResposta('Certo!\n[[ENCAMINHAR: cortado no meio').partes, ['Certo!']);
 });
 test('vídeo da anuência é separado do desbloqueio', () => {
@@ -16,7 +17,7 @@ test('vídeo da anuência é separado do desbloqueio', () => {
 });
 test('resposta longa vira no máximo duas mensagens', () => assert.deepEqual(lerResposta('a\n\nb\n\nc\n\nd').partes, ['a', 'b\nc\nd']));
 test('regras: fala pouco, lista curta de documentos e não pede a identidade de novo', () => {
-  assert.match(REGRAS_PADRAO, /fale pouco/); assert.match(REGRAS_PADRAO, /• Identidade \(frente e verso\)\n• CPF\n• Comprovante de residência/);
+  assert.match(REGRAS_PADRAO, /fale pouco/); assert.match(REGRAS_PADRAO, /• Identidade \(frente e verso\)\n• CPF\n• Comprovante de residência\n• Extrato do benefício/);
   assert.match(REGRAS_PADRAO, /NUNCA peça o mesmo documento duas vezes/); assert.match(REGRAS_PADRAO, /pago NO MESMO DIA/);
 });
 test('histórico alterna papéis e começa pelo cliente', () => {
@@ -69,4 +70,24 @@ test('escolha de clientes respeita idade, contrato antigo e telefone próprio', 
   assert.deepEqual(r.map(c => c.nome), ['C14', 'C2', 'C1', 'C10']);
   assert.equal(r[3].telefone, '88997110801');
   assert.equal(idadeEm('1956-12-23', '2026-12-22'), 69);
+});
+
+test('conversa já respondida não aparece como não lida', () => {
+  assert.equal(naoLidas({ nao_lidas: 3, quando: 200, ultima_cliente: 100 }), 0);
+  assert.equal(naoLidas({ nao_lidas: 3, quando: 200, ultima_cliente: 200 }), 3);
+  assert.equal(naoLidas({ nao_lidas: 2, encaminhado: 'pediu o Thiago', quando: 200, ultima_cliente: 100 }), 2);
+  assert.equal(naoLidas({ nao_lidas: 0, marcada: true, quando: 200, ultima_cliente: 100 }), 1);
+});
+
+test('dados para digitação saem na ordem da tela do C6, com CPF conferido e o que falta', () => {
+  assert.ok(cpfValido('529.982.247-25')); assert.ok(!cpfValido('529.982.247-24')); assert.ok(!cpfValido('111.111.111-11'));
+  const f = lerFicha('```json\n{"cidade":"Aracati","cpf":"529.982.247-24","nome":"MARIA TESTE","conferir":["RG escuro"]}\n```', '558899990000', 7, Date.UTC(2026, 11, 23, 20))!;
+  assert.deepEqual(f.dados, [['CPF', '529.982.247-24', false], ['Renda líquida', '1.621,00', true], ['Data do contracheque', '12/2026', false], ['Nome', 'MARIA TESTE', false], ['Nacionalidade', 'Brasileiro', true], ['Estado civil', 'Solteiro(a)', true], ['Celular', '(88) 99999-0000', false], ['Cidade', 'Aracati', false]]);
+  assert.match(f.conferir[0], /CPF/); assert.equal(f.conferir[1], 'RG escuro');
+  assert.ok(f.falta.includes('Nome da mãe') && !f.falta.includes('Nome'));
+  const g = lerFicha('{"nome":"JOSE TESTE","estado_civil":"Viúvo","renda":"2.340,10"}', '558899990000', 7)!; // o que está no documento vale mais que o padrão
+  assert.deepEqual(g.dados.filter(d => ['Renda líquida', 'Estado civil'].includes(d[0])), [['Renda líquida', '2.340,10', false], ['Estado civil', 'Viúvo', false]]);
+  assert.equal(lerFicha('não achei nada', '558899990000', 0), null); assert.equal(lerFicha('{"nome":""}', '558899990000', 0), null);
+  const r = lerResposta('Recebi tudo, Maria!\n[[FICHA]]');
+  assert.ok(r.ficha); assert.deepEqual(r.partes, ['Recebi tudo, Maria!']);
 });

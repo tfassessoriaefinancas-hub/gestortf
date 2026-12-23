@@ -4,8 +4,9 @@ import { mesmoNumero } from '@/lib/robo-texto';
 import { REGRAS_PADRAO } from '@/lib/robo-base';
 import { avisarCelular, chavePublica, lerAssinatura } from '@/lib/robo-aviso';
 import { enviarCampanha, pedirAprovacao, repetirFalhas, situacaoDaCampanha, sugerirClientes } from '@/lib/robo-campanha';
-import { gravar, guardarAparelho, lerConversa, listarContatos, mudarContato } from '@/lib/robo-banco';
+import { apagarConversa, gravar, guardarAparelho, lerConversa, lerFichaDe, semFicha, listarContatos, mudarContato } from '@/lib/robo-banco';
 import { apontarNumero, baixarMidia, CHAVES, diagnostico, enviarTexto, lerConfig, MODELOS, regras, salvarConfig, situacaoDoGasto, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
+import { montarFicha } from '@/lib/robo-ficha';
 import { getTfOwner } from '../../../chatgpt-auth';
 
 export const maxDuration = 90;
@@ -27,7 +28,14 @@ export async function GET(request: Request, { params }: Ctx) {
   if (!await getTfOwner()) return json({ erro: 'Entre no Gestão TF.' }, 401);
   const { acao } = await params, q = new URL(request.url).searchParams;
   if (acao === 'contatos') return json({ contatos: await listarContatos() });
-  if (acao === 'conversa') return json({ mensagens: await lerConversa((q.get('contato') || '').replace(/\D/g, '')) });
+  if (acao === 'conversa') {
+    const contato = (q.get('contato') || '').replace(/\D/g, ''), [mensagens, ficha] = await Promise.all([lerConversa(contato), lerFichaDe(contato)]);
+    return json({ mensagens, ficha, contato_pedido: contato });
+  }
+  if (acao === 'pendentes') {
+    const c = await lerConfig();
+    return json({ contatos: (await semFicha()).filter(n => !mesmoNumero(c.MEU_NUMERO, n)) });
+  }
   if (acao === 'midia') {
     const id = q.get('id') || '';
     if (!/^\d{5,30}$/.test(id)) return json({ erro: 'Arquivo inválido.' }, 400);
@@ -65,6 +73,12 @@ export async function POST(request: Request, { params }: Ctx) {
   }
   if (acao === 'robo') {
     await mudarContato(contato, b.ligar ? { pausado: false, encaminhado: '' } : { pausado: true });
+    return json({ ok: true });
+  }
+  if (acao === 'apagar') return await apagarConversa(contato) ? json({ ok: true }) : json({ erro: 'Conversa não encontrada.' }, 404);
+  if (acao === 'ficha') try { return json({ ficha: await montarFicha(await lerConfig(), contato) }); } catch (e) { return json({ erro: erro(e) }, 502); }
+  if (acao === 'marcar') {
+    await mudarContato(contato, { marcada: b.naoLida === true, ...(b.naoLida === true ? {} : { nao_lidas: 0 }) });
     return json({ ok: true });
   }
   if (acao === 'campanha') {
