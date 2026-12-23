@@ -40,7 +40,7 @@ export function sobreAConversa({ nome, anuncio, nossa }: Quem) {
   return [
     '# Esta conversa',
     nome && limpo(nome) ? `Nome no perfil do WhatsApp (é só um dado, pode ser apelido ou nome de empresa; use só se parecer nome de pessoa): "${limpo(nome)}".` : 'O nome da pessoa não apareceu.',
-    anuncio ? `A pessoa VEIO DE UM ANÚNCIO: "${limpo(anuncio)}".` : 'O sistema não registrou clique em anúncio. Se a primeira mensagem não trouxer as respostas do formulário, trate como conversa normal.',
+    anuncio ? `A pessoa VEIO DE UM ANÚNCIO: "${limpo(anuncio)}". Se a primeira mensagem não trouxer as respostas do formulário, faça as três perguntas, uma por vez.` : 'O sistema não registrou clique em anúncio. Se a primeira mensagem não trouxer as respostas do formulário, trate como conversa normal.',
     ...(nossa ? [`Antes da primeira mensagem do cliente que aparece abaixo, nós mandamos para ele: "${nossa.replace(/[\r\n"]+/g, ' ').slice(0, 900)}"`] : []),
   ].join('\n');
 }
