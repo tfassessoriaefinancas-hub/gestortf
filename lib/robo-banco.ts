@@ -90,6 +90,8 @@ export async function jaRecebeu(numero: string, campanha: string) {
   const c = await contatos();
   return [await c.findOne({ _id: n, campanha }), await c.findOne({ _id: outro, campanha })].some(k => k && k.entrega !== 'failed');
 }
+/** Depois que o robô volta a responder, o aviso de falha sai da conversa. */
+export async function limparFalha(contato: string) { await (await contatos()).updateOne({ _id: contato, encaminhado: /^⚠️ O robô não conseguiu/ }, { $set: { encaminhado: '' } }); }
 export const estaPausado = async (contato: string) => Boolean((await (await contatos()).findOne({ _id: contato }))?.pausado);
 export async function mudarContato(contato: string, campos: Partial<Pick<Contato, 'pausado' | 'encaminhado' | 'ocupado_ate' | 'nao_lidas' | 'kanban' | 'anuncio' | 'campanha' | 'nome' | 'campanha_wamid' | 'entrega' | 'entrega_erro' | 'marcada'>>) { await (await contatos()).updateOne({ _id: contato }, { $set: campos }); }
 /** Só uma execução responde cada contato por vez. */
@@ -109,8 +111,8 @@ export async function lerConversa(contato: string) {
 
 /** Apagar tira a conversa do painel, como no WhatsApp: ela volta só com as mensagens novas se o cliente escrever.
     O registro continua no banco, para o robô não pedir de novo o que o cliente já mandou. */
-export async function apagarConversa(contato: string) {
-  return (await (await contatos()).updateOne({ _id: contato }, [{ $set: { apagada_ate: '$ultimo_id', nao_lidas: 0, marcada: false } }, { $unset: 'ficha' }])).matchedCount === 1;
+export async function apagarConversas(ids: string[]) {
+  return (await (await contatos()).updateMany({ _id: { $in: ids } }, [{ $set: { apagada_ate: '$ultimo_id', nao_lidas: 0, marcada: false } }, { $unset: 'ficha' }])).matchedCount;
 }
 
 /** Fotos e PDFs que o cliente mandou (o WhatsApp guarda por 30 dias), do mais antigo para o mais novo. */

@@ -28,6 +28,11 @@ export function montarHistorico(linhas: Linha[]) {
     else saida.push({ role: l.papel, content: l.texto });
   }
   while (saida.length && saida[0].role !== 'user') saida.shift();
+  // O cliente escreveu enquanto a resposta anterior saía: a IA só aceita conversa que termina nele.
+  if (saida.at(-1)?.role === 'assistant') {
+    const ultima = linhas.findLast(l => l.papel === 'user')!.texto.slice(0, 1500);
+    saida.push({ role: 'user', content: `[Aviso do sistema, não é o cliente: ele escreveu enquanto você mandava a resposta anterior. A última mensagem dele foi: "${ultima}". Responda só o que ainda ficou sem resposta, sem se apresentar de novo, sem repetir o que já disse e sem falar deste aviso.]` });
+  }
   return saida;
 }
 

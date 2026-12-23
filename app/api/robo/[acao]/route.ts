@@ -4,7 +4,7 @@ import { mesmoNumero } from '@/lib/robo-texto';
 import { REGRAS_PADRAO } from '@/lib/robo-base';
 import { avisarCelular, chavePublica, lerAssinatura } from '@/lib/robo-aviso';
 import { enviarCampanha, pedirAprovacao, repetirFalhas, situacaoDaCampanha, sugerirClientes } from '@/lib/robo-campanha';
-import { apagarConversa, gravar, guardarAparelho, lerConversa, lerFichaDe, semFicha, listarContatos, mudarContato } from '@/lib/robo-banco';
+import { apagarConversas, gravar, guardarAparelho, lerConversa, lerFichaDe, semFicha, listarContatos, mudarContato } from '@/lib/robo-banco';
 import { apontarNumero, baixarMidia, CHAVES, diagnostico, enviarTexto, lerConfig, MODELOS, regras, salvarConfig, situacaoDoGasto, testarIA, testarWhatsapp, type Config } from '@/lib/robo';
 import { montarFicha } from '@/lib/robo-ficha';
 import { getTfOwner } from '../../../chatgpt-auth';
@@ -75,7 +75,7 @@ export async function POST(request: Request, { params }: Ctx) {
     await mudarContato(contato, b.ligar ? { pausado: false, encaminhado: '' } : { pausado: true });
     return json({ ok: true });
   }
-  if (acao === 'apagar') return await apagarConversa(contato) ? json({ ok: true }) : json({ erro: 'Conversa não encontrada.' }, 404);
+  if (acao === 'apagar') return await apagarConversas((Array.isArray(b.contatos) ? b.contatos : []).map(n => String(n).replace(/\D/g, '')).filter(Boolean).slice(0, 500)) ? json({ ok: true }) : json({ erro: 'Conversa não encontrada.' }, 404);
   if (acao === 'ficha') try { return json({ ficha: await montarFicha(await lerConfig(), contato) }); } catch (e) { return json({ erro: erro(e) }, 502); }
   if (acao === 'marcar') {
     await mudarContato(contato, { marcada: b.naoLida === true, ...(b.naoLida === true ? {} : { nao_lidas: 0 }) });

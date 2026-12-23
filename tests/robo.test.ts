@@ -21,8 +21,14 @@ test('regras: fala pouco, lista curta de documentos e não pede a identidade de 
   assert.match(REGRAS_PADRAO, /NUNCA peça o mesmo documento duas vezes/); assert.match(REGRAS_PADRAO, /pago NO MESMO DIA/);
 });
 test('histórico alterna papéis e começa pelo cliente', () => {
-  assert.deepEqual(montarHistorico([{ papel: 'assistant', texto: 'x' }, { papel: 'user', texto: 'a' }, { papel: 'user', texto: 'b' }, { papel: 'assistant', texto: 'c' }]),
-    [{ role: 'user', content: 'a\nb' }, { role: 'assistant', content: 'c' }]);
+  assert.deepEqual(montarHistorico([{ papel: 'assistant', texto: 'x' }, { papel: 'user', texto: 'a' }, { papel: 'user', texto: 'b' }, { papel: 'assistant', texto: 'c' }, { papel: 'user', texto: 'd' }]),
+    [{ role: 'user', content: 'a\nb' }, { role: 'assistant', content: 'c' }, { role: 'user', content: 'd' }]);
+});
+test('cliente que escreve enquanto o robô responde não trava a conversa', () => {
+  const h = montarHistorico([{ papel: 'user', texto: 'oi' }, { papel: 'assistant', texto: 'Oi!' }, { papel: 'user', texto: 'quanto libera?' }, { papel: 'assistant', texto: 'Aqui é a Ana Paula.' }]);
+  assert.equal(h.at(-1)!.role, 'user'); assert.match(h.at(-1)!.content, /"quanto libera\?"/);
+  assert.ok(h.every((m, i) => m.role === (i % 2 ? 'assistant' : 'user')));
+  assert.deepEqual(montarHistorico([{ papel: 'assistant', texto: 'x' }]), []);
 });
 test('tipos de mensagem do WhatsApp', () => {
   assert.equal(descrever({ type: 'interactive', interactive: { button_reply: { title: 'Pensionista' } } }), 'Pensionista');

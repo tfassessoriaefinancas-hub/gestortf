@@ -237,6 +237,7 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
         if (comBotoes) await enviarBotoes(c, contato, parte, botoes); else await enviarTexto(c, contato, parte);
         await banco.gravar(contato, 'assistant', comBotoes ? `${parte}\n[botões: ${botoes.join(' / ')}]` : parte, 'robo');
       }
+      await banco.limparFalha(contato);
       if (video && c.VIDEO_DESBLOQUEIO) {
         await enviarVideo(c, contato, c.VIDEO_DESBLOQUEIO, 'do desbloqueio');
         await banco.gravar(contato, 'assistant', '[Vídeo do desbloqueio enviado]', 'robo');
