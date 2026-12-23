@@ -8,7 +8,7 @@ import { getSimuladorAccess, getTfAccess, hasTfPermission, type TfAccess } from 
 // Simulador de financiamento e refinanciamento de veículo.
 // Taxas: propostas reais cadastradas pelo Thiago em app_settings ("simulador:taxa:*"), por banco e modalidade, sem tabela nova.
 // O vendedor nunca recebe nome de banco: só a taxa média geral de cada modalidade, para simular, e as propostas dele.
-// Propostas dos vendedores: entram como atendimento na coluna "Financiamentos" do Kanban (origem "Simulador").
+// Propostas dos vendedores: entram como atendimento na coluna Atendimento do Kanban (etapa "financiamentos") (origem "Simulador").
 // O retorno (6%) só é calculado e mostrado para o administrador.
 export const dynamic = 'force-dynamic';
 

@@ -12,7 +12,8 @@ import { env } from './runtime';
 /* Assistente do Thiago no WhatsApp: só responde ao número salvo em MEU_NUMERO.
    Cria e move atendimentos pelas mesmas regras da tela. Não exclui nada. */
 
-const ETAPAS = ['financiamentos', 'atendimento', 'analise', 'indecisao', 'assinatura', 'pagamento', 'finalizado'];
+// 'margem' é a coluna "Aumento da margem" (leads do INSS), antes do Atendimento.
+const ETAPAS = ['margem', 'atendimento', 'analise', 'indecisao', 'assinatura', 'pagamento', 'finalizado'];
 const PRODUTOS = ['Consignado INSS', 'Consignado Federal (SIAPE)', 'Consignado Estadual', 'Consignado Municipal', 'Consignado CLT', 'Consórcio', 'Demanda jurídica', 'Financiamento', 'Crédito com garantia', 'Crédito pessoal', 'Crédito pessoal baixa renda', 'FGTS', 'Proteção Auto', 'Seguros', 'Assessoria Financeira'];
 const norm = (v: unknown) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const digitos = (v: unknown) => String(v || '').replace(/\D/g, '');
@@ -36,7 +37,7 @@ export async function dono(): Promise<TfAccess> {
 }
 export async function cartoes(user: TfAccess) {
   const { results } = await env.DB.prepare("SELECT d.id,d.title,d.payload_json,d.stage,d.status,d.client_id,d.updated_at,c.name,c.cpf FROM deals d LEFT JOIN clients c ON c.id=d.client_id WHERE d.owner_id IN (?,?) AND d.stage!='cancelado' AND d.status!='excluido' ORDER BY d.updated_at DESC").bind(user.ownerKeys[0], user.ownerKeys[1]).all<Dados>();
-  return results.map(r => { const p = parse(r.payload_json || r.title) as Dados; return { id: Number(r.id), cliente_id: Number(r.client_id) || null, nome: String(r.name || p.name || ''), cpf: digitos(r.cpf || p.cpf), produto: String(p.product || ''), etapa: String(r.stage), situacao: String(r.status), atualizado: new Date(Number(r.updated_at)).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' }) }; });
+  return results.map(r => { const p = parse(r.payload_json || r.title) as Dados; return { id: Number(r.id), cliente_id: Number(r.client_id) || null, nome: String(r.name || p.name || ''), cpf: digitos(r.cpf || p.cpf), produto: String(p.product || ''), etapa: r.stage === 'financiamentos' ? 'atendimento' : String(r.stage), situacao: String(r.status), atualizado: new Date(Number(r.updated_at)).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' }) }; });
 }
 const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const resposta = async (r: Response) => { const d = await r.json() as Dados; return r.ok ? { ok: true, ...d } : { ok: false, erro: d.error || 'Não foi possível.' }; };
@@ -108,6 +109,7 @@ const INSTRUCOES = `Você é o Assistente TF, assistente pessoal do Thiago Olive
 
 - Responda curto, em português simples, para ler no celular. Sem tabela e sem markdown; no máximo *negrito* do WhatsApp e listas curtas.
 - Ordem clara, com um único cliente possível: execute na hora e conte o que fez. Se houver mais de um cliente ou atendimento com o nome, mostre as opções (nome, produto, etapa, final do CPF) e pergunte qual.
+- A etapa "margem" é a coluna *Aumento da margem* do Kanban: clientes do INSS do aumento da margem.
 - Antes de mover ou anotar, busque o atendimento para pegar o id. Nunca invente id, CPF, data ou valor.
 - "Salva esse cliente" depois de uma foto ou documento: use os dados da "Leitura automática", crie o atendimento e em seguida guarde os documentos no cliente. Se faltar o produto, pergunte. Se o CPF não estiver bem legível, crie sem CPF e avise.
 - Se o cliente já tiver atendimento aberto do mesmo produto, avise antes de criar outro.

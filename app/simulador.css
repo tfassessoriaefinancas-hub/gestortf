@@ -227,26 +227,23 @@
   .sm-search{max-width:none}
 }
 
-/* ===== Kanban: coluna Financiamentos com divisória ===== */
+/* ===== Kanban: coluna Aumento da margem com divisória ===== */
 .tf-kanban-divider{align-self:stretch;width:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:120px}
 .tf-kanban-divider:before,.tf-kanban-divider:after{content:"";flex:1;width:2px;border-radius:2px;background:linear-gradient(180deg,transparent,#d6dde4 20%,#d6dde4 80%,transparent)}
 .tf-kanban-divider span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:800;letter-spacing:.18em;color:#9aa4ae;text-transform:uppercase}
-@media(min-width:801px){.tf-app.tf-clean .tf-content .tf-kanban.has-financiamentos{grid-template-columns:minmax(0,.92fr) 16px repeat(6,minmax(0,1fr))!important}}
-.tf-kanban article.is-financiamentos{background:linear-gradient(180deg,#f4faf6,#ffffff 140px)!important;border:1px solid #cfe6d9!important;box-shadow:0 10px 26px rgba(43,138,92,.08)!important}
-.tf-kanban article.is-financiamentos>header h3,.tf-kanban article.is-financiamentos>header b{color:#1f6e48}
+@media(min-width:801px){.tf-app.tf-clean .tf-content .tf-kanban.has-margem{grid-template-columns:minmax(0,.92fr) 16px repeat(6,minmax(0,1fr))!important}}
+.tf-kanban article.is-margem{background:linear-gradient(180deg,#f4faf6,#ffffff 140px)!important;border:1px solid #cfe6d9!important;box-shadow:0 10px 26px rgba(43,138,92,.08)!important}
+.tf-kanban article.is-margem>header h3,.tf-kanban article.is-margem>header b{color:#1f6e48}
 .tf-fin-origin{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#1f6e48;background:#e7f3ec;border-radius:999px;padding:2px 8px;margin-top:4px}
-.tf-fin-chip{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12.5px;font-weight:700;color:#1f6e48;background:#e7f3ec;border:1px solid #c4e3d1;border-radius:999px;padding:6px 12px;cursor:pointer;animation:sm-in .3s ease both}
-.tf-fin-chip b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#2b8a5c;color:#fff;font-size:11px}
 .tf-fin-toast{position:fixed;right:20px;bottom:22px;z-index:80;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #c4e3d1;border-radius:18px;padding:12px 14px;box-shadow:0 18px 40px rgba(31,42,53,.14);animation:sm-rise .35s ease both;max-width:360px}
 .tf-fin-toast img{width:34px}
 .tf-fin-toast span{display:grid}.tf-fin-toast b{font-size:14px}.tf-fin-toast small{font-size:12px;color:#6b7681}
 .tf-fin-toast button{font:inherit;font-size:12px;font-weight:700;border:0;background:#f2f4f6;border-radius:999px;padding:6px 10px;cursor:pointer}
 @media(max-width:800px){
-  .tf-app.tf-clean .tf-content .tf-kanban.has-financiamentos{grid-template-columns:86vw 16px repeat(6,86vw)!important}
+  .tf-app.tf-clean .tf-content .tf-kanban.has-margem{grid-template-columns:86vw 16px repeat(6,86vw)!important}
   .tf-kanban-divider{min-height:0}
 }
-.tf-fin-origin svg,.tf-fin-chip svg{width:14px;height:14px}
-@media(max-width:700px){.tf-fin-chip span{display:none}}
+.tf-fin-origin svg{width:14px;height:14px}
 
 /* Modalidades: financiamento e refinanciamento (17/12/2026). O vendedor vê só a simulação, sem bancos. */
 .sm-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

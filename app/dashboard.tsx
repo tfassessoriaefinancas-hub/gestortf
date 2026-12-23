@@ -761,7 +761,7 @@ export default function Dashboard({
     return ()=>navigator.serviceWorker?.removeEventListener("message",ouvir);
   },[]);
   useEffect(()=>{if(!can(view))setView('inicio')},[view,user.permissions]);
-  // Propostas do simulador: contador no topo e aviso quando chega uma nova.
+  // Propostas do simulador: aviso quando chega uma nova.
   const finDeals=deals.filter(deal=>deal.stage==="financiamentos");
   const [finToast,setFinToast]=useState<Deal|null>(null);
   const latestFinId=finDeals.reduce((max,deal)=>Math.max(max,deal.id),0);
@@ -796,7 +796,6 @@ export default function Dashboard({
             />
           </label>
           <div>
-            {finDeals.length>0&&can("atendimento")&&<button type="button" className="tf-fin-chip" title="Propostas de financiamento do simulador" onClick={()=>{setView("atendimento");window.scrollTo(0,0)}}><CarFront aria-hidden="true"/><span>Financiamentos</span><b>{finDeals.length}</b></button>}
             {receivables.length>0&&<button className="tf-receivable-trigger" aria-label={`${receivables.length} comissões e taxas a receber`} title="Comissões a receber" onClick={()=>{setDueReminderRequired(false);setShowReceivables(true)}}><BadgeDollarSign/><span>Comissões a receber</span><b>{receivables.length}</b></button>}
             <button className={`tf-notifications-trigger${dueActivities.length?" has-activities":""}`} aria-label={dueActivities.length?`${dueActivities.length} atividades para hoje ou atrasadas`:"Nenhuma atividade pendente para hoje"} title="Compromissos e negócios" onClick={()=>setView("compromissos")}>
               <Bell />
@@ -1930,8 +1929,9 @@ function Kanban({
     ["finalizado", "Finalizado", "Concluído"],
   ];
   const [columnLabels,setColumnLabels]=useState<Record<string,string>>(()=>{try{return typeof window==="undefined"?{}:JSON.parse(localStorage.getItem("tf_kanban_columns")||"{}")}catch{return {}}});
-  // Financiamentos: propostas que chegam do simulador, antes do Atendimento e separadas por uma divisória.
-  const columns=[["financiamentos","Financiamentos","Simulador"],...baseColumns].map(([stage,name,sub])=>[stage,columnLabels[stage]||name,sub]);
+  // Aumento da margem: clientes do INSS, antes do Atendimento e separados por uma divisória.
+  // As propostas do simulador (etapa "financiamentos") aparecem no Atendimento.
+  const columns=[["margem","Aumento da margem","INSS"],...baseColumns].map(([stage,name,sub])=>[stage,columnLabels[stage]||name,sub]);
   const managedOptions=(kind:CatalogOption["kind"],base:string[])=>Array.from(new Set([...base,...catalogOptions.filter(option=>option.kind===kind).map(option=>option.label)].filter(option=>option&&option.toLocaleLowerCase("pt-BR")!=="teste 3"))).sort((a,b)=>a.localeCompare(b,"pt-BR",{sensitivity:"base"}));
   const [form, setForm] = useState(false),
     [formStep, setFormStep] = useState<1 | 2>(1),
@@ -1966,7 +1966,7 @@ function Kanban({
   const [movingIds,setMovingIds]=useState(new Set<number>());
   const [kanbanError,setKanbanError]=useState(""),[createError,setCreateError]=useState(""),[editError,setEditError]=useState("");
   const [createStage,setCreateStage]=useState("atendimento");
-  const openCreate=(stage="atendimento")=>{setCreateStage(stage);setCreateAssignee(kanbanOwner==="all"?"owner":kanbanOwner);setCreateForm({...emptyCreateForm});setCreateError("");setFormStep(1);setSelectedProduct("Financiamento");setForm(true)};
+  const openCreate=(stage="atendimento")=>{setCreateStage(stage);setCreateAssignee(kanbanOwner==="all"?"owner":kanbanOwner);setCreateForm({...emptyCreateForm});setCreateError("");setFormStep(1);setSelectedProduct(stage==="margem"?"Consignado INSS":"Financiamento");setForm(true)};
   useEffect(()=>{if(newDealRequest>0)openCreate()},[newDealRequest]);
   // Link do aviso de WhatsApp (/?proposta=ID): abre o Kanban já no card da proposta.
   const focado=useRef(false);
@@ -2266,15 +2266,15 @@ function Kanban({
       />
       {todayReturns.length>0&&<button className="tf-return-alert" onClick={()=>setShowReturns(true)}><Clock3/><span><b>{todayReturns.length===1?'Há 1 cliente para atender hoje':`Há ${todayReturns.length} clientes para atender hoje`}</b><small>Abra a lista e escolha em qual etapa cada atendimento deve recomeçar.</small></span></button>}
       {kanbanError&&<p className="tf-kanban-error" role="alert">{kanbanError}</p>}
-      <section className="tf-kanban has-financiamentos" ref={boardRef}>
+      <section className="tf-kanban has-margem" ref={boardRef}>
         {columns.map(([stage, name, sub], position) => {
-          const rows = pipelineDeals.filter((d) => d.stage === stage);
-          const isFin = stage === "financiamentos", i = Math.max(0, position - 1);
+          const rows = pipelineDeals.filter((d) => d.stage === stage || (stage === "atendimento" && d.stage === "financiamentos"));
+          const isMargem = stage === "margem", i = Math.max(0, position - 1);
           return (
             <Fragment key={stage}>
             <article
               data-stage={stage}
-              className={isFin ? "is-financiamentos stage-0" : `stage-${i}`}
+              className={isMargem ? "is-margem stage-0" : `stage-${i}`}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault();
@@ -2346,7 +2346,7 @@ function Kanban({
                       <button type="button" title="Documentos" onClick={()=>setDocumentsDeal(d)}><Paperclip/></button>
                       <button type="button" className="tf-card-edit" title="Editar cadastro" aria-label={`Editar cadastro de ${d.name}`} draggable={false} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();setMenuId(null);openEdit(d);}}><Pencil/></button>
                       <button type="button" className="tf-card-more" title="Mais opções" aria-label={`Mais opções de ${d.name}`} aria-expanded={menuId===d.id} aria-controls={`tf-deal-menu-${d.id}`} draggable={false} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();setMenuId(current=>current===d.id?null:d.id);}}><Ellipsis/></button>
-                      {stage === "atendimento" && <button type="button" className="tf-card-delete" aria-label={`Excluir atendimento de ${d.name}`} title="Excluir atendimento" draggable={false} disabled={movingIds.has(d.id)} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();setMenuId(null);setConfirmAction({deal:d,permanent:true});}}><X aria-hidden="true"/></button>}
+                      {(stage === "atendimento" || isMargem) && <button type="button" className="tf-card-delete" aria-label={`Excluir atendimento de ${d.name}`} title="Excluir atendimento" draggable={false} disabled={movingIds.has(d.id)} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();setMenuId(null);setConfirmAction({deal:d,permanent:true});}}><X aria-hidden="true"/></button>}
 
                     </div>
                     {menuId === d.id && (
@@ -2400,20 +2400,20 @@ function Kanban({
                     >
                       <Plus />
                     </button>
-                    <span>{isFin?"Nenhuma proposta do simulador":"Nenhum atendimento"}</span>
+                    <span>{isMargem?"Nenhum cliente":"Nenhum atendimento"}</span>
                   </div>
                 )}
               </div>
               <footer>
-                <button onClick={()=>isFin?window.location.assign("/simulador"):openCreate(stage)}>
-                  {isFin?<CarFront />:<Plus />}{" "}
-                  {isFin ? "Abrir simulador" : stage === "atendimento"
+                <button onClick={()=>openCreate(stage)}>
+                  <Plus />{" "}
+                  {isMargem ? "Adicionar cliente" : stage === "atendimento"
                     ? "Novo atendimento"
                     : "Adicionar negócio"}
                 </button>
               </footer>
             </article>
-            {isFin&&<div className="tf-kanban-divider" aria-hidden="true"><span>Funil</span></div>}
+            {isMargem&&<div className="tf-kanban-divider" aria-hidden="true"><span>Funil</span></div>}
             </Fragment>
           );
         })}

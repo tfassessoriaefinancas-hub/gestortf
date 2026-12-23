@@ -19,6 +19,7 @@ type DealRow={id:number;client_id:number|null;operation_id:number|null;title:str
 type Context={ownerId:string;fromPhone:string;messageId:string;commandText:string};
 
 const stageLabels:Record<string,string>={
+  margem:'AUMENTO DA MARGEM',
   atendimento:'PRIMEIRO ATENDIMENTO', analise:'EM ANÁLISE / ANALISANDO', indecisao:'INDECISÃO',
   fechamento:'EM FECHAMENTO', assinatura:'EM ASSINATURA', pagamento:'AGUARDANDO PAGAMENTO', contratado:'CONTRATADO', finalizado:'FINALIZADO'
 };
@@ -33,6 +34,7 @@ const parseJson=<T>(v:string|null|undefined,fallback:T):T=>{try{return v?JSON.pa
 
 export function normalizeStage(value?:string|null){
   const s=normalized(value);
+  if(/margem/.test(s))return 'margem';
   if(/finaliz/.test(s))return 'finalizado';
   if(/contratad/.test(s))return 'contratado';
   if(/aguardando pagamento|averba|pagamento/.test(s))return 'pagamento';
