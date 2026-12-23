@@ -8,14 +8,17 @@ import { REGRAS_PADRAO } from '../lib/robo-base.ts';
 
 test('marcações internas nunca vão para o cliente', () => {
   const r = lerResposta('Oi, Maria!\n\nVocê já desbloqueou?\n[[BOTOES: Já desbloqueei | Ainda não]]\n[[ENCAMINHAR: Maria; pensionista]]\n[[VIDEO_DESBLOQUEIO]]');
-  assert.deepEqual(r, { partes: ['Oi, Maria!', 'Você já desbloqueou?'], botoes: ['Já desbloqueei', 'Ainda não'], encaminhar: 'Maria; pensionista', video: true, anuencia: false, ficha: false });
+  assert.deepEqual(r, { partes: ['Oi, Maria!\n\nVocê já desbloqueou?'], botoes: ['Já desbloqueei', 'Ainda não'], encaminhar: 'Maria; pensionista', video: true, anuencia: false, ficha: false });
   assert.deepEqual(lerResposta('Certo!\n[[ENCAMINHAR: cortado no meio').partes, ['Certo!']);
 });
 test('vídeo da anuência é separado do desbloqueio', () => {
   const r = lerResposta('Segue o vídeo.\n[[VIDEO_ANUENCIA]]');
   assert.deepEqual([r.partes, r.video, r.anuencia], [['Segue o vídeo.'], false, true]);
 });
-test('resposta longa vira no máximo duas mensagens', () => assert.deepEqual(lerResposta('a\n\nb\n\nc\n\nd').partes, ['a', 'b\nc\nd']));
+test('resposta sai numa mensagem só; com botão, respeita o limite do WhatsApp', () => {
+  assert.deepEqual(lerResposta('a\n\nb\n\n\nc').partes, ['a\n\nb\n\nc']); assert.deepEqual(lerResposta('').partes, []);
+  assert.deepEqual(lerResposta(`${'x'.repeat(1100)}\n\nJá fez?\n[[BOTOES: Sim | Não]]`).partes, ['x'.repeat(1100), 'Já fez?']);
+});
 test('regras: fala pouco, lista curta de documentos e não pede a identidade de novo', () => {
   assert.match(REGRAS_PADRAO, /fale pouco/); assert.match(REGRAS_PADRAO, /• Identidade \(frente e verso\)\n• CPF\n• Comprovante de residência\n• Extrato do benefício/);
   assert.match(REGRAS_PADRAO, /NUNCA peça o mesmo documento duas vezes/); assert.match(REGRAS_PADRAO, /pago NO MESMO DIA/);

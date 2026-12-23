@@ -22,8 +22,9 @@ export function lerResposta(bruta: string) {
   const botoes = (RE_BOTOES.exec(bruta)?.[1] || '').split('|').map(o => o.trim()).filter(Boolean).slice(0, 3);
   const video = RE_VIDEO.test(bruta), anuencia = RE_ANUENCIA.test(bruta), ficha = RE_FICHA.test(bruta);
   const limpo = semNumeroDoDono(bruta.replace(/\[\[[\s\S]*?(?:\]\]|$)/g, '').replace(/\*\*/g, '*').trim());
-  let partes = limpo.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-  if (partes.length > 2) partes = [partes[0], partes.slice(1).join('\n')]; // cliente idoso: poucas mensagens
+  // Tudo numa mensagem só, com uma linha em branco entre os assuntos. Mensagem com botão tem limite de tamanho: aí a pergunta vai separada.
+  const blocos = limpo.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean), junto = blocos.join('\n\n');
+  const partes = !junto ? [] : botoes.length && junto.length > 1000 && blocos.length > 1 ? [blocos.slice(0, -1).join('\n\n'), blocos.at(-1)!] : [junto];
   return { partes, botoes, encaminhar, video, anuencia, ficha };
 }
 
