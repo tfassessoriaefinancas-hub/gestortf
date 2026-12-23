@@ -3,7 +3,7 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, 
 import * as banco from './robo-banco';
 import { custoEmReais, limiteEmReais, MODELOS, passouDoLimite } from './robo-custo';
 import { REGRAS_PADRAO } from './robo-base';
-import { chamouPeloNome, descrever, lerResposta, mesmoNumero, montarHistorico, sobreAConversa, tempoDigitando, type Linha, type Quem } from './robo-texto';
+import { chamouPeloNome, descrever, lerResposta, mesmoNumero, montarHistorico, precisaPedirCpf, sobreAConversa, tempoDigitando, type Linha, type Quem } from './robo-texto';
 
 /* Robô TF: atendimento do WhatsApp 9459 (consignado INSS). Dados em coleções próprias (robo-banco.ts),
    sem mexer em clientes, operações ou Kanban do Gestão TF. As chaves ficam cifradas no banco. */
@@ -142,6 +142,10 @@ Para eu te entender melhor: você já fez o empréstimo do aumento de 2027?"
 - Não elogie a decisão de pegar empréstimo nem diga que ela fez um ótimo negócio, e não invente qualidade que não apareceu na conversa.
 - Se a pessoa contar doença, morte, aperto de dinheiro, reclamação ou desconfiança, ou se a resposta for que não dá para atender, nada de "que bom" nem "parabéns": acolha com carinho ("Sinto muito", "Entendo você").
 
+# Responda ao que a pessoa acabou de dizer (vale no lugar de qualquer roteiro acima)
+- Antes de seguir o roteiro, leia as últimas mensagens dela e responda a TODAS, começando pelo que ela pediu ou recusou. Nunca passe por cima nem repita a pergunta do roteiro como se ela não tivesse falado.
+- "Não quero o aumento, quero outro empréstimo" (ou parecido): largue o roteiro do aumento. "Perfeito, entendo!" e a frase do CPF abaixo.
+
 # Tudo sobre consignado do INSS é com você (vale no lugar de qualquer regra diferente acima)
 - Portabilidade (trocar de banco), refinanciamento, contrato novo, aumento de margem, saber quanto libera ou se tem margem: não diga que é com o Thiago e não passe o número dele. Peça o CPF para análise.
 - Use esta frase, nesta sequência: "Para avaliarmos hoje se você pode fazer o aumento da margem, um refinanciamento, uma portabilidade ou até mesmo um contrato novo, precisamos do seu CPF. Pode me enviar, por favor?" Ela pode passar do limite de palavras. Mande inteira só uma vez na conversa; se precisar pedir de novo, seja curta: "Me envia o seu CPF para eu colocar em análise?" Não precisa das perguntas do anúncio nem dos documentos antes disso.
@@ -237,7 +241,7 @@ export async function receber(c: Config, msg: any, nome: string) {
 async function responderAoCliente(c: Config, contato: string) {
   const linhas = await banco.historico(contato), corte = linhas.findIndex(l => l.papel === 'user');
   const quem = await banco.quemE(contato);
-  return responderComo(c, linhas, { ...quem, semNome: chamouPeloNome(linhas, quem.nome), nossa: linhas.slice(0, Math.max(corte, 0)).map(l => l.texto).join(' ') });
+  return responderComo(c, linhas, { ...quem, semNome: chamouPeloNome(linhas, quem.nome), pedirCpf: precisaPedirCpf(linhas), nossa: linhas.slice(0, Math.max(corte, 0)).map(l => l.texto).join(' ') });
 }
 async function fixarFicha(c: Config, contato: string) {
   try {
@@ -247,7 +251,7 @@ async function fixarFicha(c: Config, contato: string) {
     await avisarCelular(c, { titulo: 'Pronto para digitar', texto: `${f.dados.find(([t]) => t === 'Nome')?.[1] || 'Um cliente'} mandou os documentos. Os dados estão fixados na conversa.`, contato });
   } catch (e) { console.error('Robô TF: dados do cliente não montados:', e instanceof Error ? e.message : e); }
 }
-async function atender(c: Config, contato: string, id: number, wamid: string) {
+async function atender(c: Config, contato: string, id: number, wamid: string, retomadas = 0): Promise<void> {
   const parado = () => banco.estaPausado(contato);
   if (c.LIGADO !== '1') return;
   const dono = mesmoNumero(c.MEU_NUMERO, contato);
@@ -259,9 +263,8 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
   }
   if (await banco.ultimaDoCliente(contato) !== id) return; // quem chegou por último responde tudo
   if (!await banco.pegarVez(contato)) return; // outra execução já responde e confere mensagens novas no fim
-  let querFicha = false;
+  let querFicha = false, vistoAte = id, falhou = false;
   try {
-    let vistoAte = id;
     for (let volta = 0; volta < 3; volta++) {
       if (!dono && await parado()) return;
       await digitando(c, wamid);
@@ -271,11 +274,12 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
         await banco.gravar(contato, 'assistant', texto, 'robo'); // antes de enviar: o que já foi feito fica registrado mesmo se o envio falhar
         for (let i = 0; i < texto.length; i += 4000) await enviarTexto(c, contato, texto.slice(i, i + 4000));
         const nova = await banco.ultimaDoCliente(contato);
-        if (nova <= vistoAte) return;
+        if (nova <= vistoAte) break;
         vistoAte = nova;
         await dormir(3000);
         continue;
       }
+      vistoAte = Math.max(vistoAte, await banco.ultimaDoCliente(contato)); // tudo até aqui entra nesta resposta
       const { partes, botoes, encaminhar, video, anuencia, ficha } = lerResposta(await responderAoCliente(c, contato));
       querFicha ||= ficha || await banco.fichaDesatualizada(contato);
       for (const [i, parte] of partes.entries()) {
@@ -300,11 +304,12 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
         await avisar(c, `🔔 Lead do consignado para você, Thiago\nhttps://wa.me/${contato}\n\n${encaminhar}`);
       }
       const nova = await banco.ultimaDoCliente(contato);
-      if (nova <= vistoAte) return;
+      if (nova <= vistoAte) break;
       vistoAte = nova;
       await dormir(3000);
     }
   } catch (e) {
+    falhou = true;
     const motivo = e instanceof Error ? e.message : 'falha desconhecida';
     console.error('Robô TF: falha ao responder:', motivo);
     await banco.mudarContato(contato, { encaminhado: `⚠️ O robô não conseguiu responder: ${motivo}`.slice(0, 500) }).catch(() => {});
@@ -317,6 +322,9 @@ async function atender(c: Config, contato: string, id: number, wamid: string) {
     await banco.mudarContato(contato, { ocupado_ate: 0 }).catch(() => {});
     if (querFicha) await fixarFicha(c, contato);
   }
+  // Mensagem que chegou no finzinho, quando a vez ainda estava ocupada: ninguém mais ia responder.
+  const pendente = falhou || retomadas >= 3 ? 0 : await banco.ultimaDoCliente(contato);
+  if (pendente > vistoAte) await atender(c, contato, pendente, wamid, retomadas + 1);
 }
 
 // ---------------------------------------------------------------- ligação com o Meta

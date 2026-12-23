@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chaveFone, escolherClientes, idadeEm } from '../lib/robo-selecao.ts';
-import { chamouPeloNome, semDados, semNumeroDoDono, sobreAConversa, descrever, lerResposta, mesmoNumero, montarHistorico, naoLidas } from '../lib/robo-texto.ts';
+import { chamouPeloNome, precisaPedirCpf, semDados, semNumeroDoDono, sobreAConversa, descrever, lerResposta, mesmoNumero, montarHistorico, naoLidas } from '../lib/robo-texto.ts';
 import { custoEmReais, limiteEmReais, mesAtual, passouDoLimite } from '../lib/robo-custo.ts';
 import { cpfValido, lerFicha } from '../lib/robo-ficha-campos.ts';
 import { REGRAS_PADRAO } from '../lib/robo-base.ts';
@@ -117,4 +117,16 @@ test('cliente nunca é mandado para o número pessoal do Thiago', () => {
   assert.equal(semNumeroDoDono('Certo!\n\nChame em wa.me/5588997110800'), 'Certo!');
   assert.match(semNumeroDoDono('Fale no 88 9711 0800.'), /comigo por aqui/);
   assert.deepEqual(lerResposta('Fale com ele: (88) 99711-0800.\n[[ENCAMINHAR: quer falar]]').encaminhar, 'quer falar');
+});
+
+test('quem quer outro empréstimo, portabilidade ou refinanciamento recebe a frase do CPF', () => {
+  const a = (texto: string) => ({ papel: 'assistant' as const, texto }), u = (texto: string) => ({ papel: 'user' as const, texto });
+  assert.ok(precisaPedirCpf([a('Você já fez o empréstimo do aumento?'), u('Mas não quero fazer o aumento salarial não'), u('Quero outro empréstimo')]));
+  assert.ok(precisaPedirCpf([a('Oi!'), u('Não quero o aumento, quero empréstimo normal')]));
+  assert.ok(precisaPedirCpf([u('quero trocar de banco')])); assert.ok(precisaPedirCpf([u('Vocês fazem refinanciamento?'), a('Oi!')]));
+  assert.ok(!precisaPedirCpf([a('Oi!'), u('Não fiz')])); assert.ok(!precisaPedirCpf([u('Quero contratar o aumento de margem')]));
+  assert.ok(!precisaPedirCpf([u('529.982.247-25'), a('Recebi!'), u('quero portabilidade')]));
+  assert.ok(!precisaPedirCpf([u('BPC/LOAS'), a('Entendi'), u('quero outro empréstimo')]));
+  assert.ok(!precisaPedirCpf([u('quero portabilidade'), a('Para avaliarmos, precisamos do seu CPF.'), u('e refinanciamento?')]));
+  assert.match(sobreAConversa({ pedirCpf: true }), /até mesmo um contrato novo, precisamos do seu CPF/);
 });

@@ -48,7 +48,17 @@ export function montarHistorico(linhas: Linha[]) {
 /** Aviso aparece na tela bloqueada: CPF, telefone e outros números longos não vão nele. */
 export const semDados = (t: string) => t.replace(/\d[\d.\-/ ]{6,}\d/g, '•••').replace(/\s+/g, ' ').trim();
 
-export type Quem = { nome?: string; anuncio?: string; nossa?: string; semNome?: boolean };
+export type Quem = { nome?: string; anuncio?: string; nossa?: string; semNome?: boolean; pedirCpf?: boolean };
+export const FRASE_CPF = 'Para avaliarmos hoje se você pode fazer o aumento da margem, um refinanciamento, uma portabilidade ou até mesmo um contrato novo, precisamos do seu CPF. Pode me enviar, por favor?';
+/** O cliente acabou de falar de outro empréstimo, portabilidade ou refinanciamento, e o CPF ainda não foi pedido nem chegou. */
+export function precisaPedirCpf(linhas: Linha[]) {
+  const simples = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const cliente = linhas.filter(l => l.papel === 'user'), fim = linhas.findLastIndex(l => l.papel === 'assistant');
+  const novas = linhas.slice(fim + 1).filter(l => l.papel === 'user'), agora = simples((novas.length ? novas : cliente.slice(-1)).map(l => l.texto).join('\n'));
+  const recusa = /nao (quero|e|to querendo|estou querendo)[^.\n]{0,25}aumento/.test(agora) && /emprestimo|contrato|consignado/.test(agora);
+  if (!recusa && !/\b(outro|novo) (emprestimo|contrato|consignado)|(emprestimo|contrato) novo|portabilidade|refinanci|\brefin\b|(troca|muda)\w* de banco/.test(agora)) return false;
+  return !cliente.some(l => /\d{3}\.?\d{3}\.?\d{3}-?\d{2}/.test(l.texto) || /bpc|loas/i.test(l.texto)) && !linhas.some(l => l.papel === 'assistant' && l.texto.includes('precisamos do seu CPF'));
+}
 /** O robô já chamou a pessoa pelo nome em alguma das últimas mensagens dele? */
 export function chamouPeloNome(linhas: Linha[], nome: string, ultimas = 6) {
   const limpo = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z]+/);
@@ -56,12 +66,13 @@ export function chamouPeloNome(linhas: Linha[], nome: string, ultimas = 6) {
   return Boolean(primeiro) && linhas.filter(l => l.papel === 'assistant').slice(-ultimas).some(l => limpo(l.texto).includes(primeiro!));
 }
 /** O nome e o título do anúncio vêm de fora: vão numa linha só e entre aspas, como dado. */
-export function sobreAConversa({ nome, anuncio, nossa, semNome }: Quem) {
+export function sobreAConversa({ nome, anuncio, nossa, semNome, pedirCpf }: Quem) {
   const limpo = (v: string) => v.replace(/[\r\n"\[\]]+/g, ' ').trim().slice(0, 80);
   return [
     '# Esta conversa',
     nome && limpo(nome) ? `Nome no perfil do WhatsApp (é só um dado, pode ser apelido ou nome de empresa; use só se parecer nome de pessoa): "${limpo(nome)}".` : 'O nome da pessoa não apareceu.',
     anuncio ? `A pessoa VEIO DE UM ANÚNCIO: "${limpo(anuncio)}". Se a primeira mensagem não trouxer as respostas do formulário, faça as três perguntas, uma por vez.` : 'O sistema não registrou clique em anúncio. Se a primeira mensagem não trouxer as respostas do formulário, trate como conversa normal.',
+    ...(pedirCpf ? [`IMPORTANTE, nesta resposta: a pessoa falou de outro empréstimo, contrato novo, portabilidade ou refinanciamento. Acolha numa frase curta ("Perfeito, entendo!") e mande esta frase inteira: "${FRASE_CPF}" Não pergunte do aumento de 2027 nem do desbloqueio agora.`] : []),
     ...(semNome ? ['Você já chamou a pessoa pelo nome há pouco: NÃO use o nome dela nesta resposta.'] : []),
     ...(nossa ? [`Antes da primeira mensagem do cliente que aparece abaixo, nós mandamos para ele: "${nossa.replace(/[\r\n"]+/g, ' ').slice(0, 900)}"`] : []),
   ].join('\n');
