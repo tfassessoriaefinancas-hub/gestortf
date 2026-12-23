@@ -14,7 +14,11 @@ test('vídeo da anuência é separado do desbloqueio', () => {
   const r = lerResposta('Segue o vídeo.\n[[VIDEO_ANUENCIA]]');
   assert.deepEqual([r.partes, r.video, r.anuencia], [['Segue o vídeo.'], false, true]);
 });
-test('resposta longa vira no máximo três mensagens', () => assert.equal(lerResposta('a\n\nb\n\nc\n\nd').partes.length, 3));
+test('resposta longa vira no máximo duas mensagens', () => assert.deepEqual(lerResposta('a\n\nb\n\nc\n\nd').partes, ['a', 'b\nc\nd']));
+test('regras: fala pouco, lista curta de documentos e não pede a identidade de novo', () => {
+  assert.match(REGRAS_PADRAO, /fale pouco/); assert.match(REGRAS_PADRAO, /• Identidade \(frente e verso\)\n• CPF\n• Comprovante de residência/);
+  assert.match(REGRAS_PADRAO, /NUNCA peça o mesmo documento duas vezes/); assert.match(REGRAS_PADRAO, /pago NO MESMO DIA/);
+});
 test('histórico alterna papéis e começa pelo cliente', () => {
   assert.deepEqual(montarHistorico([{ papel: 'assistant', texto: 'x' }, { papel: 'user', texto: 'a' }, { papel: 'user', texto: 'b' }, { papel: 'assistant', texto: 'c' }]),
     [{ role: 'user', content: 'a\nb' }, { role: 'assistant', content: 'c' }]);

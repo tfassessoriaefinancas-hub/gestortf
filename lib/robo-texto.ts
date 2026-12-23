@@ -14,7 +14,7 @@ export function lerResposta(bruta: string) {
   const video = RE_VIDEO.test(bruta), anuencia = RE_ANUENCIA.test(bruta);
   const limpo = bruta.replace(/\[\[[\s\S]*?(?:\]\]|$)/g, '').replace(/\*\*/g, '*').trim();
   let partes = limpo.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-  if (partes.length > 3) partes = [...partes.slice(0, 2), partes.slice(2).join('\n\n')];
+  if (partes.length > 2) partes = [partes[0], partes.slice(1).join('\n')]; // cliente idoso: poucas mensagens
   return { partes, botoes, encaminhar, video, anuencia };
 }
 
