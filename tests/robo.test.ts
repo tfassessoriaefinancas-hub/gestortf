@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chaveFone, escolherClientes, idadeEm } from '../lib/robo-selecao.ts';
-import { semDados, sobreAConversa, descrever, lerResposta, mesmoNumero, montarHistorico, naoLidas } from '../lib/robo-texto.ts';
+import { chamouPeloNome, semDados, sobreAConversa, descrever, lerResposta, mesmoNumero, montarHistorico, naoLidas } from '../lib/robo-texto.ts';
 import { custoEmReais, limiteEmReais, mesAtual, passouDoLimite } from '../lib/robo-custo.ts';
 import { cpfValido, lerFicha } from '../lib/robo-ficha-campos.ts';
 import { REGRAS_PADRAO } from '../lib/robo-base.ts';
@@ -96,4 +96,14 @@ test('dados para digitação saem na ordem da tela do C6, com CPF conferido e o 
   assert.equal(lerFicha('não achei nada', '558899990000', 0), null); assert.equal(lerFicha('{"nome":""}', '558899990000', 0), null);
   const r = lerResposta('Recebi tudo, Maria!\n[[FICHA]]');
   assert.ok(r.ficha); assert.deepEqual(r.partes, ['Recebi tudo, Maria!']);
+});
+
+test('nome da pessoa não se repete em toda mensagem', () => {
+  const a = (texto: string) => ({ papel: 'assistant' as const, texto }), u = (texto: string) => ({ papel: 'user' as const, texto });
+  assert.ok(!chamouPeloNome([u('oi, é a Drica')], 'Drica Souza'));
+  assert.ok(chamouPeloNome([a('Boa tarde, Drica, tudo bem?'), u('oi')], 'Drica Souza'));
+  assert.ok(chamouPeloNome([a('Ótimo, José!')], 'JOSE'));
+  assert.ok(!chamouPeloNome([a('Oi, Drica!'), ...Array.from({ length: 6 }, () => a('Certo!'))], 'Drica'));
+  assert.ok(!chamouPeloNome([a('Oi!')], '071610'));
+  assert.match(sobreAConversa({ nome: 'Drica', semNome: true }), /NÃO use o nome/); assert.doesNotMatch(sobreAConversa({ nome: 'Drica' }), /NÃO use o nome/);
 });

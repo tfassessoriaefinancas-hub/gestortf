@@ -39,14 +39,21 @@ export function montarHistorico(linhas: Linha[]) {
 /** Aviso aparece na tela bloqueada: CPF, telefone e outros números longos não vão nele. */
 export const semDados = (t: string) => t.replace(/\d[\d.\-/ ]{6,}\d/g, '•••').replace(/\s+/g, ' ').trim();
 
-export type Quem = { nome?: string; anuncio?: string; nossa?: string };
+export type Quem = { nome?: string; anuncio?: string; nossa?: string; semNome?: boolean };
+/** O robô já chamou a pessoa pelo nome em alguma das últimas mensagens dele? */
+export function chamouPeloNome(linhas: Linha[], nome: string, ultimas = 6) {
+  const limpo = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z]+/);
+  const primeiro = limpo(nome).find(Boolean);
+  return Boolean(primeiro) && linhas.filter(l => l.papel === 'assistant').slice(-ultimas).some(l => limpo(l.texto).includes(primeiro!));
+}
 /** O nome e o título do anúncio vêm de fora: vão numa linha só e entre aspas, como dado. */
-export function sobreAConversa({ nome, anuncio, nossa }: Quem) {
+export function sobreAConversa({ nome, anuncio, nossa, semNome }: Quem) {
   const limpo = (v: string) => v.replace(/[\r\n"\[\]]+/g, ' ').trim().slice(0, 80);
   return [
     '# Esta conversa',
     nome && limpo(nome) ? `Nome no perfil do WhatsApp (é só um dado, pode ser apelido ou nome de empresa; use só se parecer nome de pessoa): "${limpo(nome)}".` : 'O nome da pessoa não apareceu.',
     anuncio ? `A pessoa VEIO DE UM ANÚNCIO: "${limpo(anuncio)}". Se a primeira mensagem não trouxer as respostas do formulário, faça as três perguntas, uma por vez.` : 'O sistema não registrou clique em anúncio. Se a primeira mensagem não trouxer as respostas do formulário, trate como conversa normal.',
+    ...(semNome ? ['Você já chamou a pessoa pelo nome há pouco: NÃO use o nome dela nesta resposta.'] : []),
     ...(nossa ? [`Antes da primeira mensagem do cliente que aparece abaixo, nós mandamos para ele: "${nossa.replace(/[\r\n"]+/g, ' ').slice(0, 900)}"`] : []),
   ].join('\n');
 }

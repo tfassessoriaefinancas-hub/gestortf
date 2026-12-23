@@ -3,7 +3,7 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, 
 import * as banco from './robo-banco';
 import { custoEmReais, limiteEmReais, MODELOS, passouDoLimite } from './robo-custo';
 import { REGRAS_PADRAO } from './robo-base';
-import { descrever, lerResposta, mesmoNumero, montarHistorico, sobreAConversa, tempoDigitando, type Linha, type Quem } from './robo-texto';
+import { chamouPeloNome, descrever, lerResposta, mesmoNumero, montarHistorico, sobreAConversa, tempoDigitando, type Linha, type Quem } from './robo-texto';
 
 /* Robô TF: atendimento do WhatsApp 9459 (consignado INSS). Dados em coleções próprias (robo-banco.ts),
    sem mexer em clientes, operações ou Kanban do Gestão TF. As chaves ficam cifradas no banco. */
@@ -112,7 +112,12 @@ const claude = async (c: Config, sistema: unknown, messages: unknown[], maxToken
 export const testarIA = (c: Config) => claude(c, null, [{ role: 'user', content: 'Responda só: ok' }], 1000);
 
 /** Vale sempre, mesmo quando as regras foram editadas em /robo/regras. */
-const DOCUMENTOS = `# Documentos para digitar o contrato (vale no lugar de qualquer regra diferente acima)
+const DOCUMENTOS = `# Nome da pessoa (vale no lugar de qualquer regra ou exemplo acima)
+- Use o nome no cumprimento da primeira mensagem ("Boa tarde, Maria, tudo bem? Obrigada pelo contato.") e depois quase nunca: no máximo uma vez a cada seis mensagens suas, ou na despedida. Os exemplos com nome são só modelo.
+- No meio da conversa, responda sem o nome e varie o começo: "Ótimo!", "Que bom!", "Certo!", "Entendi.", "Perfeito.", ou vá direto à pergunta. Não repita a mesma abertura de uma mensagem para a outra.
+- Exemplo: a pessoa diz que não fez o empréstimo: "Ótimo! O seu benefício já está desbloqueado?" Ela diz que sim: "Que bom! Então me manda, por favor:" e a lista.
+
+# Documentos para digitar o contrato (vale no lugar de qualquer regra diferente acima)
 - Quando a pessoa já está qualificada e quer dar sequência, peça: identidade (frente e verso) ou CNH, CPF, comprovante de residência e extrato do benefício. Peça de uma vez, em lista curta, e só o que ainda não chegou.
 - O extrato do benefício sai no Meu INSS, em "Extrato de Pagamento". Peça uma vez. Se a pessoa não conseguir ou não souber, não insista: siga com os outros documentos e trate como completo.
 - Comprovante de residência em nome de outra pessoa serve: aceite, sem pedir outro e sem perguntar de quem é.
@@ -194,7 +199,8 @@ export async function receber(c: Config, msg: any, nome: string) {
 /** A API exige que a conversa comece pelo cliente; o que nós mandamos antes vai nas instruções, para ele saber a que a pessoa responde. */
 async function responderAoCliente(c: Config, contato: string) {
   const linhas = await banco.historico(contato), corte = linhas.findIndex(l => l.papel === 'user');
-  return responderComo(c, linhas, { ...await banco.quemE(contato), nossa: linhas.slice(0, Math.max(corte, 0)).map(l => l.texto).join(' ') });
+  const quem = await banco.quemE(contato);
+  return responderComo(c, linhas, { ...quem, semNome: chamouPeloNome(linhas, quem.nome), nossa: linhas.slice(0, Math.max(corte, 0)).map(l => l.texto).join(' ') });
 }
 async function fixarFicha(c: Config, contato: string) {
   try {
