@@ -48,7 +48,7 @@ export function operationFromRow(row: OperationRow) {
     adhesionFee: finance.adhesionFeeCents / 100, advisoryFee: finance.advisoryFeeCents / 100, bonus: finance.bonusCents / 100,
     quotaQuantity: Number(extra.quotaQuantity || 0), quotaUnitValue: Number(extra.quotaUnitValueCents || 0) / 100,
     fipeValue: Number(extra.fipeValueCents || 0) / 100, postSale: note('postSale'), postSaleNotes: note('postSaleNotes'),
-    observations: note('observations'), contractNumber: text('contract_number'), groupQuota: note('groupQuota'),
+    observations: note('observations'), receivingAccount: note('receivingAccount'), contractNumber: text('contract_number'), groupQuota: note('groupQuota'),
     vehiclePlate: text('vehicle_plate'), vehicleName: text('vehicle_name'), vehicleModel: text('vehicle_model'),
     vehicleYear: Number(row.vehicle_year || 0), vehicleValue: Number(row.vehicle_value_cents || 0) / 100,
     financedValue: Number(row.financed_value_cents || 0) / 100, desiredCredit: Number(row.desired_credit_cents || 0) / 100,

@@ -2,6 +2,7 @@ import { env } from '@/lib/runtime';
 import { readOperations } from '@/lib/operations';
 import { importedPartnerFinance } from '@/lib/operation-finance';
 import { hasGgCode } from '@/lib/production-source';
+import { receivingAccountOf } from '@/lib/receiving-account';
 import { getSessionUser, PARTNER_SESSION_COOKIE } from '@/lib/auth-session';
 import { getTfAccess, hasTfPermission } from '../../chatgpt-auth';
 
@@ -34,7 +35,7 @@ export async function POST(request:Request){
     ?row.partnerId===partner!.id||row.origin.localeCompare(partner!.name,'pt-BR',{sensitivity:'base'})===0
     :row.partnerId===partner!.id||row.origin.localeCompare(partner!.name,'pt-BR',{sensitivity:'base'})===0||hasGgCode(row.producer)||/gg veículos|germano/i.test(row.origin)
   ).map(row=>({
-    id:row.dbId,clientName:row.clientName,cpf:row.clientCpf,bank:row.bank,product:row.product,vehicleName:row.vehicleName||'',observations:row.observations||'',date:row.date,paidDate:row.paidDate,value:row.value,producer:row.producer,origin:row.origin,
+    id:row.dbId,clientName:row.clientName,cpf:row.clientCpf,bank:row.bank,product:row.product,vehicleName:row.vehicleName||'',observations:row.observations||'',receivingAccount:receivingAccountOf(row),date:row.date,paidDate:row.paidDate,value:row.value,producer:row.producer,origin:row.origin,
     commissionRate:row.commissionRate,
     ...importedPartnerFinance(row.grossCommission,row.ilaRate,row.invoiceRate,row.tfShare,row.importedAfterIla,row.importedNet,row.importedRepasse),
   }));

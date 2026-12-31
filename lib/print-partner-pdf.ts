@@ -44,7 +44,7 @@ function drawReport(pdf: jsPDF, sheet: HTMLElement) {
   });
   text('Detalhamento das operações',0,169,12,true);
   text('Valores em reais · agrupados por origem',width,169,8,false,muted,'right');
-  const widths=[20,5,9,7,8,7,6,7,6,8,8.5,8.5].map(n=>n*width/100);
+  const widths=[20,7,9.5,8,7,8.5,8,7,8,8.5,8.5].map(n=>n*width/100);
   let y=180;
   const headers=Array.from(sheet.querySelectorAll('.ggp-table thead th'));
   const headerLines=headers.map((item,i)=>wrap(content(item),widths[i]-12,9,true));
@@ -52,7 +52,7 @@ function drawReport(pdf: jsPDF, sheet: HTMLElement) {
   box(0,y,width,headHeight,ink);
   let x=0;
   headerLines.forEach((lines,i)=>{
-    lines.forEach((value,j)=>text(value,i<4?x+6:x+widths[i]-6,y+12+j*11,9,true,'#ffffff',i<4?'left':'right'));
+    lines.forEach((value,j)=>text(value,i<5?x+6:x+widths[i]-6,y+12+j*11,9,true,'#ffffff',i<5?'left':'right'));
     x+=widths[i];
   });
   y+=headHeight;
@@ -71,14 +71,14 @@ function drawReport(pdf: jsPDF, sheet: HTMLElement) {
     if(cells.length===1){text(content(cells[0]),8,y+17,10,false,muted);y+=28;return;}
     const lines=cells.map((cell,i)=>{
       const primary=cell.cloneNode(true) as HTMLElement;primary.querySelectorAll('small').forEach(n=>n.remove());
-      return {main:wrap(content(primary),widths[i]-12,i===0?11:9,i===0||i===11),sub:wrap(content(cell.querySelector('small')),widths[i]-12,8)};
+      return {main:wrap(content(primary),widths[i]-12,i===0?11:9,i===0||i===10),sub:wrap(content(cell.querySelector('small')),widths[i]-12,8)};
     });
     const height=Math.max(...lines.map(l=>l.main.length*12+(l.sub[0]?l.sub.length*9:0)))+6;
     if(rowIndex++%2===0)box(0,y,width,height,'#f7f9fa');
     x=0;
     lines.forEach((cell,i)=>{
-      cell.main.forEach((value,j)=>text(value,i<4?x+6:x+widths[i]-6,y+11+j*12,i===0?11:9,i===0||i===11,i===11?red:ink,i<4?'left':'right'));
-      cell.sub.forEach((value,j)=>text(value,i<4?x+6:x+widths[i]-6,y+11+cell.main.length*12+j*9,8,false,muted,i<4?'left':'right'));
+      cell.main.forEach((value,j)=>text(value,i<5?x+6:x+widths[i]-6,y+11+j*12,i===0?11:9,i===0||i===10,i===10?red:ink,i<5?'left':'right'));
+      cell.sub.forEach((value,j)=>text(value,i<5?x+6:x+widths[i]-6,y+11+cell.main.length*12+j*9,8,false,muted,i<5?'left':'right'));
       x+=widths[i];
     });
     y+=height;line(0,y,width);

@@ -86,3 +86,70 @@
 .tf-partner-report .tf-op-bank { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .tf-partner-report .tf-op-bank img { flex: none; width: 20px; height: 20px; object-fit: contain; }
 .tf-partner-report .tf-op-bank img.on-brand { box-sizing: border-box; padding: 3px; border-radius: 4px; }
+
+/* Relatório do ano (dez/2026): mesma janela clara, com resumo por mês e todos os clientes. */
+@media screen {
+  html body .tf-partner-report .tf-annual-year { display: grid; gap: 5px; color: #5f6b76; font-size: 12px; font-weight: 700; }
+  html body .tf-partner-report .tf-annual-year select { height: 42px; min-width: 104px; padding: 0 12px; border: 1px solid #d0d5dd; border-radius: 12px; background: #fff; color: #1f2a35; font-size: 15px; font-weight: 750; cursor: pointer; }
+  html body .tf-partner-report .tf-annual-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  html body .tf-partner-report .tf-annual-tabs button { min-height: 40px; padding: 0 16px; border: 1px solid #dde2e8; border-radius: 999px; background: #fff; color: #46525d; font-size: 13px; font-weight: 700; cursor: pointer; }
+  html body .tf-partner-report .tf-annual-tabs button[aria-pressed="true"] { border-color: #d9b46c; background: #fffaf0; color: #85591a; }
+  html body .tf-partner-report .tf-annual-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 18px; }
+  html body .tf-partner-report .tf-annual-kpis > div { display: grid; gap: 6px; padding: 16px 18px; border: 1px solid #e8ebef; border-radius: 16px; background: #fff; }
+  html body .tf-partner-report .tf-annual-kpis small { color: #5f6b76; font-size: 12px; font-weight: 700; }
+  html body .tf-partner-report .tf-annual-kpis strong { color: #1f2a35; font-size: 20px; font-weight: 800; letter-spacing: -.4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html body .tf-partner-report .tf-annual-kpis .plus strong { color: #1f6e48; }
+  html body .tf-partner-report .tf-annual-kpis .gg { border: 0; background: linear-gradient(135deg, #a3263a, #73182a); }
+  html body .tf-partner-report .tf-annual-kpis .tf { border: 0; background: linear-gradient(135deg, #1f8350, #17693f); }
+  html body .tf-partner-report .tf-annual-kpis :is(.gg, .tf) :is(small, strong) { color: #fff; }
+  html body .tf-partner-report .tf-annual-note { margin: 12px 0 0; color: #5f6b76; font-size: 13px; }
+  html body .tf-partner-report.tf-annual > h3 { margin: 26px 0 12px; color: #1f2a35; font: 700 25px/1.1 var(--font-display), Georgia, serif; }
+  html body .tf-partner-report.tf-annual .tf-partner-report-table table { min-width: 860px !important; }
+  html body .tf-partner-report.tf-annual .tf-partner-report-table td:last-child { color: inherit; }
+  html body .tf-partner-report .tf-annual-months :is(th, td):not(:first-child), html body .tf-partner-report .tf-annual-clients:not(.with-account) :is(th, td):nth-child(n+5), html body .tf-partner-report .tf-annual-clients.with-account :is(th, td):nth-child(n+6) { text-align: right !important; }
+  html body .tf-partner-report .tf-partner-report-table .debit { color: #9b2c3a !important; font-weight: 700 !important; text-align: right !important; }
+  html body .tf-partner-report .tf-partner-report-table .total td { background: #f6f7f9 !important; font-weight: 800 !important; }
+  html body .tf-partner-report .tf-partner-report-table .month td { padding: 11px 12px !important; background: #fffaf0 !important; color: #85591a !important; font-size: 13.5px !important; font-weight: 800 !important; }
+  html body .tf-partner-report .tf-partner-report-table .month small { margin-left: 10px; color: #7a6a4c; font-size: 12px; font-weight: 600; }
+  html body .tf-partner-report .tf-partner-report-table .extra td { background: #f8f9fc !important; }
+  html body .tf-partner-report .tf-partner-report-table .extra td:last-child { text-align: right !important; }
+  @media (max-width: 700px) {
+    html body .tf-partner-report .tf-annual-year { grid-column: 1 / -1; grid-row: 2; }
+    html body .tf-partner-report .tf-annual-kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+    html body .tf-partner-report .tf-annual-kpis > div { padding: 12px; }
+    html body .tf-partner-report .tf-annual-kpis strong { font-size: 16px; }
+  }
+}
+.tf-partner-report .tf-germano-bank { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.tf-partner-report .tf-germano-bank img { flex: none; width: 20px; height: 20px; object-fit: contain; }
+.tf-partner-report .tf-germano-bank img.on-brand { box-sizing: border-box; padding: 3px; border-radius: 4px; }
+
+/* Parceiros: conta de recebimento e comissão líquida digitável (dez/2026). */
+@media screen {
+  html body .tf-app .tf-partner-detail-table > header, html body .tf-app .tf-partner-operation-row { grid-template-columns: minmax(180px, 230px) 126px 156px 108px 124px 68px 108px minmax(170px, 1fr) !important; }
+  html body .tf-app .tf-partner-detail-table > header > span:nth-child(3) { text-align: left !important; }
+  html body .tf-app .tf-partner-operation-row > .tf-partner-account { position: relative; display: block; min-height: 32px; }
+  html body .tf-app .tf-partner-account > span { display: flex !important; align-items: center; justify-content: space-between; gap: 6px; height: 32px; padding: 0 8px; border: 1px solid #b9cbdd; border-radius: 8px; background: #fff; }
+  html body .tf-app .tf-partner-account > span > svg { flex: none; width: 14px; height: 14px; color: #6b7785; transform: rotate(90deg); }
+  html body .tf-app .tf-partner-account :is(.tf-op-bank, .tf-op-bank span) { min-width: 0; color: #1f2a35 !important; font-size: 12.5px !important; font-weight: 700 !important; }
+  html body .tf-app .tf-partner-account .tf-op-bank img { flex: none; width: 18px; height: 18px; object-fit: contain; }
+  html body .tf-app .tf-partner-account .tf-op-bank img.on-brand { box-sizing: border-box; padding: 3px; border-radius: 4px; }
+  html body .tf-app .tf-partner-account em { color: #8a5a12; font-size: 12.5px; font-style: normal; font-weight: 700; }
+  html body .tf-app .tf-partner-account select { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 32px; opacity: 0; cursor: pointer; }
+  html body .tf-app .tf-partner-operation-row > .tf-partner-account select { top: 0; bottom: auto; }
+  html body .tf-app .tf-partner-account:focus-within > span { border-color: #7d93a8; box-shadow: 0 0 0 3px #7d93a833; }
+  html body .tf-app.tf-app .tf-partner-detail-table .tf-partner-operation-row > .tf-partner-net > input[inputmode] { background: #edf8f1 !important; border-color: #a9d3ba !important; color: #137a40 !important; -webkit-text-fill-color: #137a40 !important; text-align: right !important; }
+  @container (max-width: 1250px) {
+    html body .tf-app .tf-partner-operation-row { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    html body .tf-app .tf-partner-operation-row > .tf-partner-account select { top: auto; bottom: 0; }
+  }
+  @container (max-width: 500px) { html body .tf-app .tf-partner-operation-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+}
+.tf-partner-report :is(.tf-op-bank, .tf-germano-bank) { vertical-align: middle; }
+@media screen {
+  html body .tf-app .tf-partner-detail-table > header > .tf-partner-notes-heading, html body .tf-app .tf-partner-detail-table > header > .tf-partner-notes-heading > span { text-align: left !important; }
+  @media (max-width: 700px) {
+    html body .tf-app .tf-partner-metrics > div:not(.tf-partner-detail-table) { grid-column: 1 / -1; padding: 12px 16px !important; }
+    html body .tf-app .tf-partner-metrics > div:not(.tf-partner-detail-table) br { display: none; }
+  }
+}

@@ -64,7 +64,7 @@ export async function updateOperationRecord(db: ApplicationDatabase, access: Ope
     }
     for (const [key, column] of Object.entries({ term: 'term', vehicleYear: 'vehicle_year' })) if (has(patch, key)) next[column] = Number(patch[key]) || null;
     for (const [key, column] of Object.entries({ operationDate: 'operation_date', paidAt: 'paid_at', paidDate: 'paid_at', completedAt: 'completed_at' })) if (has(patch, key)) next[column] = date(patch[key]);
-    for (const key of ['agreement', 'guaranteeType', 'contractType', 'dueDay', 'productionIndicator', 'postSale', 'postSaleNotes', 'observations', 'groupQuota']) if (has(patch, key)) extra[key] = String(patch[key] ?? '');
+    for (const key of ['agreement', 'guaranteeType', 'contractType', 'dueDay', 'productionIndicator', 'postSale', 'postSaleNotes', 'observations', 'groupQuota', 'receivingAccount']) if (has(patch, key)) extra[key] = String(patch[key] ?? '');
     for (const key of ['adhesionFee', 'advisoryFee', 'bonus', 'quotaUnitValue', 'fipeValue']) if (has(patch, key)) extra[`${key}Cents`] = toCents(patch[key]);
     for (const key of ['quotaQuantity', 'commissionInstallments']) if (has(patch, key)) extra[key] = Math.max(key === 'commissionInstallments' ? 1 : 0, Number(patch[key]) || 0);
     if (has(patch, 'commissionAmount')) {
