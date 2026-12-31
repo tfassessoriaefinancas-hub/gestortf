@@ -74,7 +74,8 @@ function drawReport(pdf: jsPDF, sheet: HTMLElement) {
       return {main:wrap(content(primary),widths[i]-12,i===0?11:9,i===0||i===10),sub:wrap(content(cell.querySelector('small')),widths[i]-12,8)};
     });
     const height=Math.max(...lines.map(l=>l.main.length*12+(l.sub[0]?l.sub.length*9:0)))+6;
-    if(rowIndex++%2===0)box(0,y,width,height,'#f7f9fa');
+    const striped=rowIndex++%2===0,zero=row.classList.contains('ggp-zero');
+    if(zero||striped)box(0,y,width,height,zero?'#fde8e8':'#f7f9fa');
     x=0;
     lines.forEach((cell,i)=>{
       cell.main.forEach((value,j)=>text(value,i<5?x+6:x+widths[i]-6,y+11+j*12,i===0?11:9,i===0||i===10,i===10?red:ink,i<5?'left':'right'));

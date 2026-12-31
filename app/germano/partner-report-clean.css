@@ -153,3 +153,16 @@
     html body .tf-app .tf-partner-metrics > div:not(.tf-partner-detail-table) br { display: none; }
   }
 }
+
+/* Comissão zerada (retorno zero): linha em vermelho claro, em todas as tabelas da parceria. */
+@media screen {
+  html body .tf-app.tf-app .tf-partner-detail-table .tf-partner-operation-row.is-zero, html body .tf-app.tf-app .tf-partner-detail-table .tf-partner-operation-row.is-zero:hover { background: #fde8e8 !important; box-shadow: inset 3px 0 0 #d9534f !important; }
+  html body .tf-app.tf-app .tf-partner-detail-table .tf-partner-operation-row.is-zero > .tf-partner-net > input[inputmode] { background: #fff !important; border-color: #e6a5a2 !important; color: #a93a33 !important; -webkit-text-fill-color: #a93a33 !important; }
+  html body .tf-app .tf-partner-operation-row.is-zero > .tf-partner-net > small { color: #a93a33 !important; -webkit-text-fill-color: #a93a33 !important; font-weight: 700 !important; text-align: right !important; }
+  html body .tf-germano-portal .tf-germano-table-new tbody tr.is-zero:not(.tf-germano-source) td { background: #fde8e8 !important; }
+  html body .tf-germano-portal .tf-germano-table-new tbody tr.is-zero td:first-child { box-shadow: inset 3px 0 0 #d9534f; }
+  html body .tf-germano-portal .tf-germano-table-new tbody tr.is-zero td.money small:last-child { color: #a93a33; }
+  html body .tf-germano-portal .tf-germano-table-new tbody tr.is-zero td.money:nth-child(4) small { color: #6b5a5a; }
+  html body .tf-partner-report .tf-partner-report-table tbody tr.is-zero td, html body .tf-partner-report .tf-partner-report-table tbody tr.is-zero:hover td { background: #fde8e8 !important; }
+  html body .tf-partner-report .tf-partner-report-table tbody tr.is-zero td.money { color: #a93a33 !important; }
+}
