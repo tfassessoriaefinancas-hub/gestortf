@@ -1,0 +1,88 @@
+/*
+  Janela do relatório de parceiro no mesmo visual claro do portal do Germano (dez/2026):
+  fundo branco, título na fonte da marca, mês atual em dourado, repasse em etiqueta verde. Só na tela: a impressão continua em print-overrides.css.
+*/
+@media screen {
+  html body .tf-partner-report-overlay { background: #e9edf1cc !important; backdrop-filter: blur(8px) !important; }
+  html body .tf-partner-report {
+    background: #fff !important; color: #1f2a35 !important; border: 1px solid #e8ebef !important; border-radius: 26px !important;
+    padding: 30px 32px 26px !important; box-shadow: 0 30px 60px -30px #1f2a3540 !important; font-family: var(--font-ui), system-ui, sans-serif !important;
+  }
+
+  /* Topo */
+  html body .tf-partner-report > header { align-items: center !important; padding-bottom: 20px !important; border-bottom: 1px solid #eef1f4 !important; }
+  html body .tf-partner-report > header small { color: #9b7a45 !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: .3px !important; }
+  html body .tf-partner-report > header h2 { margin: 4px 0 !important; color: #1f2a35 !important; font: 700 38px/1.05 var(--font-display), Georgia, serif !important; letter-spacing: -.3px !important; }
+  html body .tf-partner-report > header p { color: #5f6b76 !important; font-size: 15px !important; text-transform: none !important; }
+  html body .tf-partner-report > header > span { padding: 8px 14px !important; font-size: 12px !important; font-weight: 750 !important; letter-spacing: .2px; }
+  html body .tf-partner-report > header > span.done { background: #e7f3ec !important; color: #1f6e48 !important; }
+  html body .tf-partner-report > header > span.pending { background: #f6eee1 !important; color: #7d5c2a !important; }
+  html body .tf-partner-report-overlay .tf-partner-report > header > button[type] { background: #fff !important; border: 1px solid #dde2e8 !important; color: #4f5b66 !important; border-radius: 12px !important; box-shadow: none !important; }
+  html body .tf-partner-report-overlay .tf-partner-report > header > button[type]:hover { background: #e6edf4 !important; color: #1f2a35 !important; transform: none !important; }
+
+  /* Caminho do dinheiro */
+  html body .tf-partner-report .tf-gg-flow { margin: 20px 0 16px !important; }
+  html body .tf-partner-report .tf-gg-steps { border-color: #e8ebef !important; border-radius: 20px !important; }
+  html body .tf-partner-report .tf-gg-steps small { color: #5f6b76 !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; }
+  html body .tf-partner-report .tf-gg-steps em { color: #6b7681 !important; font-size: 12px !important; }
+  html body .tf-partner-report .tf-gg-steps strong { color: #1f2a35 !important; }
+  html body .tf-partner-report .tf-gg-steps .minus strong { color: #b4433b !important; }
+  html body .tf-partner-report .tf-gg-steps .plus strong { color: #1f6e48 !important; }
+  html body .tf-partner-report .tf-gg-steps .total, html body .tf-partner-report .tf-gg-steps .total::before { background: #e7f3ec !important; }
+  html body .tf-partner-report .tf-gg-steps .total :is(small, strong) { color: #1f6e48 !important; }
+
+  /* Comparativo mensal */
+  html body .tf-partner-report .tf-partner-trend-comparison { padding: 22px !important; background: #fff !important; border: 1px solid #e8ebef !important; border-radius: 18px !important; }
+  html body .tf-partner-report .tf-partner-trend-comparison > header small { color: #6b7681 !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: .2px !important; }
+  html body .tf-partner-report .tf-partner-trend-comparison > header h3 { color: #1f2a35 !important; font: 700 25px/1.1 var(--font-display), Georgia, serif !important; letter-spacing: -.1px !important; }
+  html body .tf-partner-report .tf-partner-trend-comparison > header > b { font-size: 14px !important; padding: 6px 13px !important; }
+  html body .tf-partner-report .tf-partner-trend-comparison > header > b.up { background: #e7f3ec !important; color: #1f6e48 !important; }
+  html body .tf-partner-report .tf-partner-trend-comparison > header > b.down { background: #fbeceb !important; color: #a93a33 !important; }
+  html body .tf-partner-report .tf-partner-trend-cards > :is(article, aside) { background: #fff !important; border: 1px solid #e8ebef !important; border-radius: 18px !important; box-shadow: none !important; }
+  html body .tf-partner-report .tf-partner-trend-cards > article.current { background: #fffaf0 !important; border-color: #d9b46c !important; }
+  html body .tf-partner-report .tf-partner-trend-cards :is(article, aside) > small { color: #5f6b76 !important; font-size: 12.5px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; }
+  html body .tf-partner-report .tf-partner-trend-cards :is(article, aside) > strong { color: #1f2a35 !important; font-size: 25px !important; font-weight: 800 !important; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  html body .tf-partner-report .tf-partner-trend-cards article.current > strong { color: #85591a !important; }
+  html body .tf-partner-report .tf-partner-trend-cards .rise > strong { color: #1f6e48 !important; }
+  html body .tf-partner-report .tf-partner-trend-cards .fall > strong { color: #a93a33 !important; }
+  html body .tf-partner-report .tf-partner-trend-cards :is(article, aside) > span { color: #5f6b76 !important; font-size: 12px !important; }
+  html body .tf-partner-report .tf-partner-trend-cards article > span > b { color: #1f2a35 !important; font-size: 13.5px !important; }
+
+  /* Gráfico: mesmas cores do portal do Germano (dourado e cinza-azulado) */
+  html body .tf-partner-report .tf-gg-chart { border-color: #e8ebef !important; }
+  html body .tf-partner-report .tf-gg-chart text { fill: #6b7681 !important; }
+
+  /* Análise */
+  html body .tf-partner-report .tf-partner-report-analysis { margin: 16px 0 !important; padding: 16px 20px !important; background: #f8f9fc !important; border: 1px solid #e8ebef !important; border-radius: 14px !important; color: #1f2a35 !important; }
+  html body .tf-partner-report .tf-partner-report-analysis b { font-size: 14px; font-weight: 800; }
+  html body .tf-partner-report .tf-partner-report-analysis p { color: #46525d !important; font-size: 13.5px !important; line-height: 1.5; }
+
+  /* Tabela */
+  html body .tf-partner-report .tf-partner-report-table { background: #fff !important; border: 1px solid #e8ebef !important; border-radius: 18px !important; }
+  html body .tf-partner-report .tf-partner-report-table table { font-size: 12.5px !important; }
+  html body .tf-partner-report .tf-partner-report-table th { padding: 13px 12px !important; background: #f6f7f9 !important; color: #5f6b76 !important; font-size: 12px !important; font-weight: 700 !important; }
+  html body .tf-partner-report .tf-partner-report-table td { padding: 13px 12px !important; background: #fff !important; color: #2d3843 !important; border-top: 1px solid #f0f2f5 !important; font-variant-numeric: tabular-nums; }
+  html body .tf-partner-report .tf-partner-report-table tbody tr td:first-child { border-left: 0 !important; color: #1f2a35 !important; font-weight: 750 !important; }
+  html body .tf-partner-report .tf-partner-report-table .money { color: #1b8049 !important; font-weight: 700 !important; }
+  html body .tf-partner-report .tf-partner-report-table .is-debit .money { color: #b4433b !important; }
+  html body .tf-partner-report .tf-partner-report-table .pay b { display: inline-block; box-sizing: border-box; min-width: 112px; padding: 7px 10px; border-radius: 7px; background: #1c814b; color: #fff !important; font-weight: 800; text-align: center; }
+  html body .tf-partner-report .tf-partner-report-table .is-debit .pay b { background: #9b2c3a; }
+  html body .tf-partner-report .tf-partner-report-table tbody tr:hover td { background: #f7faf8 !important; }
+
+  /* Rodapé */
+  html body .tf-partner-report > footer { background: #fff !important; }
+  html body .tf-partner-report > footer button { height: 44px !important; padding: 0 22px !important; border: 0 !important; border-radius: 10px !important; background: #e6edf4 !important; color: #3f5d7a !important; font-size: 13.5px !important; font-weight: 700 !important; box-shadow: none !important; }
+  html body .tf-partner-report > footer .tf-primary { background: #557391 !important; color: #fff !important; border-color: transparent !important; box-shadow: none !important; }
+
+  @media (max-width: 700px) {
+    html body .tf-partner-report-overlay { padding: 0 !important; }
+    html body .tf-partner-report { padding: 18px 14px !important; border: 0 !important; border-radius: 0 !important; }
+    html body .tf-partner-report > header h2 { font-size: 27px !important; }
+    html body .tf-partner-report .tf-partner-trend-comparison { padding: 14px !important; }
+    html body .tf-partner-report .tf-partner-trend-cards { grid-template-columns: minmax(0, 1fr) !important; }
+    html body .tf-partner-report > footer { bottom: -18px !important; padding: 12px 0 18px !important; }
+  }
+}
+.tf-partner-report .tf-op-bank { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.tf-partner-report .tf-op-bank img { flex: none; width: 20px; height: 20px; object-fit: contain; }
+.tf-partner-report .tf-op-bank img.on-brand { box-sizing: border-box; padding: 3px; border-radius: 4px; }
