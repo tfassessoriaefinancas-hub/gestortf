@@ -12,7 +12,7 @@ import PartnerFlow from './partner-flow';
 import AnnualReport from '../annual-report';
 import './germano-clean.css';
 import './partner-report-clean.css';
-import { printPartnerPdf } from '../../lib/print-partner-pdf';
+import { monthPdfAdjustments, savePartnerMonthPdf } from '../../lib/partner-month-pdf';
 import { bankInfo, normBank } from '../../lib/banks';
 
 type Operation={id:number;clientName:string;cpf:string;bank:string;vehicleName?:string;observations?:string;receivingAccount?:string;product:string;date:string;paidDate:string;value:number;producer:string;origin:string;gross:number;ilaRate:number;ilaValue:number;afterIla:number;invoiceRate:number;invoiceFee:number;net:number;thiagoShare:number;partnerShare:number};
@@ -48,13 +48,6 @@ export default function GermanoPortal(){
   const [error,setError]=useState('');
   const [loading,setLoading]=useState(false);
   const [printing,setPrinting]=useState(false),[annualOpen,setAnnualOpen]=useState(false);
-  const printReport=async()=>{
-    if(printing)return;
-    setPrinting(true);
-    try {await printPartnerPdf();}
-    catch {window.alert('Não foi possível preparar o PDF. Tente imprimir novamente.');}
-    finally {setPrinting(false);}
-  };
   const partnerId=typeof window==='undefined'?0:Number(new URLSearchParams(window.location.search).get('partner')||0);
 
   const enter=async()=>{
@@ -116,6 +109,13 @@ export default function GermanoPortal(){
   const groupedRows=[{key:'tf',label:'TF Assessoria e Finanças',rows:report.rows.filter(row=>sourceGroup(row)==='tf').sort(byPaidDate)},{key:'gg',label:'GG Veículos',rows:report.rows.filter(row=>sourceGroup(row)==='gg').sort(byPaidDate)}];
   const exportCsv=()=>{const cells=(values:unknown[])=>values.map(value=>`"${String(value??'').replaceAll('"','""')}"`).join(';'),lines=[cells(['Origem','Cliente','CPF','Banco','Conta de recebimento','Produto','Data da operação','Data do pagamento','Valor financiado','Comissão líquida','Crédito líquido','Repasse Thiago','Repasse GG Veículos'])];for(const group of groupedRows)for(const row of group.rows)lines.push(cells([group.label,row.clientName,formatCpf(row.cpf),row.bank,row.receivingAccount||'',row.product,formatDate(row.date),formatDate(row.paidDate),brl(row.value),brl(row.afterIla),brl(row.net),brl(row.thiagoShare),brl(row.partnerShare)]));if(report.settlementFinance.additional)lines.push(cells(['Ajuste do parceiro','Valor adicional','','Adicional','',report.settlement?.bonusDescription||'Bônus / campanha','','','','',brl(report.settlementFinance.additional),brl(report.settlementFinance.additionalThiagoShare),brl(report.settlementFinance.additionalPartnerShare)]));if(report.settlementFinance.appliedDeduction)lines.push(cells(['Ajuste Thiago','Valor deduzido','','Dedução','',report.settlement?.deductionDescription||'Débito / antecipação','','','','',`- ${brl(report.settlementFinance.appliedDeduction)}`,`- ${brl(report.settlementFinance.appliedDeduction)}`,brl(0)]));if(report.settlementFinance.sharedExpense)lines.push(cells(['Despesa dividida','Valor total pago','','Despesa','',report.settlement?.sharedExpenseDescription||'Pagamento dividido','','','','',`- ${brl(report.settlementFinance.sharedExpense)}`,`- ${brl(report.settlementFinance.sharedExpenseThiagoShare)}`,`- ${brl(report.settlementFinance.sharedExpensePartnerShare)}`]));if(report.settlementFinance.consultancy)lines.push(cells(['Consultoria Thiago','Valor da consultoria','','Consultoria','',report.settlement?.consultancyDescription||'Consultoria Thiago','','','','','',`+ ${brl(report.settlementFinance.consultancy)}`,brl(0)]));lines.push(cells(['TOTAL DO PERÍODO','','','','','','','',brl(report.production),brl(report.afterIla),brl(report.net),brl(report.thiago),brl(report.partnerShare)]));const blob=new Blob([`\uFEFF${lines.join('\r\n')}`],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`relatorio-gg-veiculos-${period}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 
+  const printReport=async()=>{
+    if(printing)return;
+    setPrinting(true);
+    try{await savePartnerMonthPdf({partnerName:data.partner.name,month:monthName(period),groups:groupedRows.map(group=>({key:group.key,label:group.label,rows:group.rows.filter(row=>row.id>0).map(row=>({name:row.clientName,cpf:row.cpf,bank:row.bank,account:row.receivingAccount||'',paidDate:row.paidDate||row.date,value:row.value,commission:row.afterIla,invoiceRate:row.invoiceRate,invoiceFee:row.invoiceFee,net:row.net,thiago:row.thiagoShare,partner:row.partnerShare}))})),production:report.production,contracts:report.contracts.length,commission:report.afterIla,invoiceFee:report.invoiceFee,net:report.net,thiago:report.thiago,partner:report.partnerShare,adjustments:monthPdfAdjustments(report.settlementFinance,report.settlement),previous:{month:monthName(report.prior),production:report.previousProduction,contracts:report.previousContracts.length},analysis:report.analysis})}
+    catch{window.alert('Não foi possível preparar o PDF. Tente de novo.')}
+    finally{setPrinting(false)}
+  };
   const closeAnnual=()=>setAnnualOpen(false);
   return <main className="tf-germano-portal">
     {annualOpen&&<AnnualReport title={data.partner.name} partnership partnerLabel={data.partner.name} rows={data.operations.map(row=>({id:row.id,clientName:row.clientName,cpf:row.cpf,bank:row.bank,product:row.product,date:row.date,paidDate:row.paidDate,value:row.value,account:row.receivingAccount,gross:row.afterIla,net:row.net,thiago:row.thiagoShare,partner:row.partnerShare,group:sourceGroup(row)}))} settlements={data.settlements} renderBank={value=><BankName value={value}/>} onClose={closeAnnual}/>}

@@ -166,3 +166,5 @@
   html body .tf-partner-report .tf-partner-report-table tbody tr.is-zero td, html body .tf-partner-report .tf-partner-report-table tbody tr.is-zero:hover td { background: #fff2f2 !important; }
   html body .tf-partner-report .tf-partner-report-table tbody tr.is-zero td.money { color: #a93a33 !important; }
 }
+/* Nome comprido quebra linha para as colunas de valor caberem na janela. */
+@media screen { html body .tf-partner-report:not(.tf-annual) .tf-partner-report-table tbody td:first-child { min-width: 170px; white-space: normal !important; } html body .tf-partner-report:not(.tf-annual) .tf-partner-report-table :is(th, td) { padding-inline: 10px !important; } }
