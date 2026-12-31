@@ -6,7 +6,7 @@ import './germano/partner-report-clean.css';
 import { ActivitiesNotice, ReceivablesNotice } from './due-notices';
 import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { productionSources, hasGgCode } from "../lib/production-source";
+import { productionSources, hasGgCode, isTfClient } from "../lib/production-source";
 import { parseMoney as parseMoneyBr, formatMoney as brl, formatMoneyInput, moneyToStorage } from "../lib/money";
 import { importedPartnerFinance, partnerFinance, partnerSettlementFinance } from "../lib/operation-finance";
 import { bankCatalog, bankInfo, normBank } from "../lib/banks";
@@ -2667,7 +2667,7 @@ function Kanban({
   );
 }
 const operationDatabaseId=(row:Operation)=>row.dbId||((row.id>=20_000_000)?row.id-20_000_000:0);
-const partnerSourceGroup=(row:Operation)=>/^TF$/i.test(row.producer)||/^TF Assessoria/i.test(row.origin)?'tf':'gg';
+const partnerSourceGroup=(row:Operation)=>isTfClient(row.producer)||/^TF Assessoria/i.test(row.origin)?'tf':'gg';
 const byPartnerPaidDate=(a:Operation,b:Operation)=>(a.paidDate||a.date||'9999-12-31').localeCompare(b.paidDate||b.date||'9999-12-31')||a.date.localeCompare(b.date)||(a.clientName||'').localeCompare(b.clientName||'','pt-BR',{sensitivity:'base'});
 const partnerSourceGroups=(rows:Operation[])=>[
   {key:'tf',label:'TF Assessoria e Finanças',rows:rows.filter(row=>partnerSourceGroup(row)==='tf').sort(byPartnerPaidDate)},

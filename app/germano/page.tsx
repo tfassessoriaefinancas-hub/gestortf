@@ -1,6 +1,7 @@
 'use client';
 import { formatMoney as brl } from '../../lib/money';
 import { partnerSettlementFinance } from '../../lib/operation-finance';
+import { isTfClient } from '../../lib/production-source';
 import { CRM_CHANGED } from '../../lib/crm-events';
 import { startActiveRefresh } from '../../lib/active-refresh';
 
@@ -22,7 +23,7 @@ const monthName=(period:string)=>{const label=new Intl.DateTimeFormat('pt-BR',{m
 const previousPeriod=(period:string)=>{const [year,month]=period.split('-').map(Number),date=new Date(Date.UTC(year,month-2,1));return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,'0')}`};
 const formatCpf=(value:string)=>value.replace(/\D/g,'').replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
 const formatDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC'}).format(new Date(`${value}T00:00:00Z`)):'—';
-const sourceGroup=(row:Operation)=>/^TF$/i.test(row.producer)||/^TF Assessoria/i.test(row.origin)?'tf':'gg';
+const sourceGroup=(row:Operation)=>isTfClient(row.producer)||/^TF Assessoria/i.test(row.origin)?'tf':'gg';
 const byPaidDate=(a:Operation,b:Operation)=>(a.paidDate||a.date||'9999-12-31').localeCompare(b.paidDate||b.date||'9999-12-31')||a.date.localeCompare(b.date)||a.clientName.localeCompare(b.clientName,'pt-BR',{sensitivity:'base'});
 
 const BANK_LOGO_CODES=new Set(["001","003","004","033","041","069","070","077","104","237","260","290","318","336","341","389","422","623","655","707","748","756"]);
