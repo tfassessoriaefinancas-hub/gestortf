@@ -85,13 +85,13 @@ export async function savePartnerMonthPdf(report: MonthPdf) {
   y += 33;
 
   // Comparativo
-  const note = lines(report.analysis, W - 380, 9, false, 4);
-  room(78, false);
-  box(L, y, W, 72, '#ffffff', LINE);
+  const note = lines(report.analysis, W - 376, 8.5, false, 7), noteH = Math.max(72, 30 + note.length * 10.5);
+  room(noteH, false);
+  box(L, y, W, noteH, '#ffffff', LINE);
   text('Comparativo com o mês anterior', L + 14, y + 17, 10, true);
   const max = Math.max(report.previous.production, report.production, 1);
   [[report.previous.month, report.previous.production, '#b9c5d1'], [report.month, report.production, '#c49a55']].forEach(([label, value, fill], index) => { const top = y + 28 + index * 19; text(String(label), L + 14, top + 9, 8.5, false, MUTED); pdf.setFillColor('#f1f3f6'); pdf.roundedRect(L + 108, top + 1, 130, 10, 3, 3, 'F'); if (Number(value) > 0) { pdf.setFillColor(String(fill)); pdf.roundedRect(L + 108, top + 1, Math.max(6, 130 * Number(value) / max), 10, 3, 3, 'F'); } text(brl(Number(value)), L + 338, top + 9.5, 9, true, INK, 'right'); });
-  text('Análise do período', L + 362, y + 17, 10, true); note.forEach((line, index) => text(line, L + 362, y + 32 + index * 11.5, 9, false, '#46525d'));
+  text('Análise do período', L + 362, y + 17, 10, true); note.forEach((line, index) => text(line, L + 362, y + 31 + index * 10.5, 8.5, false, '#46525d'));
 
   const pages = pdf.getNumberOfPages(), today = new Date().toLocaleDateString('pt-BR');
   for (let page = 1; page <= pages; page++) { pdf.setPage(page); text(`TF Assessoria e Finanças · gerado em ${today}`, L, 580, 8, false, MUTED); text(`Página ${page} de ${pages}`, R, 580, 8, false, MUTED, 'right'); }
